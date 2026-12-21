@@ -147,6 +147,43 @@ table.matrix tr:last-child td,table.matrix tr:last-child th{border-bottom:0}
 .rubric td:first-child{font-weight:600}
 footer{max-width:1040px;margin:44px auto 0;padding:20px 26px 0;border-top:1px solid var(--line);color:var(--muted);font-size:13.5px}
 .scrim{display:none}
+
+/* PingFederate documentation */
+.pf-jumps{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0 4px}
+.pf-tools{display:flex;gap:7px;flex-wrap:wrap;margin:22px 0 2px}
+.pf-parthead{scroll-margin-top:96px}
+.pf-note{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);margin-bottom:10px;overflow:hidden;scroll-margin-top:96px}
+.pf-note>summary{list-style:none;cursor:pointer;display:flex;gap:12px;align-items:flex-start;padding:15px 18px;min-height:38px}
+.pf-note>summary::-webkit-details-marker{display:none}
+.pf-note .pf-code{font-family:"IBM Plex Mono",monospace;font-size:11.5px;font-weight:600;color:#fff;background:var(--teal);border-radius:7px;padding:3px 8px;flex:none;margin-top:1px}
+.pf-note .pf-ntitle{flex:1;font-weight:600;font-size:15.5px;line-height:1.4;overflow-wrap:anywhere}
+.pf-note .pf-ntitle small{display:block;color:var(--muted);font-weight:500;font-size:12.5px;margin-top:2px}
+.pf-note .chev{color:var(--muted);transition:transform .2s;flex:none;padding-top:2px}
+.pf-note[open ] .chev{transform:rotate(180deg)}
+.pf-body{padding:2px 18px 18px;color:var(--muted);font-size:15px}
+.pf-body p{margin:0 0 10px}
+.pf-body ul{margin:6px 0 10px;padding-left:19px}
+.pf-body li{margin:5px 0}
+.pf-body b{color:var(--ink)}
+.pf-videos{display:grid;gap:7px;margin:4px 0 14px}
+.pf-video{display:flex;gap:11px;align-items:center;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:9px 12px}
+.pf-vnum{font-family:"IBM Plex Mono",monospace;font-size:11.5px;font-weight:600;color:var(--teal);flex:none;min-width:22px;text-align:right}
+.pf-vtitle{flex:1;min-width:0;color:var(--ink);font-size:14px;font-weight:600;line-height:1.35;overflow-wrap:anywhere}
+.pf-vtitle small{display:block;color:var(--muted);font-weight:500;font-family:"IBM Plex Mono",monospace;font-size:11.5px;margin-top:1px}
+.pf-watch{flex:none;font-weight:700;font-size:13px;text-decoration:none;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:6px 12px;min-height:34px;display:inline-flex;align-items:center}
+.pf-watch:hover{border-color:var(--teal)}
+.pf-takeaway{background:var(--teal-soft);border:1px solid var(--line);border-radius:10px;padding:11px 13px;font-size:14px;color:var(--muted)}
+.pf-takeaway b{color:var(--ink)}
+@media(max-width:900px){
+  .pf-note,.pf-parthead{scroll-margin-top:200px}
+}
+@media(max-width:560px){
+  .pf-video{flex-wrap:wrap}
+  .pf-vtitle{flex-basis:calc(100% - 40px)}
+  .pf-watch{margin-left:33px}
+  .pf-note>summary{padding:14px 14px}
+  .pf-body{padding-left:14px;padding-right:14px}
+}
 @media(max-width:900px){
   .shell{grid-template-columns:1fr}
   .sidebar{display:none;position:static;width:auto;height:auto;max-height:78dvh}
@@ -196,7 +233,7 @@ footer{max-width:1040px;margin:44px auto 0;padding:20px 26px 0;border-top:1px so
   <main>
     <div class="topbar">
       <button class="menuBtn" id="menuBtn" aria-label="Show or hide menu">☰ Menu</button>
-      <div class="searchwrap"><span>⌕</span><input id="search" type="search" placeholder="Search all questions — try “PKCE”, “SoD”, “WebGate”…" aria-label="Search all questions"></div>
+      <div class="searchwrap"><span>⌕</span><input id="search" type="search" placeholder="Search questions & PingFederate notes — try “PKCE”, “SoD”, “RelayState”…" aria-label="Search all questions"></div>
       <div class="levels" id="levels" role="group" aria-label="Filter by level">
         <button class="chip active" data-level="all">All levels</button>
         <button class="chip" data-level="basic">Basic</button>
@@ -654,20 +691,20 @@ DOMAINS.push(
 var MATRIX={
  title:"Cross-Platform Architectural Comparison Matrix",
  intro:"Panels end with judgement: given overlapping products, what owns what? Use this matrix to argue target architecture — each platform has a centre of gravity, and trouble starts when one is forced to do another's job.",
- cols:["Dimension","Okta Workforce","SailPoint (IIQ / ISC)","Oracle OIM","Oracle OAM","CIAM platform"],
+ cols:["Dimension","Okta Workforce","SailPoint (IIQ / ISC)","Oracle OIM","Oracle OAM","PingFederate","CIAM platform"],
  rows:[
-  ["Centre of gravity","Workforce authentication & SSO","Identity governance & lifecycle","On-prem provisioning engine","Web access management (legacy)","Customer identity at scale"],
-  ["Primary question it answers","“Who are you, and can you sign in?”","“Should you have this access, and who approved it?”","“Create/update/disable accounts on targets”","“May this session reach this web app?”","“Can millions of customers sign up and sign in safely?”"],
-  ["Deployment model","SaaS (orgs, preview/prod)","IIQ on-prem; ISC SaaS + Virtual Appliances","On-prem WebLogic/SOA + database","On-prem servers + WebGate agents","SaaS, regional scale"],
-  ["Authentication & federation","SAML, OIDC, adaptive MFA, FastPass/FIDO2","Not an IdP — consumes IdP signals","Not an IdP — provisions to directories/IdPs","Form/Kerberos/cert auth, OIF SAML federation","OIDC/OAuth, social, passkeys, progressive profiling"],
-  ["Provisioning & lifecycle","Lifecycle mgmt, SCIM push, Workflows","Aggregation, correlation, provisioning plans, certifications","Trusted/target recon, ICF connectors, access policies","Header injection only; no lifecycle","Self-registration, lazy migration, consent lifecycle"],
-  ["Governance depth","Basic access requests; limited SoD/certification","Deep: SoD, role mining, risk-tiered certification","Approvals via BPEL; limited certification","Policy audit logs; no access review","Consent, privacy rights, fraud analytics"],
-  ["Legacy app support","Okta Access Gateway (headers)","Connectors/manual fulfilment for disconnected apps","Custom ICF connectors, GTC flat files","Native strength: WebGate header apps","BFF pattern for SPAs; API-first"],
-  ["Extensibility","OEL, Workflows, inline/event hooks, APIs, Terraform","BeanShell rules (IIQ), workflows, APIs, SaaS config (ISC)","Java event handlers, adapters, BPEL, custom connectors","Custom auth schemes, policy responses","Hooks, APIs, consent/profile extensibility"],
-  ["Scale profile","Enterprise workforce (10k–500k)","Governance data volume; aggregation throughput","DB-centric; bulk recon/provisioning tuning","Session/request throughput; MDC/Coherence","Internet scale, burst traffic, bot defence"],
-  ["Operational burden","Low (SaaS); config/change governance","IIQ high; ISC medium (VAs, connectors)","High: WebLogic, SOA, DB, patching","High: agents, MDC, certs, policy sprawl","Medium: fraud tuning, privacy ops"],
-  ["Best fit","Modern workforce SSO front door","Regulated governance, audit, SoD","Existing Oracle estates needing provisioning continuity","Estates still dependent on header-based WAM","Consumer/B2B customer identity"],
-  ["Watch-outs","Not a full IGA; group sprawl; rate limits","Certification fatigue; customisation debt (IIQ)","Skills scarcity; upgrade cost; UI/UX age","End-of-life trajectory; header-trust risk","Forced workforce patterns; recovery abuse; privacy debt"]
+  ["Centre of gravity","Workforce authentication & SSO","Identity governance & lifecycle","On-prem provisioning engine","Web access management (legacy)","Self-managed federation & token service","Customer identity at scale"],
+  ["Primary question it answers","“Who are you, and can you sign in?”","“Should you have this access, and who approved it?”","“Create/update/disable accounts on targets”","“May this session reach this web app?”","“Who are you, and what token may this client hold?”","“Can millions of customers sign up and sign in safely?”"],
+  ["Deployment model","SaaS (orgs, preview/prod)","IIQ on-prem; ISC SaaS + Virtual Appliances","On-prem WebLogic/SOA + database","On-prem servers + WebGate agents","Self-managed cluster (admin + engine nodes), on-prem or your cloud","SaaS, regional scale"],
+  ["Authentication & federation","SAML, OIDC, adaptive MFA, FastPass/FIDO2","Not an IdP — consumes IdP signals","Not an IdP — provisions to directories/IdPs","Form/Kerberos/cert auth, OIF SAML federation","SAML IdP/SP, OAuth AS, OIDC OP, WS-Fed/WS-Trust, adapters (Kerberos/RADIUS/X.509/MFA)","OIDC/OAuth, social, passkeys, progressive profiling"],
+  ["Provisioning & lifecycle","Lifecycle mgmt, SCIM push, Workflows","Aggregation, correlation, provisioning plans, certifications","Trusted/target recon, ICF connectors, access policies","Header injection only; no lifecycle","Datastores/PCVs and attribute contracts; provisioning via partners/IGA","Self-registration, lazy migration, consent lifecycle"],
+  ["Governance depth","Basic access requests; limited SoD/certification","Deep: SoD, role mining, risk-tiered certification","Approvals via BPEL; limited certification","Policy audit logs; no access review","Audit/transaction logs; governance owned by IGA above it","Consent, privacy rights, fraud analytics"],
+  ["Legacy app support","Okta Access Gateway (headers)","Connectors/manual fulfilment for disconnected apps","Custom ICF connectors, GTC flat files","Native strength: WebGate header apps","Adapters, artifact binding, WS-Trust and legacy protocol depth","BFF pattern for SPAs; API-first"],
+  ["Extensibility","OEL, Workflows, inline/event hooks, APIs, Terraform","BeanShell rules (IIQ), workflows, APIs, SaaS config (ISC)","Java event handlers, adapters, BPEL, custom connectors","Custom auth schemes, policy responses","Custom adapters/datastores (SDK), OGNL, Admin API, scripting","Hooks, APIs, consent/profile extensibility"],
+  ["Scale profile","Enterprise workforce (10k–500k)","Governance data volume; aggregation throughput","DB-centric; bulk recon/provisioning tuning","Session/request throughput; MDC/Coherence","Engine-node scale-out; datastore/LDAP latency is the ceiling","Internet scale, burst traffic, bot defence"],
+  ["Operational burden","Low (SaaS); config/change governance","IIQ high; ISC medium (VAs, connectors)","High: WebLogic, SOA, DB, patching","High: agents, MDC, certs, policy sprawl","High: cluster, JDK, certs/keys, upgrades, custom code","Medium: fraud tuning, privacy ops"],
+  ["Best fit","Modern workforce SSO front door","Regulated governance, audit, SoD","Existing Oracle estates needing provisioning continuity","Estates still dependent on header-based WAM","Residency/customisation/legacy-protocol federation estates","Consumer/B2B customer identity"],
+  ["Watch-outs","Not a full IGA; group sprawl; rate limits","Certification fatigue; customisation debt (IIQ)","Skills scarcity; upgrade cost; UI/UX age","End-of-life trajectory; header-trust risk","Cert expiry, OGNL/custom-adapter debt, skills scarcity","Forced workforce patterns; recovery abuse; privacy debt"]
  ],
  scenario:{
   title:"Scenario — Choosing the target architecture for a hybrid enterprise",
@@ -684,6 +721,379 @@ var MATRIX={
   pitch:"“Governance first to satisfy the audit, Okta as the workforce front door with OAM federated behind it, CIAM kept separate for customers, and OIM absorbed into SailPoint provisioning — two investments, sequenced by risk and deadline, with legacy retired wave by wave rather than by flag day.”"
  }
 };
+</script>
+<script>
+/* PingFederate domain — documentation built from the complete 89-video playlist
+   “PingFederate Complete Course - Defense in depth” by Abhishek Mishra.
+   Video titles, durations and links are the playlist inventory; all study
+   notes, answers and the scenario below are original to this guide. */
+DOMAINS.push(
+{
+ id:"pingfederate",num:"07",title:"PingFederate — Federation, OAuth & OIDC",short:"89-video playlist documentation · PF01–PF53",
+ topics:["Adapters & Authentication Policies","SAML 2.0","OAuth 2.0","OpenID Connect","WS-Fed / WS-Trust","Certificates & JOSE","Salesforce onboarding","Clustering & operations"],
+ intro:"PingFederate is the self-managed federation server many enterprises still run as their identity front door: SAML IdP/SP, OAuth authorization server and OpenID Provider in one clustered runtime. This domain documents the complete 89-video PingFederate course playlist in order — PF01 to PF53, every video linked — with original study notes, then tests it the way a panel would: design choices, failure modes and operations, not console clicks.",
+ listens:["The authentication chain explained end to end: datastore → credential validator → adapter → policy contract → assertion/token","Grant and binding choices justified by client type and threat model, not habit","Certificate, key-rotation and clock-skew discipline — where federation actually breaks","Cluster, upgrade and troubleshooting thinking: logs, heartbeat, rollback"],
+ traps:["Calling OAuth 2.0 an authentication protocol, or sending access tokens to prove login","Implicit or ROPC grants proposed for new applications","One self-signed certificate doing SSL, signing and encryption with no rotation plan","Treating RelayState, ACS URLs and NameID format as cosmetic settings"],
+ docs:true,
+ qa:{
+  basic:[
+   ["What is PingFederate, and where does it sit next to Okta, OAM and SailPoint?",
+    "PingFederate is a federation server you run yourself (or in your cloud): it acts as SAML identity provider and service provider, OAuth 2.0 authorization server, OpenID Provider, and WS-Fed/WS-Trust security token service. Okta does a similar job as SaaS; OAM is the older web-access-management pattern built around agents and headers; SailPoint governs who should have access but does not authenticate anyone. In a target architecture PingFederate (or Okta) is the authentication front door, SailPoint is the governance plane above it, and the panel wants to hear that division of labour unprompted.",
+    "Follow-up: “Why keep PingFederate if Okta exists?” — data residency, custom adapters, protocol depth (WS-Trust, artifact binding), existing investment, or air-gapped/on-prem constraints. Name a reason, not loyalty."],
+   ["Admin node vs engine node — and standalone vs clustered mode?",
+    "The admin node runs the administrative console and holds the authoritative configuration; engine nodes run the runtime protocols — SAML, OAuth, OIDC — and serve user traffic behind the load balancer. In standalone mode one server does both, which is fine for a lab and a single point of failure in production. In clustered mode configuration replicates from the admin node to engines, so you scale and patch engines without touching the console, and you never send user authentication traffic to the admin node. Separating management plane from runtime plane is the first design decision in any PingFederate estate.",
+    "Follow-up: “What breaks if the admin node dies?” — runtime keeps authenticating on last-replicated config; you lose changes, not logins. That asymmetry is the point."],
+   ["Datastore, Password Credential Validator, adapter, Authentication Policy Contract — connect them.",
+    "A datastore is where identities live — LDAP directory, JDBC database or a custom source. A Password Credential Validator (PCV) checks a username/password against that datastore. An IdP adapter is the authentication mechanism the user experiences — HTML form, Kerberos, RADIUS, X.509, MFA — and it may use a PCV behind the scenes. The Authentication Policy Contract (APC) is the agreed set of attributes the adapter hands to the authentication policy, which then maps them into the SAML assertion or token for the target application. Datastore stores, PCV verifies, adapter authenticates, contract carries, policy decides.",
+    "Follow-up: “Where does MFA plug in?” — as another adapter in the policy tree or a composite adapter, after primary authentication, with its result carried in the contract."],
+   ["SP-initiated vs IdP-initiated SAML, and how do you choose a binding?",
+    "In SP-initiated flow the application sends the user to PingFederate with an AuthnRequest; in IdP-initiated flow the user starts at a portal and PingFederate sends an unsolicited assertion. SP-initiated is the default — it supports deep links via RelayState, signed requests and cleaner session handling; IdP-initiated is a convenience for portals and a phishing/UX compromise to justify. Bindings: HTTP Redirect for requests (small, signed in the query string), HTTP POST for responses/assertions (larger, form-posted), HTTP Artifact when the assertion must not travel through the browser and is fetched back-channel instead.",
+    "Follow-up: “What does RelayState do?” — carries the target URL/state through the round trip so deep links survive login; validate it, or it becomes an open-redirect."],
+   ["Which OAuth grant for which client — your default answers?",
+    "Authorization Code with PKCE for web, SPA and native/mobile user apps; Client Credentials for service-to-service with no user; Device Flow for TVs, CLI tools and input-constrained devices; Refresh Token (rotating, with reuse detection) to extend sessions without re-login. Implicit is deprecated — tokens in the URL fragment leak — and Resource Owner Password Credentials is a legacy migration bridge only, because the app handling the user's password defeats federation. If a panel hears a grant choice without a client-type and threat-model reason, it scores as console knowledge, not architecture.",
+    "Follow-up: “Public vs confidential client?” — a public client (SPA, mobile) cannot keep a secret, so PKCE and no secret; a confidential client (server-side) authenticates with a secret or, better, private_key_jwt/mTLS."]
+  ],
+  intermediate:[
+   ["Design an authentication policy tree with selectors, fragments and step-up MFA.",
+    "The policy tree evaluates top-down: selectors branch on context — source CIDR (office vs internet), extended properties from the application, authentication source, group membership — fragments package reusable subtrees (for example “password + MFA” used by forty applications), and each path ends in a policy contract mapping or a failure. A typical design: managed-network users get Kerberos/form authentication, external users get form + MFA, high-risk applications force phishing-resistant step-up regardless of network, and issuance criteria block token/assertion creation if required attributes or group membership are missing. Design the tree on a whiteboard before touching the console; policy sprawl is how estates become unauditable.",
+    "Follow-up: “Selector vs issuance criteria?” — a selector chooses the path before/during authentication; issuance criteria are the final gate before the assertion or token is issued."],
+   ["Walk through onboarding Salesforce as a SAML SP in PingFederate, including your test cases.",
+    "Exchange metadata: Salesforce entity ID, ACS URL(s) and signing certificate into a PingFederate SP connection; PingFederate issuer, SSO/SLO endpoints and signing certificate into Salesforce. Agree NameID format and attribute mapping (username, email, federation ID), signing scope (response and/or assertion), encryption if required, RelayState/deep-link behaviour and single logout. Then test like the course lab does: policy routing by CIDR and extended property, composite adapter (password + second factor), group membership via isMemberOf, bad-password handling (LDAP error 49), RelayState landing page, multiple ACS endpoints, SLO, signed AuthnRequests, signature settings, encrypted assertions, and pseudonym/transient NameID behaviour. Onboarding is not done when login works once; it is done when the failure cases behave.",
+    "Follow-up: “Login works, user lands on the wrong Salesforce org/page?” — check ACS URL, RelayState and the My Domain / entity ID pairing before touching certificates."],
+   ["JWT access tokens vs internally managed reference tokens in PingFederate?",
+    "With a JWT access token manager, PingFederate issues a self-contained signed token the API validates locally against the JWKS endpoint — fast, stateless, but hard to revoke before expiry and claims are readable by anyone holding it. With a reference (internally managed) token, the client holds an opaque handle and the API calls token introspection to get the claims — instant revocation and no data leakage, at the cost of a back-channel call and PingFederate availability on the API path. Tier it: JWT with short lifetimes for high-volume internal APIs, reference tokens or introspection where revocation and sensitivity demand it, and say how key rotation (kid) works either way.",
+    "Follow-up: “How do you kill a JWT session now?” — short lifetime, refresh-token revocation, denylist/introspection for sensitive APIs, and back-channel logout signals; there is no magic recall."],
+   ["Certificate management in PingFederate: which certificates, and how do you rotate without an outage?",
+    "Separate the jobs: SSL/TLS server certificates for the runtime and admin endpoints, signing certificates for SAML assertions/responses and OAuth/OIDC tokens, encryption certificates for decrypting assertions sent to you, and partner certificates you trust for verifying their signatures and encrypting to them. Self-signed is acceptable for signing trust exchanged via metadata — the trust comes from the exchange, not a public CA — while browser-facing TLS needs CA-issued certificates. Rotation without outage means overlapping trust: publish the new certificate in metadata/JWKS alongside the old, let partners and caches pick it up, switch signing, then retire the old key; monitor expiry centrally, because an expired signing certificate is a self-inflicted SSO outage.",
+    "Follow-up: “Signature vs encryption keys?” — you sign with your private key and partners verify with your public key; partners encrypt to your public key and only your private key decrypts. Reversing this in an interview is fatal."],
+   ["OIDC in PingFederate vs SAML vs plain OAuth for the same application — how do you decide?",
+    "Plain OAuth gives the application an access token to call APIs; it does not standardise who logged in. OIDC adds the ID token, UserInfo endpoint, discovery document and JWKS so the application can authenticate the user in a standard, testable way — the right default for modern web/mobile. SAML remains for enterprise SaaS that only speaks SAML, or where existing federation, attribute richness or SLO requirements favour it. In PingFederate that means an OIDC policy (scopes, claims, ID token lifetime) on top of the OAuth client, versus an SP connection for SAML — same authentication policy tree underneath, different protocol front door.",
+    "Follow-up: “ID token to the API?” — never; the ID token's audience is the client. APIs get access tokens. Confusing the two is the classic OAuth-is-not-authentication trap."]
+  ],
+  advanced:[
+   ["Design PingFederate HA/DR across two data centres. What actually fails over?",
+    "Engine nodes in both data centres behind global load balancing, admin node clustered or replicated with a clear primary, configuration replication monitored, and datastores (LDAP) replicated with the same RPO conversation as the identity data itself. The hard parts are state and trust: authentication sessions, OAuth grants/refresh tokens and artifact resolution must survive or gracefully re-authenticate; signing keys and certificates must be identical where tokens validate cross-site; heartbeat endpoints drive load-balancer health without flapping; and clock synchronisation is a federation dependency, not an NTP detail. Prove it with a game day that kills a data centre during login, token refresh and SAML artifact resolution — HA that has never failed over is a hypothesis.",
+    "Follow-up: “Active-active or active-passive?” — active-active for runtime engines is achievable; the admin/config plane and datastore writes usually force a primary. Say which plane is which."],
+   ["OGNL expressions and issuance criteria — power, risk and governance?",
+    "OGNL lets you compute attributes and conditions inside mappings and issuance criteria — transforming usernames, deriving groups, enforcing “only issue if department matches and account is enabled”. The risk is that OGNL becomes unreviewed code inside identity configuration: a bad expression can break every login, leak attributes, or quietly bypass a control. Govern it like code — peer review, test identities per branch, versioned configuration export, least-data attribute release, and a rule that complex logic belongs in a custom adapter/datastore with unit tests, not a 40-line expression. Issuance criteria are the last security gate before a token exists; treat changes to them as security changes.",
+    "Follow-up: “Expression works in the lab, fails in prod?” — null attributes and multi-valued attributes are the usual cause; code defensively and test with real-shaped data."],
+   ["Upgrade PingFederate — or migrate off it. How do you run either safely?",
+    "For an upgrade: inventory version, JDK, custom adapters/plugins and SDK dependencies; export and back up configuration and keys; build the new cluster in parallel; replicate configuration; regression-test every protocol path (SAML bindings, OAuth grants, OIDC, WS-Fed, SLO, MFA adapters) with partner sandboxes; cut over by DNS/load balancer with a rehearsed rollback. For migration to a cloud IdP, the same discipline plus coexistence federation — PingFederate and the target trust each other while applications move in waves, header/legacy patterns get a gateway or retirement date, and signing-certificate/metadata changes are scheduled with every partner. The failure mode in both is discovering a custom adapter or an undocumented partner trust on cutover night.",
+    "Follow-up: “First artefact you ask for?” — the configuration export and the partner/application inventory with certificate expiry dates. Everything else is opinion until those exist."],
+   ["Token security end to end: JOSE, JWKS, introspection, revocation — assemble the design.",
+    "Tokens are protected with JOSE: JWS for signed JWTs (integrity, issuer proof), JWE where claims must be confidential, JWK/JWKS for publishing verification keys with kid-based rotation. APIs validate signature, issuer, audience, expiry and scope locally for JWTs, or call introspection for reference tokens and high-sensitivity checks; revocation endpoints kill refresh/access tokens on logout, password change or risk signal. Layer the rest: PKCE and exact redirect-URI matching at issuance, sender-constraining (mTLS/DPoP) where token theft is a real threat, short access-token lifetimes, and monitoring for replay. And keep the semantics clean — OAuth delegates API access; authentication comes from OIDC's ID token with nonce and audience validation.",
+    "Follow-up: “JWKS endpoint down?” — APIs must cache keys with a sane TTL and fail closed on unknown kid after refresh; key rotation must overlap so cache expiry is never an outage."]
+  ]
+ },
+ scenario:{
+  title:"Scenario — Defence in depth for a PingFederate estate that cannot go down",
+  prompt:"An insurer runs PingFederate as the front door for 25,000 staff and brokers: Salesforce via SAML, Microsoft 365 via federation, a mobile app on OIDC, partner APIs on OAuth client credentials, and two legacy WS-Trust applications. The signing certificate expires in 45 days, one data centre is being exited, the platform is two versions behind, and audit wants evidence that a leaver loses access everywhere within one hour. Leadership asks for a plan that fixes all of it without a login outage.",
+  constraints:["Certificate rotation must overlap partner trust — Salesforce and Microsoft metadata caches are outside your control","Data-centre exit moves engine nodes and the LDAP datastore in the same quarter","Custom MFA adapter and OGNL-heavy attribute mappings are undocumented","Broker population has no corporate devices; staff must move to phishing-resistant MFA","Leaver-disable evidence must span SAML, OIDC, OAuth refresh tokens and legacy WS-Trust sessions"],
+  flow:["Inventory & expiry calendar","Parallel cluster build","Overlapping key rotation","Policy & MFA hardening","Upgrade + DC exit waves","Leaver-kill proof"],
+  approach:[
+   ["Clarify first (what a principal asks)","<ul><li>Exact expiry dates for every signing, encryption and TLS certificate — ours and partners'?</li><li>Which applications are revenue-critical at month-end, and what are the change freezes?</li><li>Who owns the custom adapter code, and is it supported on the target version/JDK?</li><li>What does “access removed in one hour” measure — IdP disable, token revocation, or app session death?</li></ul>"],
+   ["Design pattern","<ul><li><b>Parallel cluster, not in-place heroics:</b> build the new-version engine cluster in the surviving data centre, replicate configuration, and move traffic by load balancer in waves.</li><li><b>Overlapping trust rotation:</b> publish new signing keys in SAML metadata and JWKS beside the old, confirm partner pickup, switch signing, retire old keys after cache expiry.</li><li><b>One policy tree, tiered assurance:</b> selectors by population/network, fragments for password+MFA, phishing-resistant step-up for staff admins, broker-appropriate factors, issuance criteria as the final gate.</li><li><b>Leaver kill-chain:</b> HR event disables the directory account, PCV/adapters fail closed, refresh tokens revoked, introspection reflects it immediately, SLO/back-channel logout where supported, orphan-session report for the rest.</li></ul>"],
+   ["Trade-offs you name out loud","<ul><li>Parallel running costs licences and effort; in-place upgrade risks the only front door. Pay for the parallel cluster.</li><li>Reference tokens give instant revocation but put PingFederate on every API call; JWTs scale but linger. Tier by API sensitivity.</li><li>Forcing phishing-resistant MFA on brokers without devices creates helpdesk fraud risk; tier assurance by population and transaction.</li></ul>"],
+   ["Security controls","<ul><li>Separate TLS, signing and encryption keys; HSM/keystore protection; expiry alerting at 90/60/30 days.</li><li>Exact redirect URIs, PKCE everywhere, scope minimisation, client authentication with private_key_jwt/mTLS for partner APIs.</li><li>OGNL and issuance-criteria changes under peer review with test identities; configuration export versioned.</li><li>Admin console network-restricted, phishing-resistant MFA, admin audit log streamed to the SIEM.</li><li>Heartbeat-driven load balancing, clock-sync monitoring, datastore replication lag alerts.</li></ul>"],
+   ["Failure modes & operations","<ul><li>Partner metadata cache holds the old certificate — rotation timeline includes partner confirmation, not hope.</li><li>Artifact binding and refresh tokens across the DC move — test mid-flow failover, not just fresh logins.</li><li>Custom adapter breaks on new JDK — discovered in the parallel cluster, with vendor/owner engaged before cutover.</li><li>Metrics: auth success rate, token issuance latency, replication lag, certificate days-to-expiry, leaver-disable time.</li></ul>"]
+  ],
+  pitch:"“I would build the new cluster in parallel, rotate signing trust with overlap so partners never see a broken assertion, harden one policy tree with tiered MFA, then move traffic in waves out of the closing data centre — and prove the leaver kill-chain across SAML, OIDC and OAuth before declaring the upgrade done.”"
+ }
+}
+);
+
+var PF_VIDEOS=[["Introduction | PingFederate Complete Course | PF 01", "4:44", "HjQfiuDWkkw"], ["Roadmap to PingFederate Learning | PingFederate Complete course | PF 02", "10:53", "yjd7hL5DFzQ"], ["Introduction to Federation and SSO | PingFederate Complete course | PF 03", "19:29", "W3gMrpoDuXU"], ["Introduction to PingFederate | PingFederate Complete course | PF 04", "31:32", "TQrPYDSAQys"], ["Operational mode of PingFederate | PingFederate Complete course | PF 05", "10:25", "swwdq-FYVIU"], ["On-Premises vs Cloud Operational Model | PingFederate Complete course | PF 06", "29:57", "-OLlJrIyeek"], ["Introduction to SSO High level Architecture diagram | PingFederate Complete course | PF 07 part1", "30:01", "jXLg43oOQy0"], ["Introduction to SSO High level Architecture diagram | PingFederate Complete course | PF 07 part2", "31:50", "Kh9x-7w20tk"], ["How to request for PingFederate developer license? | PingFederate Complete course | PF 08", "5:39", "a6M7xdM3DGc"], ["Set up of Virtual Machines in Google Cloud Platform | PingFederate Complete course | PF 09 part1", "9:48", "dSlL38Ffh1c"], ["Set up of Virtual Machines in Google Cloud Platform | PingFederate Complete course | PF 09 part2", "24:10", "arobDur91f8"], ["OpenJDK-17 installation on Windows Server 2019 | PingFederate Complete course | PF 10 part1", "4:05", "QbLcSgUN6KI"], ["OpenJDK-17 installation on Red Hat Enterprise Linux 9.4 | PingFederate Complete course | PF 10 part2", "18:37", "8qWJ2Dm_SRg"], ["Installation of PingFederate Admin node on WS 2019 | PingFederate Complete course | PF 11 part1", "11:22", "AKdhPZS8L4k"], ["Installation of PingFederate Engine Node on RHEL 9.4 | PingFederate Complete course | PF 11 part2", "36:13", "qW0_iq4QlFA"], ["Configuration of PingFederate admin and engine node | PingFederate Complete course | PF 11 part3", "23:38", "e1YfKGCyL3A"], ["Installation of OpenDJ-4.6.4 Directory Server on WS 2019 | PingFederate Complete course | PF 12", "8:42", "fIMdasSrbko"], ["Configuration of OpenDJ-4.6.4 Directory Server on WS 2019 | PingFederate Complete course | PF 13", "15:46", "LY94H0Uiags"], ["Datastore configuration | PingFederate Complete course | PF 14", "15:45", "QTGWHyiTYPE"], ["Password Credential Validator configuration | PingFederate Complete course | PF 15", "26:48", "SAfcEjDXlNU"], ["Adapter Configuration | PingFederate Complete course | PF 16 part 1", "1:39:28", "Gk5viCVRrWY"], ["Authentication Policy Contract Configuration | PingFederate Complete course | PF 16 part 2", "14:34", "zmIUiURlN8k"], ["Radius and Kerberos Authentication | PingFederate Complete course | PF 16 part 3", "23:41", "RIoW5X8pS6k"], ["Authentication Selector Configuration | PingFederate Complete course | PF 17", "45:12", "ubj6AVqFSm8"], ["Fragment Configuration | PingFederate Complete course | PF 18", "19:35", "0jxbQs6DeSw"], ["Authentication policy building | PingFederate Complete course | PF 19", "17:35", "eHbvA3S0E6w"], ["Certificate Management & Types of certificates | PingFederate Complete course | PF 20 part 1", "12:55", "COgDNwWP9ts"], ["Self-Signed vs CA Signed Certificate | PingFederate Complete course | PF 20 part 2", "14:40", "TbUdLyheEFQ"], ["Digital Signature and Encryption | PingFederate Complete course | PF 20 part 3", "19:47", "8cNMjOxnWwI"], ["Certificate Management using VBA Script | PingFederate Complete course | PF 20 part 4", "6:39", "fqo8uA6Tokk"], ["SAML and Binding Types | PingFederate Complete course | PF 21 part 1", "13:21", "SSpU7ftWTq4"], ["HTTP Redirect and HTTP POST Binding | PingFederate Complete course | PF 21 part 2", "10:50", "6Hixy0pJ5bY"], ["HTTP Artifact Binding | PingFederate Complete course | PF 21 part 3", "10:52", "P5ELqQSmYXA"], ["SP vs IDP Initiated SSO | PingFederate Complete course | PF 22", "15:30", "YxomJcULBF0"], ["Relay state | PingFederate Complete course | PF 23", "26:12", "N_IwDcTPJqE"], ["Metadata | PingFederate Complete course | PF 24", "7:37", "KW9OOpW3wpg"], ["SAML Application on-boarding using Salesforce | PingFederate Complete course | PF 25 part1", "56:36", "MGS-NER5aDw"], ["SAML Application on-boarding Test case 1(Policy CIDR) | PingFederate Complete course | PF 25 part2", "39:08", "LB35jKH8XoQ"], ["SAML Application on-boarding Test case 2(Policy CSAS) | PingFederate Complete course | PF 25 part3", "29:14", "hgnd30gD19U"], ["SAML App on-board Test case 3(Policy extended property)| PingFederate Complete course | PF 25 part4", "24:40", "mDshsp_8xRM"], ["SAML App on-board Test case 4(Policy extended property) | PingFederate Complete course | PF 25 part5", "3:25", "9wr3fAbEdGs"], ["SAML App on-board Test case 5(Composite adapter) | PingFederate Complete course | PF 25 part6", "4:17", "AvSJ1ETAod0"], ["SAML App on-board Test case 6(isMemberOf value) | PingFederate Complete course | PF 25 part7", "11:07", "g7tA6gsF12Q"], ["SAML Application on-boarding Test case 7(Ldap-49) | PingFederate Complete course | PF 25 part8", "5:25", "p5DDjNPzMD0"], ["SAML Application on-boarding Test case 8(RelayState) | PingFederate Complete course | PF 25 part9", "5:12", "ZO5lWuHVslE"], ["SAML Application on-boarding Test case 9(Multiple ACS) | PingFederate Complete course | PF 25 part10", "8:05", "Ywy2-rVZsUk"], ["SAML App on-board Test case 10(Single Logout) | PingFederate Complete course | PF 25 part 11", "18:51", "OWIAzz84pH0"], ["SAML App on-board Test case 11(Signed AuthN requests) | PingFederate Complete course | PF 25 part12", "5:27", "cEkC3PQiaDk"], ["SAML App on-board T.C. 12(Digital Signature settings) | PingFederate Complete course | PF 25 part13", "7:26", "FhBIWETihF8"], ["SAML App on-board T.C. 13(Encrypting SAML Assertion) | PingFederate Complete course | PF 25 part14", "5:42", "FWtf2BNiJU8"], ["Pseudonym and Transient Identity mapping | PingFederate Complete course | PF 25 part15", "10:31", "0ElhIbudNbk"], ["OAuth | PingFederate Complete course | PF 26", "22:19", "6OFNZAgQwO4"], ["OAuth platform Implementation in PingFederate| PingFederate Complete course | PF 27 part 1", "30:00", "hruEiEhHFNs"], ["Scope Management| PingFederate Complete course | PF 27 part 2", "9:34", "1ZR-sFyiHzY"], ["Grants in OAuth | PingFederate Complete course | PF 28 part 1", "8:58", "qCzcvSJBVts"], ["Back Channel vs Front channel in an OAuth System | PingFederate Complete course | PF 28 part 2", "10:07", "5vPw8tddDoc"], ["Choosing the appropriate Grant type | PingFederate Complete course | PF 28 part 3", "7:01", "MjmRsqwSKOo"], ["Web vs Browser vs Native applications in OAuth| PingFederate Complete course | PF 28 part 4", "24:43", "VMRaX1bioEs"], ["Handling Secrets | PingFederate Complete course | PF 28 part 5", "9:47", "ioz5sgiC_1c"], ["Authorization code Grant | PingFederate Complete course | PF 29 part 1", "39:52", "g4nf2rGDzy0"], ["Authorization code Grant with PKCE | PingFederate Complete course | PF 29 part 2", "13:09", "t1JS6usNiPU"], ["Implicit Grant | PingFederate Complete course | PF 30", "8:27", "lmgwbl9efK0"], ["Resource owner password credential Grant | PingFederate Complete course | PF 31", "15:19", "wrUm_x1CoBE"], ["Client Credential Grant | PingFederate Complete course | PF 32", "12:01", "GAPrqZd7zrs"], ["Device Flow Grant | PingFederate Complete course | PF 33", "25:39", "2CxHuJkQq8E"], ["Refresh Token Grant | PingFederate Complete course | PF 34", "21:34", "81N5lh1_IU4"], ["JWT vs Internally Managed Reference Token | PingFederate Complete course | PF 35", "16:19", "QMVSL4AHATU"], ["ClientID generator using Java | PingFederate Complete course | PF 36 part 1", "18:20", "FqmnXCtq99M"], ["OAuth Application on-boarding with Salesforce| PingFederate Complete course | PF 36 part 2", "22:13", "mgJ2PUMQxd0"], ["OpenID Connect | PingFederate Complete course | PF 37", "29:17", "DAi-aSO3dhI"], ["OpenID Connect Implementation in PingFederate | PingFederate Complete course | PF 38", "9:09", "kmCRQlUe3LI"], ["OIDC application on-boarding with Salesforce | PingFederate Complete course | PF 39", "38:18", "lXuklDJStvE"], ["WS-Fed and WS-Trust Integration | PingFederate Complete course | PF 40", "48:13", "XRBcB9m2pPQ"], ["OGNL Expression | PingFederate Complete course | PF 41", "55:53", "G1ldof83Jgc"], ["Issuance Criteria | PingFederate Complete course | PF 42", "16:14", "p-ljYrEmRZE"], ["Information of logs | PingFederate Complete course | PF 43 part 1", "28:04", "rZEtUWKarnU"], ["PingFederate server heartbeat test | PingFederate Complete course | PF 43 part 2", "8:16", "Pp4yDcXvPA4"], ["Office 365 Integration guide | PingFederate Complete course | PF 44", "37:09", "ddGAHIxu1-g"], ["Performance Tuning Guide | PingFederate Complete course | PF 45", "28:18", "QTYhEqPSKSk"], ["Shell Script | PingFederate Complete course | PF 46", "52:17", "doZ0ebasUdA"], ["PowerShell Script | PingFederate Complete course | PF 47", "34:13", "nCvO52SjK0c"], ["PingFederate upgrade guide | PingFederate Complete course | PF 48", "43:37", "fvWDp4svDbQ"], ["Is OAuth an Authorization or delegation protocol? | PF 49", "14:13", "K7syq9xWO-I"], ["Why OAuth2.0 is not an authentication protocol? | PF 50", "6:17", "wG3Mh5nbBAA"], ["Cryptographic protection of tokens: JOSE | PF 51", "19:30", "dLFoOBgWM64"], ["Looking up a token's information: token introspection | PF 52", "8:02", "mAxdYN8aMJw"], ["OAuth JSON Web Key Set(JWKS) for Token validation | PF 52 part 1", "7:32", "biv2kFFjsfE"], ["OpenID Connect JSON Web Key Set(JWKS) | PF 52 part 2", "2:08", "Qk_cxYdnDwE"], ["Token revocation | PF 53", "5:40", "soTLCmNyrho"]];
+var PF_PARTS=[
+{id:"pf-part-1",label:"Part 1 · PF01–PF07 · Videos 1–8",title:"Foundations — federation, SSO and PingFederate architecture",
+lede:"Start here even if you have run an IdP before. These eight videos set the vocabulary the rest of the course — and a panel — assumes: federation, SSO, operational modes and the high-level architecture you should be able to whiteboard.",
+notes:[
+{code:"PF01",title:"Introduction",videos:[1],
+body:"<ul><li>Course framing: PingFederate as a federation server covering SAML, OAuth, OpenID Connect and WS-Fed/WS-Trust — one runtime, several protocol front doors.</li><li>“Defence in depth” is the organising idea: no single control (password, network, token) is trusted alone; authentication, policy, certificates and monitoring layer together.</li><li>Set up your study method now: watch, rebuild the configuration in a lab, then explain it aloud. Panels test the third step.</li></ul>",
+takeaway:"Position PingFederate in one sentence: a self-managed identity federation and token service — IdP, SP, OAuth authorization server and OpenID Provider."},
+{code:"PF02",title:"Roadmap to PingFederate learning",videos:[2],
+body:"<ul><li>The course order is the architecture order: concepts → lab build → authentication framework → certificates → SAML → OAuth → OIDC → enterprise integration → token security.</li><li>Do not skip the lab build (PF08–PF15). Adapter, policy and onboarding videos assume a running admin/engine cluster with a directory behind it.</li><li>Keep a running glossary as you go: adapter, contract, selector, fragment, datastore, PCV, issuance criteria. Most interview confusion is vocabulary confusion.</li></ul>",
+takeaway:"Learn in dependency order. Every later topic plugs into the cluster and authentication chain built early."},
+{code:"PF03",title:"Introduction to federation and SSO",videos:[3],
+body:"<ul><li>Federation delegates authentication to a trusted identity provider so applications never handle user passwords; trust is established with metadata, entity IDs and signing keys.</li><li>SSO is the user-visible outcome — authenticate once, reach many applications — while federation is the mechanism that makes it safe across organisational boundaries.</li><li>Core roles: identity provider (IdP) asserts who the user is; service provider / relying party (SP/RP) consumes the assertion and creates its local session.</li><li>Attributes travel with the assertion (username, email, groups); the SP maps them to a local account. Attribute agreement is where most onboarding time goes.</li></ul>",
+takeaway:"SSO without federation is password sharing. Federation is what removes passwords from applications."},
+{code:"PF04",title:"Introduction to PingFederate",videos:[4],
+body:"<ul><li>PingFederate roles in one product: SAML IdP and SP, OAuth 2.0 authorization server, OpenID Provider, WS-Fed/WS-Trust token service, plus adapters for legacy authentication patterns.</li><li>Two planes to keep separate from day one: the administrative console (configuration) and the runtime engine (protocol traffic). Production design never mixes them.</li><li>Extensibility is a feature and a liability: custom adapters, datastores and OGNL expressions solve real problems and create upgrade debt. Inventory them.</li></ul>",
+takeaway:"One runtime, many protocols, two planes. Say which plane you mean in every design answer."},
+{code:"PF05",title:"Operational modes of PingFederate",videos:[5],
+body:"<ul><li>Standalone mode: one server is both admin and runtime — correct for labs and proofs of concept, a single point of failure anywhere else.</li><li>Clustered mode separates the admin node (console + authoritative configuration) from engine nodes (runtime), with configuration replication admin → engines.</li><li>Operational mode is a deployment decision with licensing, HA and patching consequences; changing it later is a project, not a toggle.</li><li>Design rule: user traffic only ever reaches engines behind the load balancer; the admin node is network-restricted to administrators.</li></ul>",
+takeaway:"Standalone for learning, clustered admin/engine split for production. Losing the admin node must never stop logins."},
+{code:"PF06",title:"On-premises vs cloud operational model",videos:[6],
+body:"<ul><li>On-premises (or your own cloud VMs): you own patching, JDK, certificates, HA, backup and upgrade cadence — and you keep data residency and custom-adapter control.</li><li>Cloud/SaaS identity (for example PingOne or Okta) trades that control for vendor-operated scale and faster feature delivery.</li><li>Hybrid is the common enterprise answer: PingFederate where residency, legacy protocols or customisation demand it, federated with cloud IdPs for SaaS and workforce populations.</li><li>Cost the operations, not just licences: certificate rotation, upgrades, monitoring and on-call are part of the on-prem price.</li></ul>",
+takeaway:"The question is never “cloud or on-prem?” in the abstract — it is residency, protocol depth, customisation and who operates it at 3 a.m."},
+{code:"PF07",title:"SSO high-level architecture diagram (Parts 1–2)",videos:[7,8],
+body:"<ul><li>Whiteboard the flow: user → application (SP) → redirect to PingFederate (IdP) → adapter authenticates against the datastore → policy evaluates → signed assertion/token → application creates its session.</li><li>Place the supporting pieces: directory/datastore behind PingFederate, MFA adapter in the policy path, load balancer in front of engine nodes, partner metadata/certificate trust on both sides.</li><li>Mark the trust boundaries: browser is untrusted transport, back-channel calls (artifact resolution, token, introspection) are server-to-server and mutually authenticated where possible.</li><li>Rehearse this diagram until you can draw it in two minutes and narrate every arrow. It is the single most reused interview artefact in this domain.</li></ul>",
+takeaway:"If you can draw and defend the high-level SSO architecture, every detailed topic has somewhere to attach."}
+]},
+{id:"pf-part-2",label:"Part 2 · PF08–PF15 · Videos 9–20",title:"Lab build — licence, VMs, JDK, cluster nodes, OpenDJ, datastore, PCV",
+lede:"The hands-on foundation: a developer licence, cloud VMs, Java, an admin node and an engine node, an LDAP directory, and the datastore/credential-validator chain every login depends on. Rebuild this yourself; do not just watch it.",
+notes:[
+{code:"PF08",title:"Requesting a PingFederate developer licence",videos:[9],
+body:"<ul><li>A developer/evaluation licence unlocks a full lab cluster without production procurement — the correct way to learn and to test upgrades.</li><li>Track licence scope and expiry like a certificate: an expired licence in a shared test environment blocks every team that depends on it.</li><li>Lab discipline: the lab mirrors production topology (admin + engine + directory) at small scale, so configuration learned here transfers.</li></ul>",
+takeaway:"Licence first, topology second. A lab that does not resemble production teaches the wrong lessons."},
+{code:"PF09",title:"Virtual machines in Google Cloud Platform (Parts 1–2)",videos:[10,11],
+body:"<ul><li>Separate VMs per role (admin node, engine node, directory) mirrors the production plane separation and exposes real networking, DNS and firewall behaviour.</li><li>Plan hostnames and certificates before installing: federation endpoints, metadata URLs and TLS names must agree, or every later lab inherits the mismatch.</li><li>Open only the ports each role needs — admin console restricted, runtime reachable, directory reachable only from PingFederate nodes.</li><li>Snapshot the clean build. You will break the lab while learning; snapshots turn recovery into minutes.</li></ul>",
+takeaway:"Treat lab networking and naming as production design in miniature — federation is unforgiving about both."},
+{code:"PF10",title:"OpenJDK 17 on Windows Server 2019 and RHEL 9.4",videos:[12,13],
+body:"<ul><li>PingFederate runs on a supported JDK; version compatibility between PingFederate release and JDK is an upgrade gate, not a suggestion.</li><li>Install the same JDK major version across admin and engine nodes, set JAVA_HOME deliberately, and record it in the build runbook.</li><li>Mixed Windows/RHEL nodes prove the cluster is OS-agnostic — configuration replication cares about PingFederate, not the host OS.</li><li>Patch Java on its own cadence with regression tests; JVM changes affect TLS, crypto providers and performance.</li></ul>",
+takeaway:"JDK version is part of the architecture. “It starts” is not the same as “it is supported”."},
+{code:"PF11",title:"Admin node, engine node, and cluster configuration (Parts 1–3)",videos:[14,15,16],
+body:"<ul><li>Install the admin node first, then join engine node(s) to the cluster so configuration replicates from admin to engines.</li><li>Verify replication explicitly after joining: make a harmless configuration change and confirm it reaches the engine before building anything real.</li><li>Know the default endpoints you are exposing (admin console and runtime use different ports) and put the load balancer/health checks in front of engines only.</li><li>Back up configuration export + keystores from the first working cluster. Every later change needs a known-good restore point.</li></ul>",
+takeaway:"Cluster first, configuration second, traffic last — and prove replication before you trust it."},
+{code:"PF12",title:"OpenDJ directory server installation",videos:[17],
+body:"<ul><li>OpenDJ provides the LDAP directory for the lab: user entries, groups and password policies that PingFederate will authenticate against.</li><li>Directory design decisions — base DN, schema, service accounts — become authentication dependencies. Use a dedicated bind account for PingFederate, never the directory admin.</li><li>In production this tier is usually enterprise AD/LDAP with replication; the lab teaches the same bind/search/attribute mechanics.</li></ul>",
+takeaway:"PingFederate authenticates; the directory stores. Keep the bind account least-privilege from the first lab."},
+{code:"PF13",title:"OpenDJ directory configuration",videos:[18],
+body:"<ul><li>Create the user/group structure and test identities that later labs depend on, including group membership attributes used in policy and issuance tests.</li><li>Confirm the attributes PingFederate will need (username, email, group membership such as isMemberOf) exist and are populated consistently.</li><li>Test binds directly (valid password, wrong password, locked account) so you recognise directory errors — including LDAP error 49 — before they surface as SSO failures.</li></ul>",
+takeaway:"Clean directory data is an authentication control. Most “PingFederate bugs” are attribute or bind problems underneath."},
+{code:"PF14",title:"Datastore configuration",videos:[19],
+body:"<ul><li>A datastore connection tells PingFederate where to look up identities and attributes — LDAP, JDBC or custom — with connection pooling, failover servers and bind credentials.</li><li>Size and monitor the pool: datastore latency is login latency, and pool exhaustion presents as random authentication timeouts.</li><li>Use LDAPS/TLS to the directory with proper certificate trust; plaintext binds leak credentials and attributes on the wire.</li><li>Attribute mapping starts here: know which directory attribute becomes username, email and group claims downstream.</li></ul>",
+takeaway:"The datastore is on the hot path of every login. Pool, TLS and failover are design items, not defaults."},
+{code:"PF15",title:"Password Credential Validator (PCV) configuration",videos:[20],
+body:"<ul><li>A PCV validates a presented username/password against a datastore; the HTML Form adapter typically calls it, and OAuth password-grant flows map to it too.</li><li>Configure search base/filter and the username attribute carefully — a PCV that finds the wrong entry authenticates the wrong person or nobody.</li><li>Surface directory outcomes correctly: invalid credentials, locked account and expired password need different user messages and different helpdesk paths.</li><li>PCV is only primary authentication. MFA, risk and step-up belong in the policy tree around it.</li></ul>",
+takeaway:"Datastore stores, PCV verifies. Get the search filter wrong and nothing above it can save you."}
+]},
+{id:"pf-part-3",label:"Part 3 · PF16–PF19 · Videos 21–26",title:"Authentication framework — adapters, contracts, selectors, fragments, policies",
+lede:"The heart of PingFederate design. Adapters authenticate, contracts carry attributes, selectors branch, fragments reuse, and the policy tree decides. Master this part and SAML/OAuth/OIDC become protocol front doors on a design you already understand.",
+notes:[
+{code:"PF16",title:"Adapters, Authentication Policy Contracts, RADIUS & Kerberos (Parts 1–3)",videos:[21,22,23],
+body:"<ul><li><b>IdP adapters</b> authenticate the user: HTML Form (with a PCV), Kerberos for domain-joined desktops, RADIUS to an MFA/OTP server, X.509 certificate, and vendor MFA adapters. <b>SP adapters</b> create the local session/account link on the receiving side.</li><li><b>Authentication Policy Contract (APC)</b> is the attribute agreement between an authentication source and the policy/application: which attributes (subject, email, groups, auth method) are produced and how they map into assertions/tokens.</li><li><b>Kerberos</b> gives seamless desktop SSO inside the domain and fails outside it — design the fallback path, do not discover it in production.</li><li><b>RADIUS</b> integrates existing OTP/MFA infrastructure; protect the shared secret and plan for challenge/response user experience.</li><li>Composite adapters chain mechanisms (for example form + MFA) when a single adapter is not the whole authentication story.</li></ul>",
+takeaway:"Adapter = how the user proves it. Contract = what attributes the proof produces. Never confuse the two in an interview."},
+{code:"PF17",title:"Authentication Selector configuration",videos:[24],
+body:"<ul><li>Selectors branch the policy tree on context before or during authentication: source network/CIDR, application extended properties, requested authentication context, or prior authentication state.</li><li>Typical design: office network → Kerberos/form; internet → form + MFA; high-risk application → phishing-resistant step-up regardless of network.</li><li>Selector criteria must be trustworthy — source IP behind proxies/load balancers needs correct forwarded-header handling or CIDR policies silently misfire.</li><li>Test every branch with identities that actually match it; an untested selector branch is an outage or a bypass waiting for its first user.</li></ul>",
+takeaway:"Selectors are where context becomes policy. Verify the signal (especially source IP) before trusting the branch."},
+{code:"PF18",title:"Fragment configuration",videos:[25],
+body:"<ul><li>A fragment is a reusable authentication policy subtree — build “password + MFA + contract mapping” once, reference it from many application policies.</li><li>Fragments prevent policy copy-paste sprawl, which is how one application ends up with last year's MFA rules.</li><li>Change control cuts both ways: editing a shared fragment changes every referencing policy. Version, review and regression-test fragment changes like code.</li></ul>",
+takeaway:"Fragments are policy reuse with blast radius. Reuse deliberately, change carefully."},
+{code:"PF19",title:"Authentication policy building",videos:[26],
+body:"<ul><li>Assemble the tree top-down: selector branches, adapter/fragment paths, success/failure handling, contract mapping, and the final issuance gate.</li><li>Every path must end somewhere deliberate — a mapped contract or an explicit failure. Dangling branches become confusing user errors.</li><li>Map attributes at the contract, minimise what each application receives, and keep a per-application attribute release record for audit.</li><li>Whiteboard the tree, name each branch's population, then build it. Console-first policy building produces trees nobody can explain.</li></ul>",
+takeaway:"The policy tree is the security design. If you cannot draw it, you do not have one."}
+]}
+];
+
+PF_PARTS.push(
+{id:"pf-part-4",label:"Part 4 · PF20 · Videos 27–30",title:"Certificate management, signatures and encryption",
+lede:"Federation trust is certificate trust. This part separates TLS, signing and encryption keys, self-signed versus CA-issued trust, and the automation that stops expiry becoming an outage.",
+notes:[
+{code:"PF20",title:"Certificate management, self-signed vs CA-signed, signature & encryption, VBA automation (Parts 1–4)",videos:[27,28,29,30],
+body:"<ul><li><b>Separate the jobs:</b> TLS server certificates (browser/runtime endpoints), signing keys (assertions, responses, tokens), encryption keys (decrypting assertions sent to you), and partner certificates you trust. One key doing everything is a finding, not a shortcut.</li><li><b>Self-signed vs CA-signed:</b> browser-facing TLS needs CA-issued certificates users' browsers trust. Federation signing trust is exchanged via metadata, so self-signed signing certificates are normal — trust comes from the controlled exchange, not a public CA.</li><li><b>Signature vs encryption:</b> you sign with your private key, partners verify with your public key (integrity + origin). Partners encrypt to your public key, only your private key decrypts (confidentiality). Reverse these and the interview ends.</li><li><b>Rotation with overlap:</b> publish the new certificate in metadata/JWKS alongside the old, confirm partner/cache pickup, switch signing, retire the old key after caches expire.</li><li><b>Automation (the VBA-script lab):</b> inventory every certificate with owner and expiry, alert at 90/60/30 days, and rehearse rotation. The tool matters less than the calendar and the rehearsal.</li></ul>",
+takeaway:"Expired signing certificates cause more SSO outages than attackers do. Inventory, overlap, rotate, rehearse."}
+]},
+{id:"pf-part-5",label:"Part 5 · PF21–PF25 · Videos 31–51",title:"SAML 2.0 federation and the Salesforce onboarding lab",
+lede:"Bindings, initiation flows, RelayState and metadata first — then a full Salesforce SAML onboarding with thirteen test cases. This is the most interview-relevant lab in the course: it teaches onboarding as tested failure behaviour, not a single successful login.",
+notes:[
+{code:"PF21",title:"SAML bindings — Redirect, POST and Artifact (Parts 1–3)",videos:[31,32,33],
+body:"<ul><li><b>HTTP Redirect binding:</b> message deflated and carried in the URL query string, signed via query parameters. Suits AuthnRequests; size limits make it wrong for large assertions.</li><li><b>HTTP POST binding:</b> message form-posted through the browser. The default for SAML responses/assertions; signature is inside the XML.</li><li><b>HTTP Artifact binding:</b> browser carries only a small artifact reference; the SP resolves the real assertion back-channel from the IdP over SOAP. Keeps assertion data out of the browser at the cost of back-channel connectivity and state.</li><li>Choose per message and partner capability, and confirm endpoints/bindings in metadata match what the partner actually uses — binding mismatch is a classic first-day failure.</li></ul>",
+takeaway:"Redirect for requests, POST for responses, Artifact when the assertion must not ride through the browser."},
+{code:"PF22",title:"SP-initiated vs IdP-initiated SSO",videos:[34],
+body:"<ul><li>SP-initiated: application sends an AuthnRequest (optionally signed), PingFederate authenticates, assertion returns to the ACS with RelayState preserving the deep link. The default for new onboarding.</li><li>IdP-initiated: user starts at a portal, PingFederate sends an unsolicited assertion. Convenient for app launchers; weaker deep-link/session semantics and easier to phish around.</li><li>Support both only deliberately, per application, and test session timeout behaviour in each direction.</li></ul>",
+takeaway:"SP-initiated by default. IdP-initiated is a justified exception, not a convenience toggle."},
+{code:"PF23",title:"RelayState",videos:[35],
+body:"<ul><li>RelayState carries application state — usually the target URL — through the SAML round trip so deep links survive authentication.</li><li>In SP-initiated flow the SP sets it and must validate it on return; in IdP-initiated flow it often selects the landing page/org.</li><li>Unvalidated RelayState is an open-redirect vulnerability. Allow-list target URLs, especially with Salesforce My Domain and multiple ACS endpoints.</li><li>“Login works, lands in the wrong place” is RelayState or ACS configuration until proven otherwise.</li></ul>",
+takeaway:"RelayState preserves intent across login — validate it like any other redirect input."},
+{code:"PF24",title:"SAML metadata",videos:[36],
+body:"<ul><li>Metadata is the machine-readable trust contract: entity ID, SSO/SLO endpoints per binding, signing/encryption certificates, NameID formats and attribute requirements.</li><li>Exchange metadata through a controlled channel and verify entity IDs exactly — a trailing slash difference is a different entity.</li><li>Automate metadata refresh where partners rotate keys, but alert on unexpected certificate changes; silent trust changes are a security event.</li><li>Keep a partner register: entity ID, endpoints, certificate expiry, contacts, test evidence. Metadata files alone are not a register.</li></ul>",
+takeaway:"Metadata is trust in XML form. Verify it, monitor it, and know when every certificate in it expires."},
+{code:"PF25",title:"Salesforce SAML onboarding + Test Cases 1–13 + NameID mapping (Parts 1–15)",videos:[37,38,39,40,41,42,43,44,45,46,47,48,49,50,51],
+body:"<p><b>Base onboarding (Part 1):</b> build the PingFederate SP connection from Salesforce metadata (entity ID, ACS URL, signing certificate), configure the authentication policy and attribute contract (username/federation ID, email), publish PingFederate IdP metadata into Salesforce, and prove SP- and IdP-initiated login. Then the course tests the failure and policy behaviour — replicate each case in your lab:</p><ul>"
++"<li><b>TC1 · Policy by CIDR:</b> selector branches on source network — office users take one authentication path, external users another. Verify real source IP reaches PingFederate through proxies.</li>"
++"<li><b>TC2 · Policy CSAS:</b> selector-driven policy variant as labelled in the course — same lesson: context-based branching must be tested per branch with matching identities.</li>"
++"<li><b>TC3–TC4 · Extended properties:</b> application-supplied extended properties drive selector/policy decisions, so one connection can behave differently per application context.</li>"
++"<li><b>TC5 · Composite adapter:</b> chain adapters (primary + second factor) so Salesforce access requires both, with attributes combined into the contract.</li>"
++"<li><b>TC6 · isMemberOf:</b> directory group membership flows into mapping/issuance decisions — group-based allow/deny and attribute release, tested with member and non-member accounts.</li>"
++"<li><b>TC7 · LDAP-49:</b> invalid-credentials handling from the directory — correct user message, no account-enumeration leak, helpdesk-distinguishable from lockout.</li>"
++"<li><b>TC8 · RelayState:</b> deep link survives login and lands on the intended Salesforce page; invalid RelayState is rejected, not followed.</li>"
++"<li><b>TC9 · Multiple ACS:</b> several assertion consumer endpoints (for example multiple orgs/domains) — the response must go to the ACS that matches the request.</li>"
++"<li><b>TC10 · Single Logout (SLO):</b> logout propagates between Salesforce and PingFederate; test partial failure, because SLO across vendors is best-effort in practice.</li>"
++"<li><b>TC11 · Signed AuthnRequests:</b> PingFederate verifies Salesforce's request signature; unsigned/tampered requests are rejected.</li>"
++"<li><b>TC12 · Digital signature settings:</b> sign response, assertion, or both — match Salesforce's verification expectation exactly; over- and under-signing both break partners.</li>"
++"<li><b>TC13 · Encrypted assertion:</b> assertion encrypted to Salesforce's public key so attributes are confidential through the browser; key mismatch fails closed.</li>"
++"<li><b>Pseudonym &amp; transient NameID (Part 15):</b> transient IDs change per session (privacy, no correlation, no persistent account linking); pseudonym/persistent IDs are stable per SP without exposing the real username. Choose by account-linking need, not habit.</li></ul>",
+takeaway:"Onboarding is done when the thirteen failure/policy cases behave — not when the first login succeeds. Carry this test list into every SAML project."}
+]},
+{id:"pf-part-6",label:"Part 6 · PF26–PF36 · Videos 52–69",title:"OAuth 2.0 in PingFederate — grants, scopes, tokens, Salesforce",
+lede:"OAuth as delegated API access, implemented in PingFederate: authorization server settings, scopes, every grant type with selection logic, secret handling, token formats, and a Salesforce OAuth onboarding to close.",
+notes:[
+{code:"PF26",title:"OAuth 2.0 foundations",videos:[52],
+body:"<ul><li>OAuth delegates API access: a client obtains an access token to call a resource server on behalf of a user or itself, without handling the user's password.</li><li>Roles: resource owner (user), client (app), authorization server (PingFederate), resource server (API). Name them precisely in interviews.</li><li>Access tokens are for APIs (audience = resource). They are not proof of login — that is OIDC's job (PF37, PF50).</li></ul>",
+takeaway:"OAuth answers “may this client call this API?” — not “who just logged in?”"},
+{code:"PF27",title:"OAuth implementation in PingFederate + scope management (Parts 1–2)",videos:[53,54],
+body:"<ul><li>Configure the authorization server: issuer/endpoints, supported grants, token lifetimes, and the authentication policy that identifies the resource owner.</li><li>Clients are registered with redirect URIs (exact match), allowed grants, scopes and client authentication method. Client registration is a security review, not data entry.</li><li><b>Scopes</b> bound what a token may do (for example read vs approve). Design scopes around API capabilities, minimise defaults, and map scope + user attributes into token claims deliberately.</li><li>Access token managers decide token format and claims; token mapping decides whose attributes go in. Both are policy decisions.</li></ul>",
+takeaway:"Scopes are the contract between client, user consent and API. Minimise them and map claims on purpose."},
+{code:"PF28",title:"Grants, channels, grant selection, app types, secrets (Parts 1–5)",videos:[55,56,57,58,59],
+body:"<ul><li><b>Front channel</b> travels through the browser/user agent (authorization request, code delivery); <b>back channel</b> is direct server-to-server (token exchange, introspection). Secrets and tokens belong on the back channel wherever possible.</li><li><b>Grant selection</b> follows client type: server-side web app → Authorization Code; SPA/native → Authorization Code + PKCE; service-to-service → Client Credentials; input-constrained device → Device Flow.</li><li><b>Web vs browser vs native:</b> only server-side web clients can keep a secret. Browser and native clients are public clients — PKCE, exact redirect URIs, no embedded secrets.</li><li><b>Handling secrets:</b> vault them, rotate them, prefer private_key_jwt or mTLS client authentication over shared secrets, and treat a secret in source code or a mobile app as already compromised.</li></ul>",
+takeaway:"Choose the grant from client type and channel trust. A secret a client cannot keep is not a control."},
+{code:"PF29",title:"Authorization Code grant, with PKCE (Parts 1–2)",videos:[60,61],
+body:"<ul><li>Flow: client redirects user to PingFederate → authentication policy runs → one-time code returns via redirect → client exchanges code (+ client authentication) at the token endpoint → access/refresh/ID tokens issued.</li><li><b>PKCE</b> binds the code to the client instance that requested it: code_challenge (hash) goes with the request, code_verifier proves possession at exchange. Intercepted codes become useless.</li><li>Require PKCE for public clients and prefer it for confidential clients too; enforce exact redirect-URI matching and state/nonce validation.</li><li>Codes are short-lived and single-use; replay must fail and should alert.</li></ul>",
+takeaway:"Authorization Code + PKCE is the default user grant. Everything else needs a reason."},
+{code:"PF30",title:"Implicit grant — and why it is deprecated",videos:[62],
+body:"<ul><li>Implicit returned tokens directly in the redirect fragment: no code exchange, tokens exposed to browser history, logs and any script on the page.</li><li>Modern practice replaces it with Authorization Code + PKCE for SPAs and native apps, with refresh-token rotation for session continuity.</li><li>If you inherit implicit clients, inventory them, set a migration date, and disable the grant per client as each migrates.</li></ul>",
+takeaway:"Implicit is legacy. Proposing it for a new app ends the interview; migrating off it earns marks."},
+{code:"PF31",title:"Resource Owner Password Credentials (ROPC) grant",videos:[63],
+body:"<ul><li>The client collects the user's username/password and exchanges them directly — the app sees the password, MFA and federation are bypassed or bolted on.</li><li>Legitimate use is narrow: trusted first-party migration bridges where no browser flow is possible, with a retirement plan.</li><li>In PingFederate it maps to a PCV; protect it with network restrictions, rate limiting and monitoring, because it is a credential-stuffing target.</li></ul>",
+takeaway:"ROPC defeats federation by design. Bridge with it if you must; never build on it."},
+{code:"PF32",title:"Client Credentials grant",videos:[64],
+body:"<ul><li>No user: the client authenticates as itself and receives a token for service-to-service API calls, scoped to the service's own permissions.</li><li>Client authentication strength is the whole control — prefer private_key_jwt/mTLS, scope minimally per service, and rotate credentials automatically.</li><li>Govern service identities like human ones: owner, inventory, least privilege, dormant-client reporting.</li></ul>",
+takeaway:"Machine identity is identity. Own it, scope it, rotate it."},
+{code:"PF33",title:"Device Flow grant",videos:[65],
+body:"<ul><li>For TVs, CLI tools and input-constrained devices: device shows a user code/URL, user approves on a second device, device polls the token endpoint until approved.</li><li>Design the human side: short-lived codes, clear approval screens showing which device/app is asking, and polling rate limits.</li><li>Phishing variant to defend: attackers start a device flow and trick users into entering the code. Approval UX and warnings are security controls here.</li></ul>",
+takeaway:"Device Flow moves authentication to a capable device — and moves phishing risk to the approval screen."},
+{code:"PF34",title:"Refresh Token grant",videos:[66],
+body:"<ul><li>Refresh tokens exchange for new access tokens without re-authentication, enabling sessions longer than access-token lifetimes.</li><li>Rotate on every use and detect reuse: presentation of an already-rotated token means theft — revoke the whole token family.</li><li>Bind lifetime to risk: idle/absolute session limits, revocation on password change, leaver disable and risk signals.</li><li>Store refresh tokens only where the client can protect them; browser storage choices are threat-model decisions.</li></ul>",
+takeaway:"Short access tokens + rotating, reuse-detecting refresh tokens = session continuity with a kill switch."},
+{code:"PF35",title:"JWT vs internally managed reference tokens",videos:[67],
+body:"<ul><li><b>JWT access token:</b> self-contained, signed, validated locally by APIs against JWKS. Scales and works offline; claims are readable and revocation waits for expiry.</li><li><b>Reference token:</b> opaque handle; APIs call PingFederate introspection for claims. Instant revocation, no claim leakage; adds a back-channel dependency to every validation.</li><li>PingFederate access token managers implement either choice — decide per API sensitivity and volume, set lifetimes accordingly, and plan key rotation (kid overlap) for JWTs.</li></ul>",
+takeaway:"JWT for scale, reference/introspection for control. Tier by API; do not pick one globally by habit."},
+{code:"PF36",title:"ClientID generator (Java) + Salesforce OAuth onboarding (Parts 1–2)",videos:[68,69],
+body:"<ul><li>Custom client-ID generation (the Java lab) matters where enterprise naming/registration standards must be enforced automatically — govern custom code like any plugin: review, test, upgrade compatibility.</li><li><b>Salesforce OAuth onboarding:</b> register the client (connected app) with exact callback URL, scopes and grant; map user attributes into tokens; test code flow, refresh behaviour and revocation — the OAuth counterpart to the SAML lab in PF25.</li><li>Compare the two Salesforce patterns: SAML asserts identity for UI SSO; OAuth authorises API access. Many real integrations need both, deliberately separated.</li></ul>",
+takeaway:"SAML for Salesforce login, OAuth for Salesforce APIs. Same vendor, different jobs, different tests."}
+]}
+);
+
+PF_PARTS.push(
+{id:"pf-part-7",label:"Part 7 · PF37–PF39 · Videos 70–72",title:"OpenID Connect — authentication on top of OAuth",
+lede:"OIDC adds standardised login to OAuth: ID tokens, UserInfo, discovery and JWKS. Three videos take it from protocol to PingFederate policy to a Salesforce onboarding.",
+notes:[
+{code:"PF37",title:"OpenID Connect foundations",videos:[70],
+body:"<ul><li>OIDC is an identity layer on OAuth 2.0: the client receives an ID token (signed JWT) proving who authenticated, when, and how — plus an access token for APIs.</li><li>Standard pieces: discovery document, JWKS for key verification, UserInfo endpoint for claims, scopes (openid, profile, email) controlling claim release.</li><li>Validate ID tokens strictly: signature, issuer, audience = your client, expiry, and nonce matching the request. Most OIDC breaches are validation shortcuts.</li></ul>",
+takeaway:"OIDC = OAuth + standardised authentication. ID token for the client, access token for the API, never swapped."},
+{code:"PF38",title:"OIDC implementation in PingFederate",videos:[71],
+body:"<ul><li>An OIDC policy in PingFederate defines scopes, claims mapping, ID token lifetime and signing on top of the OAuth client and authentication policy tree.</li><li>Publish discovery/JWKS endpoints and plan key rotation with kid overlap so clients and APIs never see an unknown key.</li><li>Map claims minimally per client; UserInfo returns only what the granted scopes allow.</li></ul>",
+takeaway:"Same policy tree underneath, OIDC front door on top — claims and keys are the design surface."},
+{code:"PF39",title:"Salesforce OIDC onboarding",videos:[72],
+body:"<ul><li>Configure Salesforce as an OIDC relying party against PingFederate: discovery/issuer, client ID/secret, scopes, claim-to-user mapping (subject/email/federation ID).</li><li>Test the full matrix: first login/account linking, claim changes, logout behaviour, token expiry/refresh, and wrong-audience rejection.</li><li>Now you have all three Salesforce patterns from the course — SAML (PF25), OAuth (PF36), OIDC (PF39). Be able to argue which fits which requirement.</li></ul>",
+takeaway:"Three protocols, one vendor, three jobs. The panel question is always “which, and why?”"}
+]},
+{id:"pf-part-8",label:"Part 8 · PF40–PF48 · Videos 73–82",title:"Enterprise integration and operations — WS-*, OGNL, logs, tuning, upgrade",
+lede:"Where PingFederate earns its keep in real estates: legacy Microsoft federation, expression logic, issuance gates, log-driven troubleshooting, Office 365, performance, automation scripting and upgrades.",
+notes:[
+{code:"PF40",title:"WS-Fed and WS-Trust integration",videos:[73],
+body:"<ul><li>WS-Federation covers passive (browser redirect) and active profiles for Microsoft-centric estates; WS-Trust is the SOAP security-token-service protocol behind active clients and legacy services.</li><li>PingFederate acts as the token service issuing SAML tokens to relying parties that predate OIDC — common with older Microsoft and enterprise service estates.</li><li>Plan the exit while supporting it: inventory WS-* relying parties, isolate them, and migrate to SAML/OIDC as applications allow.</li></ul>",
+takeaway:"WS-Fed/WS-Trust support is a reason enterprises keep PingFederate. Support it deliberately, migrate it gradually."},
+{code:"PF41",title:"OGNL expressions",videos:[74],
+body:"<ul><li>OGNL computes values inside attribute mappings and issuance criteria — transforming usernames, deriving attributes, conditional release based on groups or context.</li><li>Defend against the classic failures: null attributes, multi-valued attributes, and type mismatches between lab data and production data.</li><li>Govern expressions as code: peer review, test identities per branch, versioned configuration. Complex logic belongs in a tested custom adapter/datastore, not a giant expression.</li></ul>",
+takeaway:"OGNL is code inside configuration. Review it, test it with real-shaped data, keep it small."},
+{code:"PF42",title:"Issuance criteria",videos:[75],
+body:"<ul><li>Issuance criteria are the final gate before an assertion or token is created: required attributes present, group membership, account enabled, context conditions met.</li><li>Use them for defence in depth — even if authentication succeeds, issuance fails closed when authorisation preconditions are not met.</li><li>Design failure messages and logging so legitimate users get a helpdesk path and auditors get evidence of denied issuance.</li></ul>",
+takeaway:"Authentication proves who; issuance criteria decide whether a token may exist at all. Fail closed."},
+{code:"PF43",title:"Logs and server heartbeat (Parts 1–2)",videos:[76,77],
+body:"<ul><li>Know your log families: runtime/server logs for protocol errors, audit logs for authentication/issuance evidence, admin audit for configuration changes. Stream all of them to the SIEM; correlate by transaction/tracking IDs.</li><li>Troubleshoot from evidence: reproduce with a test identity, find the transaction in the log, read the exact validation/policy failure — do not guess at certificates.</li><li><b>Heartbeat endpoint</b> gives load balancers a truthful health signal for engine nodes. Tune checks so a node leaves rotation before users notice, without flapping on transient load.</li></ul>",
+takeaway:"Logs are the troubleshooting interface and the audit evidence. Heartbeat is how the load balancer knows the truth."},
+{code:"PF44",title:"Office 365 integration",videos:[78],
+body:"<ul><li>Federating Microsoft 365 (Entra ID) with PingFederate covers passive browser SSO and, historically, active authentication for legacy clients — modern designs prefer modern authentication (OAuth/OIDC) paths.</li><li>Immutable ID / source-anchor alignment between directory and Entra ID is the detail that decides whether users match or duplicate.</li><li>Test the awkward clients explicitly: mobile mail, desktop Office, Autodiscover-era behaviour, and MFA claim handling so users are not double-prompted.</li></ul>",
+takeaway:"Office 365 federation succeeds on identity matching (immutable ID) and client behaviour, not on the happy-path browser login."},
+{code:"PF45",title:"Performance tuning",videos:[79],
+body:"<ul><li>Tune the whole path: JVM heap/GC, runtime thread pools, datastore connection pools and LDAP latency, attribute caching, and load-balancer behaviour.</li><li>Measure before tuning: authentication latency percentiles, token issuance rate, datastore response time, replication lag. Login storms (Monday 9 a.m., password expiry day) are the design load.</li><li>Scale engines horizontally behind the load balancer; protect the admin node and directory from runtime load.</li></ul>",
+takeaway:"Identity is tier-0: load-test the login storm, tune datastore and JVM together, scale engines out."},
+{code:"PF46",title:"Shell scripting for operations",videos:[80],
+body:"<ul><li>Script the repetitive operations: service control, configuration export/backup, certificate-expiry checks, log collection, health verification after patching.</li><li>Use the PingFederate Admin API where possible instead of editing configuration files by hand — API changes replicate and audit correctly.</li><li>Scripts are production code: version them, peer-review them, and make them idempotent and safe to re-run during an incident.</li></ul>",
+takeaway:"Automate backup, expiry checks and health proof. Hand-edited config files are unreplicated risk."},
+{code:"PF47",title:"PowerShell scripting for operations",videos:[81],
+body:"<ul><li>The Windows counterpart: service management, scheduled configuration export, certificate inventory and health checks across Windows-hosted nodes.</li><li>Keep credentials for automation in a vault with least privilege; a script with embedded admin passwords is a finding.</li><li>Same rule as shell: prefer the Admin API, version the scripts, test them in the lab cluster first.</li></ul>",
+takeaway:"Shell or PowerShell, the principle is identical: API-driven, vaulted, versioned automation."},
+{code:"PF48",title:"PingFederate upgrade guide",videos:[82],
+body:"<ul><li>Before: inventory version, JDK, custom adapters/plugins and partner trusts; export configuration and back up keystores; read release notes for protocol/default changes.</li><li>During: prefer a parallel cluster — build new, replicate configuration, regression-test SAML bindings, OAuth grants, OIDC, WS-Fed, SLO and MFA paths with partner sandboxes.</li><li>Cut over by load balancer/DNS in waves with a rehearsed rollback; keep the old cluster warm until partner caches and sessions drain.</li><li>After: monitor auth success rate and latency, retire old keys/nodes deliberately, update the partner register and runbooks.</li></ul>",
+takeaway:"Upgrades fail on customisations and partner trust, not on the installer. Parallel build, regression matrix, rehearsed rollback."}
+]},
+{id:"pf-part-9",label:"Part 9 · PF49–PF53 · Videos 83–89",title:"Token security deep dive — delegation, JOSE, introspection, JWKS, revocation",
+lede:"The closing theory block that separates architects from console operators: what OAuth really delegates, why it is not authentication, and how tokens are protected, validated, looked up and killed.",
+notes:[
+{code:"PF49",title:"Is OAuth an authorization or delegation protocol?",videos:[83],
+body:"<ul><li>OAuth is a delegation protocol: the resource owner delegates limited API access to a client, expressed as scopes and enforced by the resource server.</li><li>Calling it pure “authorization” hides the consent/delegation step and the confused-deputy risks when tokens are accepted by the wrong audience.</li><li>Architect language: authentication (OIDC) establishes who; delegation (OAuth) bounds what a client may do; authorisation policy at the API decides each request.</li></ul>",
+takeaway:"OAuth delegates. Say so precisely and panels hear an architect."},
+{code:"PF50",title:"Why OAuth 2.0 is not an authentication protocol",videos:[84],
+body:"<ul><li>An access token proves a client may call an API; it carries no standard guarantee about who logged in, when, or how — and its audience is the API, not the client.</li><li>Using access tokens (or userinfo-style hacks) as login proof enables token substitution: a token issued for one client/audience replayed to another.</li><li>Use OIDC for authentication: ID token with issuer, audience = client, expiry and nonce validation, issued through the same PingFederate policy tree.</li></ul>",
+takeaway:"Access token ≠ login proof. OIDC exists because OAuth alone cannot authenticate."},
+{code:"PF51",title:"Cryptographic protection of tokens — JOSE",videos:[85],
+body:"<ul><li>JOSE is the family: JWS (signatures), JWE (encryption), JWK/JWKS (keys), JWA (algorithms), JWT (the token format using them).</li><li>Signing gives integrity and issuer proof; encryption gives claim confidentiality. Choose per token type and data sensitivity — most access/ID tokens are signed, not encrypted.</li><li>Pin allowed algorithms, reject none/confusion attacks, and rotate keys with kid overlap. Algorithm agility without an allow-list is vulnerability.</li></ul>",
+takeaway:"JWS to prove it, JWE to hide it, JWKS to publish keys, allow-list to survive it."},
+{code:"PF52",title:"Token introspection and JWKS — OAuth & OIDC (Parts 1–2)",videos:[86,87,88],
+body:"<ul><li><b>Introspection</b> lets a resource server ask PingFederate whether a token is active and what claims/scopes it carries — essential for reference tokens and high-sensitivity validation.</li><li><b>JWKS for OAuth</b> publishes the public keys APIs use to validate JWT access-token signatures locally, selected by kid.</li><li><b>JWKS for OIDC</b> does the same for ID-token validation by clients, discovered via the OIDC discovery document.</li><li>Operational rules: cache JWKS with sane TTL, refresh on unknown kid, fail closed if keys cannot be verified, overlap keys during rotation.</li></ul>",
+takeaway:"Introspection asks the issuer; JWKS lets validators check signatures themselves. Design caching and rotation for both."},
+{code:"PF53",title:"Token revocation",videos:[89],
+body:"<ul><li>Revocation kills refresh tokens (and reference access tokens) on logout, password change, leaver disable or risk signal — the kill switch short JWT lifetimes alone cannot provide.</li><li>Clients call the revocation endpoint with proper client authentication; resource servers learn via introspection or short token lifetimes.</li><li>Design the leaver/logout chain end to end: directory disable → refresh-token revocation → introspection reflects inactive → app sessions end via SLO/back-channel logout where supported.</li></ul>",
+takeaway:"Issuance is half the lifecycle. Revocation is how access actually ends."}
+]}
+);
+var PF_CONCEPTS=[
+["The authentication chain","Datastore stores identities → PCV verifies passwords → adapter authenticates the user → Authentication Policy Contract carries attributes → policy tree decides → assertion/token is issued. Debug in that order."],
+["Policy tree, not policy pile","Selectors branch on context, fragments reuse subtrees, issuance criteria gate token creation. Draw the tree before building it; test every branch."],
+["Bindings & grants are choices","SAML Redirect/POST/Artifact and OAuth grant types are selected from client type, channel trust and threat model — never from habit or vendor defaults."],
+["Keys have separate jobs","TLS, signing and encryption keys are different keys with different trust models and rotation calendars. Overlap trust when rotating; alert before expiry."],
+["Tokens have audiences","ID token → client. Access token → API. Assertion → named SP/ACS. Audience validation is where token-substitution attacks die."],
+["Salesforce three ways","SAML for UI SSO (PF25), OAuth for API access (PF36), OIDC for standardised login (PF39). Same vendor, three jobs, three test matrices."],
+["Operations is architecture","Admin/engine split, heartbeat-driven load balancing, log streaming, configuration export, parallel-cluster upgrades. If it cannot be operated, it is a diagram."],
+["Revocation ends access","Short access tokens, rotating refresh tokens with reuse detection, introspection and revocation endpoints, SLO/back-channel logout. Design the kill chain."]
+];
+var PF_TROUBLE=[
+["SAML signature validation fails","Check signing certificate in partner metadata vs the key actually signing, sign response vs assertion scope (PF25 TC12), clock skew on both sides, and whether metadata was refreshed after a rotation."],
+["User authenticates, lands on wrong page/org","RelayState value and validation, ACS URL selected (multiple ACS, PF25 TC9), entity ID/My Domain pairing. Certificates are rarely the cause."],
+["NameID does not match a local account","NameID format agreement (persistent/transient/pseudonym), attribute source (username vs email vs federation ID), case sensitivity and provisioning state in the SP."],
+["LDAP error 49 / login always fails","Distinguish invalid credentials from bind-account failure, search base/filter errors and locked accounts (PF25 TC7). Test the bind and PCV directly with a known identity."],
+["Selector branch never fires","Verify the signal: real source IP through proxies for CIDR, extended property actually sent by the application, branch order in the policy tree. Log the selector decision."],
+["Group-based policy denies everyone","isMemberOf/group attribute present in the contract, multi-valued handling in mapping/OGNL, directory group population. Test member and non-member identities."],
+["OAuth redirect_uri mismatch","Exact string match required — scheme, host, port, path, trailing slash. Register every legitimate URI; never wildcard to make the error go away."],
+["PKCE verification fails","code_verifier must hash to the original code_challenge with the agreed method (S256). Check verifier storage across the redirect in SPA/native clients."],
+["API rejects JWT — unknown kid","JWKS cache stale after key rotation, wrong issuer/JWKS endpoint, or rotation without overlap. Refresh keys, verify kid publication, fix the rotation process."],
+["Token works after logout/leaver disable","Refresh token not revoked, JWT still within lifetime, app session independent of IdP. Close the chain: revocation + introspection + SLO/back-channel logout + shorter lifetimes."],
+["Engine node unhealthy / replication lag","Heartbeat endpoint truth, admin→engine replication status, datastore pool exhaustion, JVM GC pressure. Remove the node from rotation first, diagnose second."],
+["OGNL/issuance criteria blocks issuance","Null or multi-valued attributes, criteria stricter than real data, expression errors in logs. Reproduce with a test identity and read the transaction log before changing policy."]
+];
+function pfVideoRow(n){
+  var v=PF_VIDEOS[n-1];
+  var url="https://www.youtube.com/watch?v="+v[2]+"&list=PL_viHU8It8dfF2v41n3qMYNy8nNqLh-tv&index="+n;
+  return '<div class="pf-video"><span class="pf-vnum">'+n+'</span><span class="pf-vtitle">'+esc(v[0])+'<small>'+v[1]+'</small></span>'
+   +'<a class="pf-watch" href="'+url+'" target="_blank" rel="noopener noreferrer">Watch ↗</a></div>';
+}
+function pfDocsHTML(){
+  var h='<h2 class="sec">PingFederate documentation — the complete playlist</h2>'
+   +'<p class="lede">Original study documentation for <b>“PingFederate Complete Course - Defense in depth”</b> by Abhishek Mishra: all 89 videos in playlist order, grouped as PF01–PF53 across nine parts, each video with its exact title, duration and link. Notes below are written for this guide — watch the video, rebuild it in your lab, then answer the panel questions that follow.</p>'
+   +'<div class="callout teal"><b class="t">Playlist source</b><a href="https://youtube.com/playlist?list=PL_viHU8It8dfF2v41n3qMYNy8nNqLh-tv" target="_blank" rel="noopener noreferrer">youtube.com/playlist?list=PL_viHU8It8dfF2v41n3qMYNy8nNqLh-tv</a> · 89 videos · about 29½ hours · inventory checked 21 December 2026. Product behaviour varies by PingFederate release — verify version-specific settings against current Ping Identity documentation.</div>'
+   +'<div class="grid">'
+   +'<div class="card"><div class="big">89</div><h3>Videos documented</h3><p>Every video in the playlist, in order, none skipped — videos 1–89 mapped to PF01–PF53.</p></div>'
+   +'<div class="card"><div class="big">53</div><h3>PF sections</h3><p>Study notes with key points and a panel takeaway for each PF section, including multi-part videos.</p></div>'
+   +'<div class="card"><div class="big">9</div><h3>Parts</h3><p>Foundations → lab build → authentication → certificates → SAML → OAuth → OIDC → operations → token security.</p></div>'
+   +'<div class="card"><div class="big">29½h</div><h3>Total runtime</h3><p>Plan it as a multi-week lab course, not a weekend binge. The SAML and OAuth labs deserve the most time.</p></div></div>'
+   +'<h3 class="sec">Jump to a part</h3><div class="pf-jumps">'
+   +PF_PARTS.map(function(p){return '<button class="chip" data-jump="'+p.id+'">'+p.label.split(" · ")[0]+' · '+p.title.split(" — ")[0]+'</button>'}).join("")
+   +'</div>'
+   +'<h3 class="sec">Key concepts to carry into the panel</h3><div class="grid">'
+   +PF_CONCEPTS.map(function(c){return '<div class="card"><h4>'+c[0]+'</h4><p>'+c[1]+'</p></div>'}).join("")
+   +'</div>'
+   +'<div class="pf-tools"><button class="chip" data-pf-expand="1">Expand all PF notes</button><button class="chip" data-pf-expand="0">Collapse all</button></div>';
+  PF_PARTS.forEach(function(p){
+    h+='<h3 class="sec pf-parthead" id="'+p.id+'">'+p.label+'</h3><p class="lede"><b>'+p.title+'.</b> '+p.lede+'</p>';
+    p.notes.forEach(function(note){
+      var vids=note.videos.map(pfVideoRow).join("");
+      var range=note.videos.length===1?("Video "+note.videos[0]):("Videos "+note.videos[0]+"–"+note.videos[note.videos.length-1]);
+      h+='<details class="pf-note" id="pf-note-'+note.code.toLowerCase()+'"'+(note.code==="PF01"?" open":"")+'>'
+       +'<summary><span class="pf-code">'+note.code+'</span><span class="pf-ntitle">'+note.title+'<small>'+range+' · '+note.videos.length+' video'+(note.videos.length===1?"":"s")+'</small></span><span class="chev">▾</span></summary>'
+       +'<div class="pf-body"><div class="pf-videos">'+vids+'</div>'+note.body
+       +'<div class="pf-takeaway"><b>Panel takeaway:</b> '+note.takeaway+'</div></div></details>';
+    });
+  });
+  h+='<h3 class="sec">Troubleshooting — symptom, likely cause, first checks</h3>'
+   +'<p class="lede">The failures that actually page identity teams. Reproduce with a test identity and read the transaction/audit log before changing configuration.</p>'
+   +'<div class="grid">'+PF_TROUBLE.map(function(t){
+      return '<div class="card"><h4>'+t[0]+'</h4><p>'+t[1]+'</p></div>'}).join("")+'</div>'
+   +'<h2 class="sec">Panel questions — Basic → Intermediate → Advanced</h2>'
+   +'<p class="lede">Answer each aloud before expanding it. These questions assume the PF01–PF53 notes above; the scenario after them tests whether you can assemble the whole estate under pressure.</p>';
+  return h;
+}
+function pfSearchHits(q){
+  var needle=q.toLowerCase(),hits=[];
+  PF_PARTS.forEach(function(p){p.notes.forEach(function(note){
+    var vtext=note.videos.map(function(n){return PF_VIDEOS[n-1][0]}).join(" ");
+    var hay=(note.code+" "+note.title+" "+note.body+" "+note.takeaway+" "+vtext+" "+p.title).toLowerCase();
+    if(hay.indexOf(needle)>-1)hits.push({part:p,note:note});
+  })});
+  return hits;
+}
+
 </script>
 <script>
 function totalQA(){var n=0;DOMAINS.forEach(function(d){LEVELS.forEach(function(l){n+=d.qa[l[0]].length})});return n}
@@ -711,6 +1121,7 @@ function domainHTML(d){
    +'<div class="topicrow">'+d.topics.map(function(t){return "<span>"+t+"</span>"}).join("")+'</div></div>'
    +'<div class="panelbox"><div class="card"><h4>What the panel listens for</h4><ul>'+d.listens.map(function(x){return "<li>"+x+"</li>"}).join("")+'</ul></div>'
    +'<div class="card"><h4>Red flags that end interviews</h4><ul>'+d.traps.map(function(x){return "<li>"+x+"</li>"}).join("")+'</ul></div></div>';
+  if(d.docs)h+=pfDocsHTML();
   var shown=0;
   LEVELS.forEach(function(l){
     if(state.level!=="all"&&state.level!==l[0])return;
@@ -730,7 +1141,7 @@ function matrixHTML(){
     var dl=MATRIX.cols.slice(1).map(function(c,i){return "<div><dt>"+c+"</dt><dd>"+r[i+1]+"</dd></div>"}).join("");
     return '<div class="mcard"><h4>'+r[0]+'</h4><dl>'+dl+'</dl></div>';
   }).join("");
-  return '<div class="dhead"><div class="k">Domain 07 · Judgement</div><h2>'+MATRIX.title+'</h2><p>'+MATRIX.intro+'</p></div>'
+  return '<div class="dhead"><div class="k">Domain 08 · Judgement</div><h2>'+MATRIX.title+'</h2><p>'+MATRIX.intro+'</p></div>'
    +'<div class="matrixwrap"><table class="matrix"><thead>'+head+'</thead><tbody>'+rows+'</tbody></table></div>'
    +'<div class="mcards">'+cards+'</div>'
    +'<div class="callout teal"><b class="t">How to use this in the room</b>Never present platforms as rivals. Present a division of labour: IdP authenticates, IGA governs, provisioning executes, WAM/CIAM serve their populations — then argue sequencing by risk, deadline and skills.</div>'
@@ -744,12 +1155,12 @@ function overviewHTML(){
   var pct=totalQA()?Math.round(doneCount()/totalQA()*100):0;
   return '<div class="hero"><div class="k">Principal Architect · Hiring Manager Panel</div>'
    +'<h2>Answer like the architect they are hiring, not the admin they are replacing.</h2>'
-   +'<p>A complete IAM Architect interview preparation guide: seven domains, Basic → Intermediate → Advanced questions with model answers and follow-ups, and a real-time architectural scenario in every domain with a structured Architect Approach — design patterns, trade-offs and security controls.</p>'
-   +'<div class="tags"><span>'+totalQA()+' panel questions</span><span>7 scenarios</span><span>Okta · SailPoint · OIM · OAM · CIAM</span><span>Comparison matrix</span></div></div>'
+   +'<p>A complete IAM Architect interview preparation guide: eight domains, Basic → Intermediate → Advanced questions with model answers and follow-ups, and a real-time architectural scenario in every domain with a structured Architect Approach — design patterns, trade-offs and security controls.</p>'
+   +'<div class="tags"><span>'+totalQA()+' panel questions</span><span>8 scenarios</span><span>Okta · SailPoint · OIM · OAM · PingFederate · CIAM</span><span>PingFederate: 89 videos · PF01–PF53</span><span>Comparison matrix</span></div></div>'
    +'<div class="card" style="margin-top:16px"><h3>Your review progress this session</h3><p>'+doneCount()+' of '+totalQA()+' questions marked reviewed ('+pct+'%). Expand a question, answer it aloud first, then mark it reviewed.</p><div class="progressbar"><i style="width:'+pct+'%"></i></div></div>'
-   +'<h2 class="sec">The seven domains</h2><p class="lede">Work in order for a full progression, or jump to the product your panel will probe. Each domain stands alone.</p>'
+   +'<h2 class="sec">The eight domains</h2><p class="lede">Work in order for a full progression, or jump to the product your panel will probe. Each domain stands alone.</p>'
    +'<div class="grid">'+cards
-   +'<button class="card domaincard" data-go="matrix"><div class="big">07</div><h3>Comparison Matrix</h3><p>Okta vs SailPoint vs OIM vs OAM vs CIAM — who owns what, and target-architecture scenario</p><span class="go">Open matrix →</span></button></div>'
+   +'<button class="card domaincard" data-go="matrix"><div class="big">08</div><h3>Comparison Matrix</h3><p>Okta vs SailPoint vs OIM vs OAM vs PingFederate vs CIAM — who owns what, and target-architecture scenario</p><span class="go">Open matrix →</span></button></div>'
    +'<h2 class="sec">The answer framework panels reward</h2><p class="lede">Every scenario in this guide uses the same structure. Rehearse it until it is automatic.</p>'
    +'<ol class="steps">'
    +'<li><b>Clarify before designing</b><span>Populations, scale, deadlines, regulatory scope, non-negotiables. Principals ask; juniors start drawing.</span></li>'
@@ -760,9 +1171,10 @@ function overviewHTML(){
    +'<li><b>Close in 60 seconds</b><span>One paragraph: decision, sequence, and why. Every scenario here ends with a model close.</span></li></ol>'
    +'<h2 class="sec">A focused 7-day sprint</h2><div class="grid">'
    +'<div class="card"><h3>Days 1–2 · Foundations</h3><p>Core IAM + Okta. Whiteboard SAML, OIDC + PKCE, SCIM and a hub-and-spoke federation from memory.</p></div>'
-   +'<div class="card"><h3>Days 3–4 · Governance &amp; legacy</h3><p>SailPoint, OIM, OAM. Practise aggregation vs refresh, trusted vs target recon, and header-trust controls.</p></div>'
+   +'<div class="card"><h3>Day 3 · Governance &amp; provisioning</h3><p>SailPoint and OIM. Practise aggregation vs refresh, trusted vs target recon, SoD and certification design.</p></div>'
+   +'<div class="card"><h3>Day 4 · Federation depth</h3><p>OAM plus PingFederate PF01–PF53: policy trees, SAML bindings, OAuth grants, Salesforce onboarding test cases and token revocation.</p></div>'
    +'<div class="card"><h3>Day 5 · CIAM</h3><p>BFF tokens, lazy migration, bot/ATO defence and consent design under GDPR/CCPA/PIPEDA.</p></div>'
-   +'<div class="card"><h3>Day 6 · Matrix &amp; scenarios</h3><p>Run all seven scenarios aloud, timed at 10 minutes each, using the answer framework.</p></div>'
+   +'<div class="card"><h3>Day 6 · Matrix &amp; scenarios</h3><p>Run all eight scenarios aloud, timed at 10 minutes each, using the answer framework.</p></div>'
    +'<div class="card"><h3>Day 7 · Mock panel</h3><p>Random questions via search, no expanding answers until you have spoken. End with the target-architecture scenario.</p></div>'
    +'<div class="card"><h3>Night before</h3><p>Re-read the 60-second closes and red-flag lists. Prepare two stories from your own projects mapped to the framework.</p></div></div>'
    +'<h2 class="sec">How a hiring manager scores you</h2><div class="matrixwrap"><table class="matrix rubric"><thead><tr><th>Signal</th><th>Strong hire</th><th>Concern</th></tr></thead><tbody>'
@@ -782,8 +1194,13 @@ function searchHTML(q){
       if((item[0]+" "+item[1]+" "+item[2]+" "+d.title).toLowerCase().indexOf(needle)>-1)hits.push([d,l,item,i]);
     });
   })});
-  var h='<div class="dhead"><div class="k">Search</div><h2>'+hits.length+' result'+(hits.length===1?"":"s")+' for “'+esc(q)+'”</h2><p>Across all domains'+(state.level!=="all"?" at "+state.level+" level":"")+'. Clear the search box to return.</p></div><div class="searchres">';
-  if(!hits.length)return h+'<div class="empty">No questions match. Try a protocol, product or control name — “SAML”, “SoD”, “WebGate”, “consent”.</div></div>';
+  var pfHits=(state.level==="all"&&typeof pfSearchHits==="function")?pfSearchHits(q):[];
+  var total=hits.length+pfHits.length;
+  var h='<div class="dhead"><div class="k">Search</div><h2>'+total+' result'+(total===1?"":"s")+' for “'+esc(q)+'”</h2><p>Across all domains'+(state.level!=="all"?" at "+state.level+" level":" — panel questions plus PingFederate PF01–PF53 notes")+'. Clear the search box to return.</p></div><div class="searchres">';
+  if(!total)return h+'<div class="empty">No questions or notes match. Try a protocol, product or control name — “SAML”, “SoD”, “WebGate”, “RelayState”, “consent”.</div></div>';
+  pfHits.forEach(function(x){
+    h+='<div class="qa"><button data-pf-jump="'+x.note.code+'"><span class="qnum">'+x.note.code+'</span><span class="qtext">'+x.note.title+'<small style="display:block;color:var(--muted);font-weight:500;margin-top:2px">PingFederate · '+x.part.label+' · Videos '+x.note.videos.join(", ")+'</small></span><span class="chev">→</span></button></div>';
+  });
   hits.forEach(function(x){
     h+='<div class="levelhead"><span class="badge b-'+x[1][0]+'">'+x[1][1]+'</span><h3 style="font-size:16px">'+x[0].title+'</h3><div class="rule"></div></div>'+qaHTML(x[0],x[1][0],x[3],x[2]);
   });
@@ -794,7 +1211,7 @@ function renderNav(){
     '<button class="navbtn'+(state.page==="overview"&&!state.query?" active":"")+'" data-go="overview"><span class="num">★</span><span>Panel Overview<small>Framework, sprint plan, scoring</small></span></button>';
   document.getElementById("navDomains").innerHTML=DOMAINS.map(function(d){
     return '<button class="navbtn'+(state.page===d.id&&!state.query?" active":"")+'" data-go="'+d.id+'"><span class="num">'+d.num+'</span><span>'+d.title+'<small>'+d.short+'</small></span></button>';
-  }).join("")+'<button class="navbtn'+(state.page==="matrix"&&!state.query?" active":"")+'" data-go="matrix"><span class="num">07</span><span>Comparison Matrix<small>Who owns what + target architecture</small></span></button>';
+  }).join("")+'<button class="navbtn'+(state.page==="matrix"&&!state.query?" active":"")+'" data-go="matrix"><span class="num">08</span><span>Comparison Matrix<small>Who owns what + target architecture</small></span></button>';
 }
 function render(keepScroll){
   renderNav();
@@ -806,6 +1223,15 @@ function render(keepScroll){
   if(!keepScroll)window.scrollTo({top:0,left:0,behavior:"instant"});
 }
 document.addEventListener("click",function(e){
+  var jump=e.target.closest("[data-jump]"), expand=e.target.closest("[data-pf-expand]"), pfJump=e.target.closest("[data-pf-jump]");
+  if(expand){var openAll=expand.getAttribute("data-pf-expand")==="1";
+    document.querySelectorAll("details.pf-note").forEach(function(d){d.open=openAll});return}
+  if(jump){var el=document.getElementById(jump.getAttribute("data-jump"));
+    if(el)el.scrollIntoView({behavior:"instant",block:"start"});return}
+  if(pfJump){var code=pfJump.getAttribute("data-pf-jump");
+    state.page="pingfederate";state.query="";document.getElementById("search").value="";render(true);
+    var note=document.getElementById("pf-note-"+code.toLowerCase());
+    if(note){note.open=true;note.scrollIntoView({behavior:"instant",block:"start"})}return}
   var go=e.target.closest("[data-go]"), tog=e.target.closest("[data-toggle]"), done=e.target.closest("[data-done]");
   if(done){var id=done.getAttribute("data-done");state.done[id]=!state.done[id];state.open[id]=true;render(true);return}
   if(tog){var tid=tog.getAttribute("data-toggle");state.open[tid]=!state.open[tid];render(true);return}
@@ -831,6 +1257,8 @@ document.getElementById("scrim").addEventListener("click",function(){
   document.getElementById("sidebar").classList.remove("show");
   document.getElementById("scrim").classList.remove("show");
 });
+window.addEventListener("beforeprint",function(){
+  document.querySelectorAll("details.pf-note").forEach(function(d){d.open=true})});
 render(false);
 </script>
 </body>
