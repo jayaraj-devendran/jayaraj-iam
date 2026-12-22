@@ -155,8 +155,8 @@ footer{max-width:1040px;margin:44px auto 0;padding:20px 26px 0;border-top:1px so
 .iiq-subgrid .card ul{margin:6px 0 0;padding-left:18px;color:var(--muted);font-size:14.5px}
 .iiq-subgrid .card li{margin:5px 0}
 .iiq-note{scroll-margin-top:96px}
-#iiq-architect,#iiq-scenarios,#saviynt-architect,#saviynt-compare,#saviynt-qa,#saviyntuc-architect,#saviyntuc-scenarios{scroll-margin-top:96px}
-@media(max-width:900px){.iiq-subgrid{grid-template-columns:1fr}.iiq-note,#iiq-architect,#iiq-scenarios,#saviynt-architect,#saviynt-compare,#saviynt-qa,#saviyntuc-architect,#saviyntuc-scenarios{scroll-margin-top:200px}}
+#iiq-architect,#iiq-scenarios,#saviynt-architect,#saviynt-compare,#saviynt-qa,#saviyntuc-architect,#saviyntuc-scenarios,[id^="project-"]{scroll-margin-top:96px}
+@media(max-width:900px){.iiq-subgrid{grid-template-columns:1fr}.iiq-note,#iiq-architect,#iiq-scenarios,#saviynt-architect,#saviynt-compare,#saviynt-qa,#saviyntuc-architect,#saviyntuc-scenarios,[id^="project-"]{scroll-margin-top:200px}}
 /* Saviynt use-case diagrams (original inline CSS figures) */
 .diagram{margin:18px 0;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow)}
 .diagram figcaption{color:var(--muted);font-size:13.5px;margin-top:12px}
@@ -261,7 +261,7 @@ footer{max-width:1040px;margin:44px auto 0;padding:20px 26px 0;border-top:1px so
   <main>
     <div class="topbar">
       <button class="menuBtn" id="menuBtn" aria-label="Show or hide menu">☰ Menu</button>
-      <div class="searchwrap"><span>⌕</span><input id="search" type="search" placeholder="Search questions, Okta, IIQ & Saviynt use cases, PingFederate — try “impossible travel”, “orphan accounts”, “technical rules”, “RelayState”…" aria-label="Search all questions"></div>
+      <div class="searchwrap"><span>⌕</span><input id="search" type="search" placeholder="Search questions, Project Experience / EIDM, Okta, IIQ & Saviynt use cases, PingFederate — try “EIDM”, “JSON Patch”, “orphan accounts”, “RelayState”…" aria-label="Search all questions"></div>
       <div class="levels" id="levels" role="group" aria-label="Filter by level">
         <button class="chip active" data-level="all">All levels</button>
         <button class="chip" data-level="basic">Basic</button>
@@ -1941,7 +1941,7 @@ var SAVIYNT_SCENARIO={
  ],
  pitch:"“I would build the warehouse first so every later decision has evidence, drive joiner-mover-leaver from rules with a leaver cascade that includes the disconnected payments app, model SoD as cross-ERP functions and risks enforced preventively in the request system, govern contractors by sponsor and end date and service accounts by owner and vault — then prove it with risk-wave certification and analytics controls the regulator can sample.”"
 };
-/* Add Saviynt to the cross-platform comparison matrix (Section 12). */
+/* Add Saviynt to the cross-platform comparison matrix (Section 13). */
 (function(){
   var saviyntCol=["Cloud IGA — governance, requests, rules, SoD, certification, analytics",
    "“Should you have this access, who approved it, and can you prove removal?”",
@@ -2017,7 +2017,7 @@ function saviyntHTML(){
     return '<div class="mcard"><h4>'+r[0]+'</h4><dl>'+dl+'</dl></div>';
   }).join("");
   h+='<h2 class="sec pf-parthead" id="saviynt-compare">Saviynt EIC vs SailPoint IIQ vs SailPoint ISC</h2>'
-   +'<p class="lede">Argue from constraints — deployment, customisation, disconnected-app depth, operating model — not brand loyalty. The same Saviynt column also appears in the Section 12 Comparison Matrix.</p>'
+   +'<p class="lede">Argue from constraints — deployment, customisation, disconnected-app depth, operating model — not brand loyalty. The same Saviynt column also appears in the Section 13 Comparison Matrix.</p>'
    +'<div class="matrixwrap"><table class="matrix"><thead>'+head+'</thead><tbody>'+rows+'</tbody></table></div>'
    +'<div class="mcards">'+cards+'</div>';
   h+='<div id="saviynt-architect">'+scenarioHTML(SAVIYNT_SCENARIO)+'</div>';
@@ -2614,6 +2614,22 @@ function iamDiagram(kind){
    label:"Diagram: Saviynt analytics controls loop. Warehouse data is continuously evaluated by analytics controls for orphans, dormant access, SoD violations and outliers; findings route to owners and remediation is verified.",
    cap:"Figure · Analytics controls. Certification is periodic; analytics is continuous. The value is in owned findings with deadlines — a dashboard nobody actions is just a prettier risk register.",
    flow:[["Warehouse data","identities · accounts · entitlements · usage"],["Analytics controls evaluate","orphans · dormant · SoD · outliers","warn"],["Findings prioritised","risk × exposure × age"],["Owners remediate","revoke · justify · mitigate with expiry","strong"],["Verify by re-import","finding closes only when access is gone","strong"],["Trend the metrics","is risk actually shrinking?"]]},
+  "eidm-architecture":{title:"EIDM system architecture — operator plane vs external-user directory",
+   label:"Diagram: EIDM architecture. Elevance Health helpdesk operators sign in through Okta and use a React application; a Spring Boot service validates Okta JWTs, manages external web users in the Active Directory WEBAD domain over LDAPS, stores audit trails and application-group data in MongoDB or DocumentDB, and retrieves service credentials from CyberArk.",
+   cap:"Figure 12.1 · EIDM architecture. Two populations, two trust paths: operators authenticate to Okta; the external web users they administer live in WEBAD. The backend — never the browser — holds the directory and database credentials.",
+   between:"↓ authenticated API calls with a bearer token · audit evidence written for every action ↓",
+   lanes:[
+    ["Operator plane — who is allowed to administer","core",[["Helpdesk admin (operator)","Elevance Health helpdesk"],["Okta","OIDC + PKCE operator sign-in","strong"],["React 18 SPA","TypeScript · Vite 7 · MUI · Redux Toolkit"]]],
+    ["Service plane — external-identity-mgmt-service","",[["Spring Boot 3.5 / Java 25","Spring Security OAuth2 resource server","strong"],["JWT validation","Okta JWKS · issuer · audience · expiry"],["Audit interceptor","RequestId UUID on every request","strong"]]],
+    ["Data &amp; directory plane — what is administered","",[["Active Directory WEBAD","external web users · groups · OUs via LDAPS","warn"],["MongoDB / DocumentDB oneiam","iam_audit_trails · application-group"],["CyberArk AIM","service credentials retrieved, not hard-coded","strong"]]]] },
+  "eidm-flow":{title:"Login and request flow — OIDC/PKCE in, audited LDAP change out",
+   label:"Diagram: EIDM login and request flow. The operator signs in to Okta with authorization code and PKCE, the React app calls the Spring Boot API with an access token, the service validates the JWT against Okta JWKS, performs the search, create or JSON Patch modify against WEBAD over LDAPS with bounded retries, and writes an audit record keyed by RequestId.",
+   cap:"Figure 12.2 · Login + request flow. Authentication happens once at Okta; authorisation and audit happen on every API call. A change is not finished when LDAP accepts it — it is finished when the audit trail can prove who did it.",
+   flow:[["1 · Operator signs in","Okta OIDC Authorization Code + PKCE"],["2 · SPA calls API","Axios + bearer access token · 15-min idle timer","strong"],["3 · Resource server validates JWT","signature via JWKS · iss · aud · exp","strong"],["4 · Directory operation","search / create / RFC 6902 JSON Patch modify over LDAPS"],["5 · Bounded LDAP retry","200 / 400 / 800 ms back-off on transient failure","warn"],["6 · Audit trail written","RequestId UUID · actor · action · target"]]},
+  "eidm-lifecycle":{title:"External-user lifecycle and audit — create, modify, group, prove",
+   label:"Diagram: External-user lifecycle in EIDM. A helpdesk operator searches WEBAD first to avoid duplicates, creates the external web user in the correct organisational unit, assigns application groups, modifies attributes with JSON Patch, and every step writes an audit record so the full history of the account can be reconstructed.",
+   cap:"Figure 12.3 · Lifecycle + audit. Search-before-create prevents duplicate external identities; groups and OUs carry the entitlement structure; the audit trail is the evidence layer that makes helpdesk administration governable.",
+   flow:[["Search WEBAD first","avoid duplicate external identities"],["Create user in OU","correct container from day one","strong"],["Assign application groups","application-group data in oneiam"],["Modify via JSON Patch","only changed attributes move"],["Audit every step","iam_audit_trails · RequestId correlation","strong"],["Review &amp; prove","who created / changed / grouped this user?"]]},
   "matrix-positioning":{title:"Platform positioning — governance vs access vs federation",
    label:"Diagram: Platform positioning map. SailPoint and Saviynt govern access, Okta and PingFederate authenticate and federate, OIM provisions, OAM protects legacy web access, and CIAM serves customers; strong architectures combine lanes.",
    cap:"Figure · Positioning map. Never present platforms as rivals: present a division of labour, then argue sequencing by risk, deadline, existing estate and team skills.",
@@ -2653,8 +2669,218 @@ var IIQ_DIAGRAMS={jml:"iiq-jml",certification:"iiq-cert"};
 var OKTA_DIAGRAMS={sso:"okta-uc-sso","lifecycle-workflows":"okta-uc-lifecycle","b2b-saas":"okta-uc-b2b"};
 var SAVIYNT10_DIAGRAMS={warehouse:"sav-warehouse",rules:"sav-rules",analytics:"sav-analytics"};
 </script>
+
 <script>
-function totalQA(){var n=0;DOMAINS.forEach(function(d){LEVELS.forEach(function(l){n+=d.qa[l[0]].length})});IIQ_USECASES.forEach(function(u){n+=u.qa.length});OKTA_USECASES.concat(OKTA_CIAM).forEach(function(u){n+=u.qa.length});n+=SAVIYNT_QA.length;SAVIYNT_UC.forEach(function(u){n+=u.qa.length});return n}
+/* Section 12 — Project Experience: External Identity Management (EIDM).
+   Facts are limited to the documented AS-IS architecture; no metrics,
+   dates or outcomes are claimed. Microsoft Graph and SailPoint IdentityIQ
+   are configured in the estate but are NOT actively called by EIDM. */
+var PROJECT_QA=[
+ ["basic","Tell me about this project in two minutes — what is EIDM, who uses it, and what problem does it solve?",
+  "External Identity Management (EIDM) is the tool Elevance Health helpdesk administrators use to create, search, view and modify external web users — people outside the workforce who need web access — in the Active Directory WEBAD domain. The key architectural distinction is that there are two populations: the operators, who are workforce helpdesk admins authenticating through Okta, and the external users being administered, who live in WEBAD and never sign in to EIDM itself. The frontend is a React 18 / TypeScript single-page application; the backend is a Java 25 / Spring Boot 3.5 service that validates Okta-issued JWTs, talks to WEBAD over LDAPS, and writes an audit trail for every action to MongoDB/DocumentDB. As IAM Technical Architect my focus was the identity architecture around that: operator authentication, API authorisation, least-privilege directory access, secrets handling and audit evidence.",
+  "Follow-up: “Why a separate WEBAD domain for external users?” — isolation: external identities never share a directory trust boundary with the workforce, so a compromise or misconfiguration in the external population does not reach employee accounts."],
+ ["basic","Walk me through how a helpdesk operator signs in. Why OIDC with PKCE?",
+  "The React SPA uses the Okta React / Auth JS libraries to run the OIDC Authorization Code flow with PKCE: the browser generates a code verifier, sends its SHA-256 hash as the code challenge, the operator authenticates at Okta — never inside our application — and the returned one-time code is exchanged with the verifier for tokens. PKCE binds the code to the browser instance that requested it, so an intercepted code is useless on its own; that is what makes a public client like a SPA safe without a client secret, which could never be kept secret in browser-delivered code anyway. The SPA then calls the backend with the access token as a bearer token via Axios. A 15-minute idle timer ends the operator session when the helpdesk workstation is left unattended, which matters because the operator session can create and modify identities.",
+  "Follow-up: “ID token or access token to the API?” — access token, audience-bound to the API. The ID token tells the client who signed in; it is never an API credential."],
+ ["basic","Why does every EIDM action write an audit trail, and what does the RequestId give you?",
+  "A helpdesk tool that can create identities and grant group membership is itself a privileged system, so every search, create and modify must be attributable. An audit interceptor in the backend stamps each request with a RequestId UUID and writes the audit record to the iam_audit_trails collection in the oneiam MongoDB/DocumentDB database, capturing the operator, the action and the target external user. The RequestId is the correlation key: one operator action can be traced end to end across the API and the audit store, which is what an auditor or an incident responder actually needs — not a pile of disconnected log lines. Audit is designed in as a first-class write, not scraped from application logs after the fact.",
+  "Follow-up: “What must never go in the audit record?” — passwords, tokens and secrets. Audit proves who did what to whom; it must not become a credential store."],
+ ["intermediate","How does the backend know a request really comes from an authorised operator? Explain the resource-server design.",
+  "The Spring Boot service is a Spring Security OAuth2 Resource Server: it does not run a login flow or hold sessions, it validates the bearer JWT on every request. Validation means checking the signature against Okta published JWKS keys, the issuer exactly matches the trusted Okta issuer, the audience is this API, and the token is within its validity window. Only then does authorisation apply — the operator identity and claims from the token decide whether this caller may perform this operation. This separation is deliberate: Okta owns operator authentication and MFA policy; the service owns API authorisation; WEBAD is only ever reached by the service account, never directly by the browser. A stolen or forged token fails signature, issuer or audience checks before any directory code runs.",
+  "Follow-up: “What breaks first in JWKS validation?” — key rotation and clock skew. The validator must refresh keys on an unknown kid and allow only a small skew, or a routine Okta key rotation becomes an outage."],
+ ["intermediate","Why modify users with RFC 6902 JSON Patch instead of sending the whole user object?",
+  "JSON Patch sends only the operations that change — add, replace or remove a specific attribute path — instead of a full-object update. That gives three architectural benefits. First, least change: an operator editing one attribute cannot silently overwrite others with stale values from a screen opened earlier. Second, auditability: the patch itself describes exactly what changed, which pairs naturally with the audit trail. Third, a smaller attack surface — provided the backend allow-lists the paths an operator may patch, because a patch format that can address any path must never be able to address privileged attributes the UI never shows. The patch is validated server-side against that allow-list before it is translated into an LDAP modify against WEBAD.",
+  "Follow-up: “Biggest JSON Patch risk?” — mass-assignment by another name: trusting client-supplied paths. Server-side path allow-listing and value validation are non-negotiable."],
+ ["intermediate","Explain the directory integration: LDAPS to WEBAD, groups and OUs, retries and the userinfo cache.",
+  "The backend uses Spring LDAP over LDAPS — LDAP over TLS — to search, create and modify external users in WEBAD, with organisational units structuring where external identities live and groups carrying application access, supported by application-group data in the oneiam database. Directory calls can fail transiently, so LDAP operations retry with bounded back-off — 200, 400 then 800 milliseconds — which rides out a brief directory hiccup without hammering a struggling domain controller or hanging the operator. Separately, a Caffeine cache holds userinfo lookups so repeated operator-context resolution does not become a round trip on every request; the trade-off an architect names out loud is staleness, so cached identity context must be short-lived and never used as the sole basis for a privileged decision.",
+  "Follow-up: “When is retrying an LDAP write dangerous?” — when the first attempt may have succeeded but the response was lost. Retries need idempotent operation design, or you create duplicates and double-grant groups."],
+ ["advanced","The SPA persists state in sessionStorage and relies on a 15-minute idle timer. Defend that design — and where would you take it next?",
+  "Honestly, with the trade-offs named. Redux Toolkit with persist to sessionStorage keeps operator context across a page refresh without the persistence of localStorage — sessionStorage dies with the tab — and the 15-minute idle timer bounds the window on an unattended helpdesk workstation. But anything readable by JavaScript is stealable by XSS, so the controls around it carry the weight: short-lived access tokens, strict content-security policy, no long-lived refresh token in browser storage, and server-side validation on every call so a token alone is never the whole story. The target evolution I would propose is the Backend-for-Frontend pattern: tokens move server-side, the browser holds only a secure HttpOnly session cookie, and the XSS token-theft class largely disappears. An architect who cannot name the weakness of their own design will not be trusted with the next one.",
+  "Follow-up: “Why not just shorten token lifetime to a minute?” — it shrinks the window but adds refresh churn and still leaves a live token stealable; BFF removes the token from the browser entirely."],
+ ["advanced","A directory write succeeds but the audit write fails — or the reverse. How do you design for partial failure across LDAP and MongoDB?",
+  "There is no distributed transaction spanning WEBAD and DocumentDB, so the design has to choose its failure semantics explicitly. My ordering principle: never silently lose evidence of a privileged change. Practically that means treating the audit record as part of the operation contract — generate the RequestId up front, attempt the directory change, and if audit persistence fails, surface the failure loudly, log to a durable fallback, and reconcile rather than returning a clean success. The reverse order has the opposite flaw: an audit record claiming a change that never happened, which is why audit entries should distinguish attempted from confirmed outcomes. Add idempotency keys so a retried create does not duplicate an external identity, search-before-create as the human-level guard, and a reconciliation report comparing WEBAD state against iam_audit_trails so divergence is detected, owned and aged — the same closed-loop thinking as IGA reconciliation, applied to a helpdesk tool.",
+  "Follow-up: “Would you use an outbox pattern?” — yes as the evolution: write the intended change and audit intent transactionally in the database, then apply to LDAP with confirmation, giving at-least-once delivery with evidence."],
+ ["advanced","Your estate mentions Microsoft Graph and SailPoint IdentityIQ. What role do they play in EIDM — answer carefully.",
+  "Carefully and honestly: Microsoft Graph and SailPoint IdentityIQ are configured in the surrounding estate, but they are not actively called by the EIDM application as documented — the live path is Okta for operator authentication, the Spring Boot service, LDAPS to WEBAD, and MongoDB/DocumentDB for audit and application-group data, with CyberArk AIM supplying service credentials. Claiming a SailPoint integration that does not execute would be exactly the kind of résumé inflation a panel is trained to catch, and it would collapse under one follow-up question. What I can speak to architecturally is the target state I would propose: feed WEBAD external identities and EIDM audit evidence into IdentityIQ for governance — certification of external-user access, orphan and dormant-account analytics, and lifecycle policy — so helpdesk administration gains an independent review loop. Distinguishing AS-IS from TO-BE, unprompted, is itself an architect signal.",
+  "Follow-up: “What would you govern first?” — dormant external accounts and group memberships with no recent audit activity; external populations accumulate access silently."],
+];
+var PROJECT_SCENARIO={
+ title:"The panel whiteboard: “Walk us through EIDM as its architect — then tell us what you would change.”",
+ prompt:"You have ten minutes. Draw the operator plane, the service plane and the WEBAD directory plane; narrate one create-user request end to end; then defend the three decisions a principal panel will attack: browser token handling, audit completeness under partial failure, and the honest boundary of the Graph and SailPoint configuration.",
+ constraints:["Operators are workforce helpdesk admins; administered users are external web users in WEBAD — never conflate the populations","Okta authenticates operators; the Spring Boot resource server authorises every API call from the JWT","The browser never holds directory or database credentials — CyberArk AIM supplies service credentials to the backend","Every privileged action must be attributable via the RequestId audit trail in iam_audit_trails","No invented metrics, dates or integrations — Graph and SailPoint are configured, not actively called"],
+ flow:["Operator → Okta OIDC/PKCE","React SPA → bearer token","Resource server validates JWT (JWKS)","LDAPS search / create / JSON Patch","Audit write (RequestId)","Groups & OUs in WEBAD"],
+ approach:[
+  ["Clarify &amp; frame","<ul><li>Two populations, two trust paths: Okta-authenticated operators vs external users in an isolated WEBAD domain.</li><li>State the AS-IS plainly before any TO-BE: React/TypeScript SPA, Java 25/Spring Boot 3.5 service, LDAPS, MongoDB/DocumentDB oneiam, CyberArk AIM, Docker/nginx/Kubernetes, GitHub Actions.</li><li>Name what is not live — Graph and SailPoint IdentityIQ configured, not actively called — before the panel finds it.</li></ul>"],
+  ["Security controls","<ul><li>Authorization Code + PKCE for the SPA; no client secret in browser code; 15-minute idle timeout for helpdesk workstations.</li><li>Resource-server JWT validation on every request: signature via JWKS, issuer, audience, expiry.</li><li>JSON Patch path allow-listing server-side; least-privilege service account to WEBAD over LDAPS; credentials from CyberArk, never hard-coded.</li></ul>"],
+  ["Failure &amp; operations","<ul><li>Bounded LDAP retry (200/400/800 ms) for transient directory failure, with idempotent operation design.</li><li>Audit completeness under partial failure: attempted vs confirmed outcomes, durable fallback, reconciliation of WEBAD against iam_audit_trails.</li><li>Swagger for API contract clarity, Actuator for health/operations visibility, Caffeine userinfo cache with named staleness trade-off.</li></ul>"],
+  ["What I would evolve next","<ul><li>Backend-for-Frontend so tokens leave the browser; HttpOnly session cookie only.</li><li>Outbox-style change + audit intent for stronger evidence guarantees.</li><li>Governance loop: external identities and audit evidence into SailPoint IdentityIQ for certification, dormant-account analytics and lifecycle policy — proposed TO-BE, not claimed AS-IS.</li></ul>"]
+ ],
+ pitch:"“EIDM separates the people who administer from the people being administered: helpdesk operators authenticate through Okta with OIDC and PKCE, a Spring Boot resource server validates every JWT and is the only component that touches WEBAD over LDAPS, modifications move as allow-listed JSON Patch, service credentials come from CyberArk, and every action lands in an audit trail keyed by RequestId. Graph and SailPoint are configured in the estate but not actively called, and my next moves would be a BFF for token handling and a governance loop over the external population.”"
+};
+function projectQaHTML(item,idx){
+  var level=item[0], id="project-qa-"+idx, open=!!state.open[id], done=!!state.done[id];
+  var label=level.charAt(0).toUpperCase()+level.slice(1);
+  return '<div class="qa'+(open?" open":"")+'">'
+   +'<button data-toggle="'+id+'" aria-expanded="'+open+'"><span class="qnum">12.'+(idx+1)+'</span><span class="qtext"><span class="badge b-'+level+'">'+label+'</span> '+item[1]+'</span><span class="chev">▾</span></button>'
+   +'<div class="body">'+paras(item[2])+'<div class="follow">'+item[3]+'</div>'
+   +'<button class="donebtn'+(done?" done":"")+'" data-done="'+id+'">'+(done?"✓ Reviewed":"Mark reviewed")+'</button></div></div>';
+}
+function projectList(items){return '<ul>'+items.map(function(x){return '<li>'+x+'</li>'}).join("")+'</ul>'}
+function projectHTML(){
+  var h='<div class="dhead"><div class="k">Section 12 · Project Experience · IAM Technical Architect</div>'
+   +'<h2>Project Experience — External Identity Management (EIDM)</h2>'
+   +'<p>A detailed project page written for an IAM Technical Architect role: the External Identity Management tool used by Elevance Health helpdesk administrators to create, search, view and modify external web users in the Active Directory WEBAD domain, with Okta operator authentication and a full audit trail. Study it as your own-project story — architecture, decisions, security controls, failure modes, STAR talking points, résumé bullets and nine panel questions — with the AS-IS stated honestly, including what is configured but not actively called.</p>'
+   +'<div class="topicrow"><span>EIDM</span><span>Okta OIDC + PKCE</span><span>React 18 · TypeScript · Vite 7</span><span>Java 25 · Spring Boot 3.5</span><span>OAuth2 Resource Server · JWT · JWKS</span><span>LDAPS · AD WEBAD</span><span>RFC 6902 JSON Patch</span><span>MongoDB / DocumentDB · oneiam</span><span>CyberArk AIM</span><span>Audit Trail · RequestId</span><span>Docker · nginx · Kubernetes</span></div></div>'
+   +'<div class="panelbox"><div class="card"><h4>What the panel listens for</h4><ul><li>Two-population thinking: Okta-authenticated operators vs external users isolated in WEBAD</li><li>Token trust boundaries: PKCE in the browser, JWT validation at the resource server, credentials only in the backend</li><li>Audit as a designed control — RequestId correlation, attempted vs confirmed outcomes</li><li>Honest AS-IS vs TO-BE: Graph and SailPoint configured, not actively called</li></ul></div>'
+   +'<div class="card"><h4>Red flags that end interviews</h4><ul><li>Claiming SailPoint or Graph integrations that do not execute in the live path</li><li>Invented metrics, dates or outcomes the architecture record does not support</li><li>“The SPA holds the tokens, it is fine” with no XSS or session discussion</li><li>Directory writes with no audit, retry or partial-failure story</li></ul></div></div>'
+   +'<div class="grid">'
+   +'<div class="card"><div class="big">1</div><h3>Detailed project</h3><p>EIDM end to end: business problem, architecture, flows, decisions, controls and evolution.</p></div>'
+   +'<div class="card"><div class="big">9</div><h3>Interview Q&amp;A</h3><p>Three Basic, three Intermediate, three Advanced — answer aloud before expanding.</p></div>'
+   +'<div class="card"><div class="big">3</div><h3>Diagrams</h3><p>System architecture, login + request flow, and external-user lifecycle with audit.</p></div>'
+   +'<div class="card"><div class="big">4</div><h3>STAR stories</h3><p>Ready-to-speak talking points plus copy-ready résumé bullets for the architect role.</p></div></div>'
+   +'<div class="pitch"><b>Your 60-second project pitch</b><p>“EIDM is the helpdesk administration tool for external web users at Elevance Health. Operators sign in through Okta using OIDC with PKCE; a React and TypeScript frontend calls a Java and Spring Boot service that validates the JWT as an OAuth2 resource server and is the only component allowed to reach the WEBAD directory over LDAPS. Creates and JSON Patch modifications, group and OU placement, bounded LDAP retries, CyberArk-supplied service credentials and a RequestId-keyed audit trail in MongoDB make every privileged helpdesk action attributable. As IAM Technical Architect I owned the identity architecture decisions around operator authentication, API authorisation, least-privilege directory access and audit evidence — and I am explicit that Graph and SailPoint are configured in the estate but not part of the live EIDM path.”</p></div>'
+   +'<h3 class="sec">Jump to a part of the project</h3><div class="pf-jumps">'
+   +'<button class="chip" data-project-jump="overview">Project overview</button>'
+   +'<button class="chip" data-project-jump="architecture">Architecture</button>'
+   +'<button class="chip" data-project-jump="stack">Technology stack</button>'
+   +'<button class="chip" data-project-jump="role">My role</button>'
+   +'<button class="chip" data-project-jump="flows">Key flows</button>'
+   +'<button class="chip" data-project-jump="decisions">Architecture decisions</button>'
+   +'<button class="chip" data-project-jump="security">Security controls</button>'
+   +'<button class="chip" data-project-jump="challenges">Challenges</button>'
+   +'<button class="chip" data-project-jump="star">STAR talking points</button>'
+   +'<button class="chip" data-project-jump="resume">Résumé bullets</button>'
+   +'<button class="chip" data-project-jump="qa">Panel Q&amp;A (9)</button>'
+   +'<button class="chip" data-project-jump="architect">Architect scenario</button>'
+   +'<button class="chip" data-go="matrix">Section 13 · Comparison Matrix →</button></div>';
+
+  h+='<h2 class="sec pf-parthead" id="project-overview">Project overview — the business problem</h2>'
+   +'<p class="lede">External web users need accounts that someone accountable creates, changes and can explain later. EIDM gives Elevance Health helpdesk administrators one governed tool for that lifecycle instead of direct directory access.</p>'
+   +'<div class="iiq-subgrid">'
+   +'<div class="card"><h4>The problem</h4><ul><li>External web users live outside the workforce HR-driven lifecycle, so joiner-mover-leaver automation does not create or maintain them.</li><li>Helpdesk administrators still need to create, search, view and modify those users promptly when access is requested or corrected.</li><li>Direct, unaudited directory administration would make every external account and group grant unattributable — unacceptable for a privileged operation.</li></ul></div>'
+   +'<div class="card"><h4>The solution shape</h4><ul><li>A dedicated administration application: React SPA for operators, Spring Boot service as the only path to the directory.</li><li>Operators authenticate through Okta; external users remain isolated in the AD WEBAD domain.</li><li>Every action writes an audit record, so administration is both usable and provable.</li></ul></div>'
+   +'<div class="card"><h4>Scope boundary — say it before they ask</h4><ul><li><b>Live path:</b> Okta operator sign-in → React SPA → Spring Boot resource server → LDAPS to WEBAD → MongoDB/DocumentDB audit and application-group data, credentials from CyberArk AIM.</li><li><b>Configured, not actively called:</b> Microsoft Graph and SailPoint IdentityIQ exist in the surrounding estate configuration but EIDM does not call them in its documented operation. Present governance integration as a proposed evolution, never as delivered fact.</li></ul></div></div>';
+
+  h+='<h2 class="sec pf-parthead" id="project-architecture">System architecture</h2>'
+   +'<p class="lede">Three planes, one direction of trust: operators authenticate at Okta, the service authorises and executes, WEBAD and the oneiam database hold the administered identities and the evidence.</p>'
+   +iamDiagram("eidm-architecture")
+   +'<div class="callout teal"><b class="t">The architecture spine</b>Helpdesk operator → Okta OIDC/PKCE sign-in → React SPA with bearer access token → Spring Security OAuth2 resource server validating the JWT against Okta JWKS → audit interceptor stamping a RequestId → LDAPS search/create/JSON Patch modify in WEBAD (groups and OUs) → audit trail and application-group data in MongoDB/DocumentDB oneiam → service credentials retrieved from CyberArk AIM. Trace one create-user request along that spine and you can answer most EIDM panel questions.</div>';
+
+  h+='<h2 class="sec pf-parthead" id="project-stack">Technology stack</h2>'
+   +'<p class="lede">Two repositories, one contract: <code>external-identity-management</code> (frontend) and <code>external-identity-mgmt-service</code> (backend), documented through Swagger and operated with Actuator health visibility.</p>'
+   +'<div class="matrixwrap"><table class="matrix"><thead><tr><th>Layer</th><th>Technology</th><th>Architectural role</th></tr></thead><tbody>'
+   +'<tr><th>Frontend</th><td>React 18 · TypeScript · Vite 7 · Material UI (MUI)</td><td>Operator experience for search, create, view and modify of external web users</td></tr>'
+   +'<tr><th>Frontend state &amp; calls</th><td>Redux Toolkit with persist to sessionStorage · Axios</td><td>Operator context survives refresh within the tab session; API calls carry the bearer token</td></tr>'
+   +'<tr><th>Operator identity</th><td>Okta React / Auth JS · OIDC Authorization Code + PKCE · 15-minute idle timer</td><td>Workforce operator authentication owned by Okta; unattended-session window bounded</td></tr>'
+   +'<tr><th>Backend</th><td>Java 25 · Spring Boot 3.5 · Spring Security OAuth2 Resource Server</td><td>JWT validation via Okta JWKS on every request; API authorisation before any directory code</td></tr>'
+   +'<tr><th>Directory</th><td>Spring LDAP · LDAPS/JNDI · Active Directory WEBAD</td><td>External users, groups and OUs; bounded retry at 200/400/800 ms on transient failure</td></tr>'
+   +'<tr><th>Data &amp; audit</th><td>Spring Data MongoDB · MongoDB/DocumentDB <code>oneiam</code> · <code>iam_audit_trails</code> · <code>application-group</code></td><td>RequestId-keyed audit evidence and application-group data</td></tr>'
+   +'<tr><th>Secrets &amp; platform</th><td>CyberArk AIM · Docker · nginx · Kubernetes · GitHub Actions · Swagger · Actuator · Caffeine cache</td><td>Credentials retrieved not hard-coded; containerised delivery; API contract and health visibility; userinfo caching</td></tr>'
+   +'</tbody></table></div>'
+   +'<div class="mcards">'
+   +'<div class="mcard"><h4>Frontend</h4><dl><div><dt>Stack</dt><dd>React 18 · TypeScript · Vite 7 · MUI · Redux Toolkit/persist (sessionStorage) · Axios</dd></div><div><dt>Identity</dt><dd>Okta React/Auth JS · OIDC + PKCE · 15-minute idle timer</dd></div></dl></div>'
+   +'<div class="mcard"><h4>Backend</h4><dl><div><dt>Stack</dt><dd>Java 25 · Spring Boot 3.5 · OAuth2 Resource Server JWT via Okta JWKS</dd></div><div><dt>Directory &amp; data</dt><dd>Spring LDAP over LDAPS to WEBAD · MongoDB/DocumentDB oneiam audit + application-group</dd></div></dl></div>'
+   +'<div class="mcard"><h4>Platform</h4><dl><div><dt>Secrets</dt><dd>CyberArk AIM credential retrieval</dd></div><div><dt>Delivery &amp; ops</dt><dd>Docker · nginx · Kubernetes · GitHub Actions · Swagger · Actuator · Caffeine userinfo cache</dd></div></dl></div></div>';
+
+  h+='<h2 class="sec pf-parthead" id="project-role">My role — IAM Technical Architect</h2>'
+   +'<p class="lede">Frame the role around decisions and controls, not ticket throughput. These are the responsibilities to speak to, each tied to a mechanism in the architecture.</p>'
+   +'<div class="grid">'
+   +'<div class="card"><h3>Identity architecture</h3><p>Separated operator identity (Okta workforce sign-in) from administered identity (external users in isolated WEBAD), so trust boundaries follow populations.</p></div>'
+   +'<div class="card"><h3>Authentication &amp; API security design</h3><p>OIDC Authorization Code + PKCE for the SPA; Spring Security OAuth2 resource-server JWT validation against Okta JWKS on every API call.</p></div>'
+   +'<div class="card"><h3>Directory integration design</h3><p>LDAPS access pattern to WEBAD — search-before-create, OU placement, group assignment, JSON Patch modification and bounded retry behaviour.</p></div>'
+   +'<div class="card"><h3>Audit &amp; evidence design</h3><p>RequestId-correlated audit interceptor writing to iam_audit_trails, so every privileged helpdesk action is attributable end to end.</p></div>'
+   +'<div class="card"><h3>Secrets &amp; least privilege</h3><p>Service credentials retrieved from CyberArk AIM; browser never holds directory or database credentials; backend service account is the only directory actor.</p></div>'
+   +'<div class="card"><h3>Honest scope &amp; evolution</h3><p>Documented AS-IS including configured-but-not-active Graph and SailPoint, and framed the TO-BE: BFF token handling and an IGA governance loop.</p></div></div>';
+
+  h+='<h2 class="sec pf-parthead" id="project-flows">Key flows — login, search, create, modify, groups</h2>'
+   +'<p class="lede">Narrate these in order on the whiteboard. Each flow ends with evidence, not just a successful screen.</p>'
+   +iamDiagram("eidm-flow")
+   +'<ol class="steps">'
+   +'<li><b>Operator login — OIDC + PKCE</b><span>React SPA redirects to Okta with a PKCE code challenge; operator authenticates at Okta; code plus verifier exchange for tokens; 15-minute idle timer guards the helpdesk session.</span></li>'
+   +'<li><b>Search before create</b><span>Operator searches WEBAD through the API first, preventing duplicate external identities — the cheapest data-quality control in the whole lifecycle.</span></li>'
+   +'<li><b>Create external user</b><span>Backend validates the JWT, creates the user in the correct OU over LDAPS, assigns application groups, and writes the audit record under the request RequestId.</span></li>'
+   +'<li><b>Modify with JSON Patch</b><span>Only changed attributes travel as RFC 6902 patch operations; the server allow-lists patchable paths before translating to an LDAP modify, and the patch itself documents the change for audit.</span></li>'
+   +'<li><b>Groups and OUs</b><span>OU placement structures where external identities live; group membership carries application access, supported by application-group data in oneiam.</span></li>'
+   +'<li><b>Failure handling</b><span>Transient LDAP failures retry at 200/400/800 ms; audit correlation by RequestId lets support reconstruct exactly what was attempted and confirmed.</span></li></ol>'
+   +iamDiagram("eidm-lifecycle");
+
+  h+='<h2 class="sec pf-parthead" id="project-decisions">Architecture decisions — and the trade-off in each</h2>'
+   +'<div class="approach">'
+   +'<div class="card"><h4>Okta for operators, WEBAD for external users</h4>'+projectList(["Workforce authentication policy (including MFA) is owned once by Okta, not reimplemented in a helpdesk tool.","External identities stay in an isolated directory domain, away from workforce accounts.","Trade-off: two identity stores to reason about — answered by keeping the populations and trust paths explicitly separate."])+'</div>'
+   +'<div class="card"><h4>Stateless resource server, JWT per request</h4>'+projectList(["Spring Security OAuth2 Resource Server validates signature (JWKS), issuer, audience and expiry on every call — no server session to hijack or replicate.","Authorisation derives from the validated operator token, close to the directory operation it protects.","Trade-off: revocation is bounded by token lifetime; short-lived access tokens carry that weight."])+'</div>'
+   +'<div class="card"><h4>RFC 6902 JSON Patch for modification</h4>'+projectList(["Least-change updates: stale screens cannot overwrite untouched attributes.","The patch is self-describing evidence of what changed, pairing with the audit trail.","Trade-off: path allow-listing and value validation server-side are mandatory, or patch becomes mass-assignment."])+'</div>'
+   +'<div class="card"><h4>Audit interceptor + RequestId UUID</h4>'+projectList(["Evidence is a designed write to iam_audit_trails, not log scraping after an incident.","One RequestId correlates the operator action across API and audit store.","Trade-off: partial failure across LDAP and MongoDB needs explicit attempted-vs-confirmed semantics and reconciliation."])+'</div>'
+   +'<div class="card"><h4>Bounded LDAP retry + Caffeine userinfo cache</h4>'+projectList(["200/400/800 ms back-off rides out transient directory failure without hammering domain controllers.","Cached userinfo avoids a round trip per request for operator context.","Trade-off: retries demand idempotent operations; cache demands short staleness bounds for identity context."])+'</div>'
+   +'<div class="card"><h4>CyberArk AIM for service credentials</h4>'+projectList(["Directory and database credentials are retrieved by the backend, never hard-coded and never present in the browser.","Rotation and access policy for the service credential live in the vault, not in deployment files.","Trade-off: vault availability becomes part of the service dependency chain — health visibility via Actuator matters."])+'</div></div>';
+
+  h+='<h2 class="sec pf-parthead" id="project-security">Security controls</h2>'
+   +'<div class="iiq-subgrid">'
+   +'<div class="card"><h4>Authentication &amp; session</h4>'+projectList(["OIDC Authorization Code + PKCE; no client secret in browser-delivered code.","Authentication happens at Okta, never in the application; access token (not ID token) presented to the API.","15-minute idle timer bounds unattended helpdesk sessions; sessionStorage persistence dies with the tab."])+'</div>'
+   +'<div class="card"><h4>Authorisation &amp; directory access</h4>'+projectList(["JWT signature, issuer, audience and expiry validated via Okta JWKS before any directory code runs.","JSON Patch paths allow-listed server-side; operator input never directly becomes an LDAP operation.","LDAPS encrypts directory traffic; only the backend service account reaches WEBAD."])+'</div>'
+   +'<div class="card"><h4>Evidence &amp; secrets</h4>'+projectList(["Every privileged action auditable by operator, action, target and RequestId in iam_audit_trails.","Service credentials from CyberArk AIM; no credentials in code, browser or audit records.","Honest integration boundary: Graph and SailPoint IdentityIQ configured but not actively called — no phantom controls claimed."])+'</div></div>';
+
+  h+='<h2 class="sec pf-parthead" id="project-challenges">Challenges and trade-offs — speak to these unprompted</h2>'
+   +'<div class="approach">'
+   +'<div class="card"><h4>Browser token handling</h4><p>SPA-held tokens are exposed to XSS by construction. Mitigations in place: PKCE, short-lived access tokens, sessionStorage rather than localStorage, idle timeout, server-side validation per call. Proposed evolution: Backend-for-Frontend with HttpOnly session cookie so tokens leave the browser entirely.</p></div>'
+   +'<div class="card"><h4>Partial failure across LDAP and MongoDB</h4><p>No distributed transaction spans WEBAD and DocumentDB. The design must distinguish attempted from confirmed changes, fail loudly when evidence cannot be written, and reconcile directory state against the audit trail so divergence is detected and owned.</p></div>'
+   +'<div class="card"><h4>Duplicate external identities</h4><p>External populations have no HR record to anchor correlation. Search-before-create, OU discipline and group governance are the practical guards; a future IGA loop would add dormant and orphan analytics over WEBAD.</p></div>'
+   +'<div class="card"><h4>Configured vs active integrations</h4><p>Graph and SailPoint IdentityIQ configuration in the estate invites over-claiming. The architect answer separates AS-IS from TO-BE and proposes the governance integration as evolution — credibility preserved under follow-up questioning.</p></div></div>';
+
+  h+='<h2 class="sec pf-parthead" id="project-star">STAR talking points</h2>'
+   +'<p class="lede">Four stories, each speakable in about ninety seconds. Results are stated as capabilities and controls delivered — no invented metrics or dates.</p>'
+   +'<div class="approach">'
+   +'<div class="card"><h4>1 · Separating operators from external users</h4><ul><li><b>Situation:</b> Helpdesk admins needed to administer external web users without direct, unaudited directory access.</li><li><b>Task:</b> As IAM Technical Architect, define an identity architecture where administration is usable and attributable.</li><li><b>Action:</b> Operators authenticate through Okta (OIDC + PKCE); external users stay isolated in WEBAD; only the Spring Boot service reaches the directory over LDAPS.</li><li><b>Result:</b> A clear two-population trust model the panel can whiteboard: workforce policy in Okta, external identities contained, one governed path to the directory.</li></ul></div>'
+   +'<div class="card"><h4>2 · Making every privileged action provable</h4><ul><li><b>Situation:</b> A tool that creates identities and grants groups is itself privileged; unattributable changes would fail audit scrutiny.</li><li><b>Task:</b> Design evidence into the request path, not around it.</li><li><b>Action:</b> Audit interceptor stamps a RequestId UUID per request and writes operator, action and target to iam_audit_trails in oneiam.</li><li><b>Result:</b> Any external account or group change can be traced to the operator action that caused it, end to end by RequestId.</li></ul></div>'
+   +'<div class="card"><h4>3 · Least-change modification with JSON Patch</h4><ul><li><b>Situation:</b> Full-object updates risk stale screens overwriting attributes and blur what actually changed.</li><li><b>Task:</b> Make modification precise, auditable and safe against over-posting.</li><li><b>Action:</b> RFC 6902 JSON Patch for modifies, with server-side path allow-listing before translation to LDAP modify.</li><li><b>Result:</b> Only intended attributes change, and the patch itself documents the change alongside the audit record.</li></ul></div>'
+   +'<div class="card"><h4>4 · Honest scope under panel pressure</h4><ul><li><b>Situation:</b> Microsoft Graph and SailPoint IdentityIQ are configured in the estate, inviting an inflated integration story.</li><li><b>Task:</b> Represent the architecture accurately while still showing governance vision.</li><li><b>Action:</b> Documented AS-IS live path (Okta, Spring Boot, LDAPS/WEBAD, MongoDB/DocumentDB, CyberArk) and framed SailPoint governance over WEBAD as proposed TO-BE.</li><li><b>Result:</b> A credible architect narrative that survives follow-up questions and turns the gap into a sequenced evolution plan.</li></ul></div></div>';
+
+  h+='<h2 class="sec pf-parthead" id="project-resume">Résumé bullets — IAM Technical Architect</h2>'
+   +'<p class="lede">Copy-ready and defensible in interview: every bullet maps to a mechanism on this page. Add dates, employer formatting and any verified metrics from your own record before submitting.</p>'
+   +'<div class="card"><ul>'
+   +'<li>IAM Technical Architect for External Identity Management (EIDM), the helpdesk administration platform for external web users in Active Directory (WEBAD) at Elevance Health, covering create, search, view and modify lifecycle operations with full auditability.</li>'
+   +'<li>Designed two-population identity architecture: workforce helpdesk operators authenticate via Okta OIDC Authorization Code + PKCE, while administered external identities remain isolated in the WEBAD domain.</li>'
+   +'<li>Architected API security with Java 25 / Spring Boot 3.5 Spring Security OAuth2 Resource Server, validating Okta JWTs against JWKS (signature, issuer, audience, expiry) on every request.</li>'
+   +'<li>Led directory integration design over LDAPS (Spring LDAP) for external-user lifecycle, OU placement and application-group assignment, including RFC 6902 JSON Patch modification with server-side path allow-listing and bounded 200/400/800 ms retry.</li>'
+   +'<li>Designed RequestId-correlated audit evidence (iam_audit_trails in MongoDB/DocumentDB oneiam) so every privileged helpdesk action is attributable to operator, action and target.</li>'
+   +'<li>Applied least-privilege secrets architecture with CyberArk AIM credential retrieval; browser tier (React 18 / TypeScript / Vite 7) holds no directory or database credentials.</li>'
+   +'<li>Documented AS-IS architecture and TO-BE evolution (Backend-for-Frontend token handling; SailPoint IdentityIQ governance loop over external identities), explicitly distinguishing configured-but-not-active Graph/SailPoint components from the live path.</li>'
+   +'</ul></div>';
+
+  h+='<h2 class="sec pf-parthead" id="project-qa">Panel Q&amp;A — Basic → Intermediate → Advanced</h2>'
+   +'<p class="lede">'+(state.level!=="all"?'Level filter is on — showing '+state.level+' questions only. Clear it above for the full progression.':'Nine questions a panel will ask about this project: the two-minute story, the token and directory mechanics, and the advanced failure and honesty tests.')+'</p>';
+  LEVELS.forEach(function(l){
+    if(state.level!=="all"&&state.level!==l[0])return;
+    h+='<div class="levelhead"><span class="badge b-'+l[0]+'">'+l[1]+'</span><h3>'+l[1]+' concepts</h3><div class="rule"></div></div>';
+    PROJECT_QA.forEach(function(item,i){if(item[0]===l[0])h+=projectQaHTML(item,i)});
+  });
+  h+='<div id="project-architect">'+scenarioHTML(PROJECT_SCENARIO)+'</div>';
+  return h;
+}
+function projectSearchHits(q){
+  var needle=q.toLowerCase(),hits=[];
+  if(state.level!=="all")return hits;
+  var sections=[
+   ["overview","12","Project Experience — EIDM overview","Section 12 · Project Experience · Elevance Health helpdesk · external web users · WEBAD"],
+   ["architecture","12","EIDM system architecture","Section 12 · Project Experience · Okta · React · Spring Boot · LDAPS · CyberArk · audit"],
+   ["stack","12","EIDM technology stack","Section 12 · Project Experience · React 18 TypeScript Vite · Java 25 Spring Boot · MongoDB DocumentDB oneiam"],
+   ["role","12","IAM Technical Architect role — EIDM","Section 12 · Project Experience · responsibilities · identity architecture · least privilege"],
+   ["flows","12","EIDM key flows — login, create, JSON Patch modify","Section 12 · Project Experience · OIDC PKCE · search · create · groups OU · RequestId"],
+   ["decisions","12","EIDM architecture decisions","Section 12 · Project Experience · resource server JWT JWKS · JSON Patch · LDAP retry · Caffeine"],
+   ["security","12","EIDM security controls","Section 12 · Project Experience · idle timer · LDAPS · CyberArk AIM · audit trail"],
+   ["star","12","EIDM STAR talking points","Section 12 · Project Experience · interview stories · IAM Technical Architect"],
+   ["resume","12","EIDM résumé bullets","Section 12 · Project Experience · IAM Technical Architect résumé"]
+  ];
+  sections.forEach(function(sec){
+    var hay=("project experience eidm external identity management "+sec[2]+" "+sec[3]).toLowerCase();
+    if(hay.indexOf(needle)>-1)hits.push({id:sec[0],code:sec[1],title:sec[2],sub:sec[3]});
+  });
+  var shay=("project experience eidm "+JSON.stringify(PROJECT_SCENARIO)).toLowerCase();
+  if(shay.indexOf(needle)>-1)hits.push({id:"architect",code:"12",title:PROJECT_SCENARIO.title,sub:"Section 12 · Project Experience · Architect Approach"});
+  return hits;
+}
+</script>
+<script>
+function totalQA(){var n=0;DOMAINS.forEach(function(d){LEVELS.forEach(function(l){n+=d.qa[l[0]].length})});IIQ_USECASES.forEach(function(u){n+=u.qa.length});OKTA_USECASES.concat(OKTA_CIAM).forEach(function(u){n+=u.qa.length});n+=SAVIYNT_QA.length;SAVIYNT_UC.forEach(function(u){n+=u.qa.length});n+=PROJECT_QA.length;return n}
 function doneCount(){return Object.keys(state.done).filter(function(k){return state.done[k]}).length}
 function qaHTML(d,level,idx,item){
   var id=d.id+"-"+level+"-"+idx, open=!!state.open[id], done=!!state.done[id];
@@ -2701,7 +2927,7 @@ function matrixHTML(){
     var dl=MATRIX.cols.slice(1).map(function(c,i){return "<div><dt>"+c+"</dt><dd>"+r[i+1]+"</dd></div>"}).join("");
     return '<div class="mcard"><h4>'+r[0]+'</h4><dl>'+dl+'</dl></div>';
   }).join("");
-  return '<div class="dhead"><div class="k">Domain 12 · Judgement</div><h2>'+MATRIX.title+'</h2><p>'+MATRIX.intro+'</p></div>'
+  return '<div class="dhead"><div class="k">Domain 13 · Judgement</div><h2>'+MATRIX.title+'</h2><p>'+MATRIX.intro+'</p></div>'
    +iamDiagram("matrix-positioning")
    +'<div class="matrixwrap"><table class="matrix"><thead>'+head+'</thead><tbody>'+rows+'</tbody></table></div>'
    +'<div class="mcards">'+cards+'</div>'
@@ -2716,18 +2942,19 @@ function overviewHTML(){
   var pct=totalQA()?Math.round(doneCount()/totalQA()*100):0;
   return '<div class="hero"><div class="k">Principal Architect · Hiring Manager Panel</div>'
    +'<h2>Answer like the architect they are hiring, not the admin they are replacing.</h2>'
-   +'<p>A complete IAM Architect interview preparation guide: twelve sections, Basic → Intermediate → Advanced questions with model answers and follow-ups, and a real-time architectural scenario in every section with a structured Architect Approach — design patterns, trade-offs and security controls.</p>'
-   +'<div class="tags"><span>'+totalQA()+' panel questions</span><span>12 scenarios</span><span>Okta · SailPoint · Saviynt · OIM · OAM · PingFederate · CIAM</span><span>SailPoint IIQ: 7 enterprise use cases</span><span>Okta: 9 enterprise use cases</span><span>Saviynt: Lab 1–6 + Module 1–5 · 21 questions</span><span>Saviynt: 10 enterprise use cases · 30 questions · 6 diagrams</span><span>34 diagrams across all sections</span><span>PingFederate: 89 videos · PF01–PF53</span><span>Comparison matrix</span></div></div>'
+   +'<p>A complete IAM Architect interview preparation guide: thirteen sections, Basic → Intermediate → Advanced questions with model answers and follow-ups, and a real-time architectural scenario in every section with a structured Architect Approach — design patterns, trade-offs and security controls.</p>'
+   +'<div class="tags"><span>'+totalQA()+' panel questions</span><span>13 scenarios</span><span>Okta · SailPoint · Saviynt · OIM · OAM · PingFederate · CIAM</span><span>SailPoint IIQ: 7 enterprise use cases</span><span>Okta: 9 enterprise use cases</span><span>Saviynt: Lab 1–6 + Module 1–5 · 21 questions</span><span>Saviynt: 10 enterprise use cases · 30 questions · 6 diagrams</span><span>37 diagrams across all sections</span><span>Project Experience: EIDM · 9 questions · 3 diagrams</span><span>PingFederate: 89 videos · PF01–PF53</span><span>Comparison matrix</span></div></div>'
    +'<div class="card" style="margin-top:16px"><h3>Your review progress this session</h3><p>'+doneCount()+' of '+totalQA()+' questions marked reviewed ('+pct+'%). Expand a question, answer it aloud first, then mark it reviewed.</p><div class="progressbar"><i style="width:'+pct+'%"></i></div></div>'
    +'<h2 class="sec">The IAM landscape in one picture</h2><p class="lede">Start here: which plane authenticates, which governs, and where evidence comes from. Every section that follows zooms into one lane.</p>'
    +iamDiagram("overview-landscape")
-   +'<h2 class="sec">The twelve sections</h2><p class="lede">Work in order for a full progression, or jump to the product your panel will probe. Each section stands alone.</p>'
+   +'<h2 class="sec">The thirteen sections</h2><p class="lede">Work in order for a full progression, or jump to the product your panel will probe. Each section stands alone.</p>'
    +'<div class="grid">'+cards
    +'<button class="card domaincard" data-go="iiq-usecases"><div class="big">08</div><h3>SailPoint IdentityIQ — Enterprise Use Cases</h3><p>JML, certification, SoD, self-service, RBAC, passwords, disconnected apps · 21 questions + scenario</p><span class="go">Open use cases →</span></button>'
    +'<button class="card domaincard" data-go="okta-usecases"><div class="big">09</div><h3>Okta Enterprise Use Cases — Workforce + CIAM/Auth0</h3><p>SSO, adaptive MFA, Universal Directory, lifecycle, machine identity, OIG, social login, B2B SaaS, fraud defence · 27 questions + scenario</p><span class="go">Open use cases →</span></button>'
    +'<button class="card domaincard" data-go="saviynt"><div class="big">10</div><h3>Saviynt — Identity Governance in Depth</h3><p>Identity warehouse, ARS, rules, SoD, certification, analytics, groups, role mining, third-party &amp; service accounts · Lab 1–6 + Module 1–5 · 21 questions + scenario</p><span class="go">Open Saviynt →</span></button>'
    +'<button class="card domaincard" data-go="saviynt-usecases"><div class="big">11</div><h3>Saviynt Enterprise Use Cases</h3><p>JML, certification, SoD, ARS, role mining, groups, third-party, service accounts, disconnected apps, analytics · 30 questions + 6 diagrams + scenario</p><span class="go">Open use cases →</span></button>'
-   +'<button class="card domaincard" data-go="matrix"><div class="big">12</div><h3>Comparison Matrix</h3><p>Okta vs SailPoint vs Saviynt vs OIM vs OAM vs PingFederate vs CIAM — who owns what, and target-architecture scenario</p><span class="go">Open matrix →</span></button></div>'
+   +'<button class="card domaincard" data-go="project-experience"><div class="big">12</div><h3>Project Experience — External Identity Management (EIDM)</h3><p>Elevance Health helpdesk tool for external web users in WEBAD · Okta OIDC/PKCE · Spring Boot resource server · LDAPS · JSON Patch · audit trail · STAR + résumé bullets · 9 questions + 3 diagrams + scenario</p><span class="go">Open project experience →</span></button>'
+   +'<button class="card domaincard" data-go="matrix"><div class="big">13</div><h3>Comparison Matrix</h3><p>Okta vs SailPoint vs Saviynt vs OIM vs OAM vs PingFederate vs CIAM — who owns what, and target-architecture scenario</p><span class="go">Open matrix →</span></button></div>'
    +'<h2 class="sec">The answer framework panels reward</h2><p class="lede">Every scenario in this guide uses the same structure. Rehearse it until it is automatic.</p>'
    +'<ol class="steps">'
    +'<li><b>Clarify before designing</b><span>Populations, scale, deadlines, regulatory scope, non-negotiables. Principals ask; juniors start drawing.</span></li>'
@@ -2741,7 +2968,7 @@ function overviewHTML(){
    +'<div class="card"><h3>Day 3 · Governance &amp; provisioning</h3><p>SailPoint, the IIQ enterprise use cases (Section 08), Saviynt Lab 1–6 + Module 1–5 (Section 10), the Saviynt enterprise use cases with diagrams (Section 11) and OIM. Practise aggregation vs warehouse correlation, JML rules, SoD functions/risks, certification design and trusted vs target recon.</p></div>'
    +'<div class="card"><h3>Day 4 · Federation depth</h3><p>OAM plus PingFederate PF01–PF53: policy trees, SAML bindings, OAuth grants, Salesforce onboarding test cases and token revocation.</p></div>'
    +'<div class="card"><h3>Day 5 · CIAM</h3><p>BFF tokens, lazy migration, bot/ATO defence, consent under GDPR/CCPA/PIPEDA, plus the CIAM/Auth0 use cases in Section 09.</p></div>'
-   +'<div class="card"><h3>Day 6 · Matrix &amp; scenarios</h3><p>Run all twelve scenarios aloud, timed at 10 minutes each, using the answer framework. Include both Saviynt global-bank scenarios (Sections 10–11) and the EIC vs IIQ vs ISC comparison.</p></div>'
+   +'<div class="card"><h3>Day 6 · Matrix &amp; scenarios</h3><p>Run all thirteen scenarios aloud, timed at 10 minutes each, using the answer framework. Include both Saviynt global-bank scenarios (Sections 10–11), the EIDM project walkthrough (Section 12) and the EIC vs IIQ vs ISC comparison (Section 13).</p></div>'
    +'<div class="card"><h3>Day 7 · Mock panel</h3><p>Random questions via search, no expanding answers until you have spoken. End with the target-architecture scenario.</p></div>'
    +'<div class="card"><h3>Night before</h3><p>Re-read the 60-second closes and red-flag lists. Prepare two stories from your own projects mapped to the framework.</p></div></div>'
    +'<h2 class="sec">How a hiring manager scores you</h2><div class="matrixwrap"><table class="matrix rubric"><thead><tr><th>Signal</th><th>Strong hire</th><th>Concern</th></tr></thead><tbody>'
@@ -2766,14 +2993,24 @@ function searchHTML(q){
   var oktaHits=(typeof oktaSearchHits==="function")?oktaSearchHits(q):[];
   var saviyntHits=(typeof saviyntSearchHits==="function")?saviyntSearchHits(q):[];
   var saviyntUcHits=(typeof saviyntUcSearchHits==="function")?saviyntUcSearchHits(q):[];
+  var projectHits=(typeof projectSearchHits==="function")?projectSearchHits(q):[];
+  var projectQaHits=[];
+  if(typeof PROJECT_QA!=="undefined"){PROJECT_QA.forEach(function(item,i){if(state.level!=="all"&&state.level!==item[0])return;if((item[1]+" "+item[2]+" "+item[3]+" Project Experience EIDM External Identity Management").toLowerCase().indexOf(needle)>-1)projectQaHits.push([item,i])})}
   var saviyntQaHits=[];
   if(typeof SAVIYNT_QA!=="undefined"){SAVIYNT_QA.forEach(function(item,i){
     if(state.level!=="all"&&state.level!==item[0])return;
     if((item[1]+" "+item[2]+" "+item[3]+" Saviynt").toLowerCase().indexOf(needle)>-1)saviyntQaHits.push([item,i]);
   })}
-  var total=hits.length+pfHits.length+iiqHits.length+oktaHits.length+saviyntHits.length+saviyntQaHits.length+saviyntUcHits.length;
-  var h='<div class="dhead"><div class="k">Search</div><h2>'+total+' result'+(total===1?"":"s")+' for “'+esc(q)+'”</h2><p>Across all domains'+(state.level!=="all"?" at "+state.level+" level":" — panel questions plus Okta, SailPoint IIQ and Saviynt enterprise use cases, Saviynt Lab 1–6 + Module 1–5 notes and PingFederate PF01–PF53 notes")+'. Clear the search box to return.</p></div><div class="searchres">';
-  if(!total)return h+'<div class="empty">No questions or notes match. Try a protocol, product or control name — “SAML”, “impossible travel”, “orphan accounts”, “technical rules”, “WebGate”, “RelayState”, “consent”.</div></div>';
+  var total=hits.length+pfHits.length+iiqHits.length+oktaHits.length+saviyntHits.length+saviyntQaHits.length+saviyntUcHits.length+projectHits.length+projectQaHits.length;
+  var h='<div class="dhead"><div class="k">Search</div><h2>'+total+' result'+(total===1?"":"s")+' for “'+esc(q)+'”</h2><p>Across all domains'+(state.level!=="all"?" at "+state.level+" level":" — panel questions plus Project Experience (EIDM), Okta, SailPoint IIQ and Saviynt enterprise use cases, Saviynt Lab 1–6 + Module 1–5 notes and PingFederate PF01–PF53 notes")+'. Clear the search box to return.</p></div><div class="searchres">';
+  if(!total)return h+'<div class="empty">No questions or notes match. Try a protocol, product or control name — “EIDM”, “JSON Patch”, “SAML”, “impossible travel”, “orphan accounts”, “technical rules”, “RelayState”, “consent”.</div></div>';
+  projectHits.forEach(function(x){
+    h+='<div class="qa"><button data-project-jump="'+x.id+'"><span class="qnum">'+x.code+'</span><span class="qtext">'+x.title+'<small style="display:block;color:var(--muted);font-weight:500;margin-top:2px">'+x.sub+'</small></span><span class="chev">→</span></button></div>';
+  });
+  projectQaHits.forEach(function(x){
+    var lv=x[0][0],label=lv.charAt(0).toUpperCase()+lv.slice(1);
+    h+='<div class="levelhead"><span class="badge b-'+lv+'">'+label+'</span><h3 style="font-size:16px">Project Experience — External Identity Management (EIDM)</h3><div class="rule"></div></div>'+projectQaHTML(x[0],x[1]);
+  });
   saviyntUcHits.forEach(function(x){
     h+='<div class="qa"><button data-saviyntuc-jump="'+x.id+'"><span class="qnum">'+x.code+'</span><span class="qtext">'+x.title+'<small style="display:block;color:var(--muted);font-weight:500;margin-top:2px">'+x.sub+'</small></span><span class="chev">→</span></button></div>';
   });
@@ -2808,13 +3045,15 @@ function renderNav(){
    +'<button class="navbtn'+(state.page==="okta-usecases"&&!state.query?" active":"")+'" data-go="okta-usecases"><span class="num">09</span><span>Okta Enterprise Use Cases<small>Workforce SSO/MFA/lifecycle · CIAM/Auth0</small></span></button>'
    +'<button class="navbtn'+(state.page==="saviynt"&&!state.query?" active":"")+'" data-go="saviynt"><span class="num">10</span><span>Saviynt — Identity Governance in Depth<small>Warehouse · ARS · rules · SoD · certification · analytics</small></span></button>'
    +'<button class="navbtn'+(state.page==="saviynt-usecases"&&!state.query?" active":"")+'" data-go="saviynt-usecases"><span class="num">11</span><span>Saviynt Enterprise Use Cases<small>JML · SoD · ARS · certification · analytics · diagrams</small></span></button>'
-   +'<button class="navbtn'+(state.page==="matrix"&&!state.query?" active":"")+'" data-go="matrix"><span class="num">12</span><span>Comparison Matrix<small>Who owns what + target architecture</small></span></button>';
+   +'<button class="navbtn'+(state.page==="project-experience"&&!state.query?" active":"")+'" data-go="project-experience"><span class="num">12</span><span>Project Experience — EIDM<small>IAM Technical Architect · Okta · WEBAD · audit trail</small></span></button>'
+   +'<button class="navbtn'+(state.page==="matrix"&&!state.query?" active":"")+'" data-go="matrix"><span class="num">13</span><span>Comparison Matrix<small>Who owns what + target architecture</small></span></button>';
 }
 function render(keepScroll){
   renderNav();
   var app=document.getElementById("app");
   if(state.query)app.innerHTML=searchHTML(state.query);
   else if(state.page==="overview")app.innerHTML=overviewHTML();
+  else if(state.page==="project-experience")app.innerHTML=projectHTML();
   else if(state.page==="matrix")app.innerHTML=matrixHTML();
   else if(state.page==="iiq-usecases")app.innerHTML=iiqHTML();
   else if(state.page==="okta-usecases")app.innerHTML=oktaHTML();
@@ -2824,7 +3063,7 @@ function render(keepScroll){
   if(!keepScroll)window.scrollTo({top:0,left:0,behavior:"instant"});
 }
 document.addEventListener("click",function(e){
-  var jump=e.target.closest("[data-jump]"), expand=e.target.closest("[data-pf-expand]"), pfJump=e.target.closest("[data-pf-jump]"), iiqExpand=e.target.closest("[data-iiq-expand]"), iiqJump=e.target.closest("[data-iiq-jump]"), oktaExpand=e.target.closest("[data-okta-expand]"), oktaJump=e.target.closest("[data-okta-jump]"), saviyntExpand=e.target.closest("[data-saviynt-expand]"), saviyntJump=e.target.closest("[data-saviynt-jump]"), saviyntUcExpand=e.target.closest("[data-saviyntuc-expand]"), saviyntUcJump=e.target.closest("[data-saviyntuc-jump]");
+  var jump=e.target.closest("[data-jump]"), expand=e.target.closest("[data-pf-expand]"), pfJump=e.target.closest("[data-pf-jump]"), iiqExpand=e.target.closest("[data-iiq-expand]"), iiqJump=e.target.closest("[data-iiq-jump]"), oktaExpand=e.target.closest("[data-okta-expand]"), oktaJump=e.target.closest("[data-okta-jump]"), saviyntExpand=e.target.closest("[data-saviynt-expand]"), saviyntJump=e.target.closest("[data-saviynt-jump]"), saviyntUcExpand=e.target.closest("[data-saviyntuc-expand]"), saviyntUcJump=e.target.closest("[data-saviyntuc-jump]"), projectJump=e.target.closest("[data-project-jump]");
   if(expand){var openAll=expand.getAttribute("data-pf-expand")==="1";
     document.querySelectorAll("details.pf-note").forEach(function(d){d.open=openAll});return}
   if(jump){var el=document.getElementById(jump.getAttribute("data-jump"));
@@ -2861,6 +3100,11 @@ document.addEventListener("click",function(e){
     document.getElementById("sidebar").classList.remove("show");document.getElementById("scrim").classList.remove("show");
     var sel=document.getElementById("saviynt-"+sid);
     if(sel){if(sel.tagName==="DETAILS")sel.open=true;sel.scrollIntoView({behavior:"instant",block:"start"})}return}
+  if(projectJump){var pid=projectJump.getAttribute("data-project-jump");
+    if(state.page!=="project-experience"||state.query){state.page="project-experience";state.query="";document.getElementById("search").value="";render(true)}
+    document.getElementById("sidebar").classList.remove("show");document.getElementById("scrim").classList.remove("show");
+    var pel=document.getElementById("project-"+pid);
+    if(pel)pel.scrollIntoView({behavior:"instant",block:"start"});return}
   var go=e.target.closest("[data-go]"), tog=e.target.closest("[data-toggle]"), done=e.target.closest("[data-done]");
   if(done){var id=done.getAttribute("data-done");state.done[id]=!state.done[id];state.open[id]=true;render(true);return}
   if(tog){var tid=tog.getAttribute("data-toggle");state.open[tid]=!state.open[tid];render(true);return}
