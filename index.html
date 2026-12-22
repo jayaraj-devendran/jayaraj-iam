@@ -155,8 +155,23 @@ footer{max-width:1040px;margin:44px auto 0;padding:20px 26px 0;border-top:1px so
 .iiq-subgrid .card ul{margin:6px 0 0;padding-left:18px;color:var(--muted);font-size:14.5px}
 .iiq-subgrid .card li{margin:5px 0}
 .iiq-note{scroll-margin-top:96px}
-#iiq-architect,#iiq-scenarios,#saviynt-architect,#saviynt-compare,#saviynt-qa{scroll-margin-top:96px}
-@media(max-width:900px){.iiq-subgrid{grid-template-columns:1fr}.iiq-note,#iiq-architect,#iiq-scenarios,#saviynt-architect,#saviynt-compare,#saviynt-qa{scroll-margin-top:200px}}
+#iiq-architect,#iiq-scenarios,#saviynt-architect,#saviynt-compare,#saviynt-qa,#saviyntuc-architect,#saviyntuc-scenarios{scroll-margin-top:96px}
+@media(max-width:900px){.iiq-subgrid{grid-template-columns:1fr}.iiq-note,#iiq-architect,#iiq-scenarios,#saviynt-architect,#saviynt-compare,#saviynt-qa,#saviyntuc-architect,#saviyntuc-scenarios{scroll-margin-top:200px}}
+/* Saviynt use-case diagrams (original inline CSS figures) */
+.diagram{margin:18px 0;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow)}
+.diagram figcaption{color:var(--muted);font-size:13.5px;margin-top:12px}
+.dlane{border:1px dashed var(--line);border-radius:12px;padding:12px;margin:8px 0;background:var(--panel2)}
+.dlane.core{border-style:solid;border-color:var(--teal);background:var(--teal-soft)}
+.dlane-t{display:block;font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:600;color:var(--teal);margin-bottom:9px}
+.dflow{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;margin:6px 0}
+.dbox{flex:1 1 138px;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 11px;font-size:13.5px;font-weight:600;line-height:1.35;overflow-wrap:anywhere}
+.dbox small{display:block;color:var(--muted);font-weight:500;font-size:12px;margin-top:3px}
+.dbox.strong{border-color:var(--teal);background:var(--teal-soft)}
+.dbox.warn{border-color:var(--amber);background:var(--amber-soft)}
+.darrow{align-self:center;color:var(--teal);font-weight:700;flex:none}
+.darrow-v{text-align:center;color:var(--teal);font-family:"IBM Plex Mono",monospace;font-size:12px;font-weight:600;margin:4px 0}
+.dnote{color:var(--muted);font-size:13.5px;margin:10px 0 0}
+@media(max-width:560px){.diagram{padding:12px}.dbox{flex-basis:calc(50% - 8px)}.darrow{display:none}}
 
 /* PingFederate documentation */
 .pf-jumps{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0 4px}
@@ -243,7 +258,7 @@ footer{max-width:1040px;margin:44px auto 0;padding:20px 26px 0;border-top:1px so
   <main>
     <div class="topbar">
       <button class="menuBtn" id="menuBtn" aria-label="Show or hide menu">☰ Menu</button>
-      <div class="searchwrap"><span>⌕</span><input id="search" type="search" placeholder="Search questions, Okta, IIQ & Saviynt notes, PingFederate — try “impossible travel”, “orphan accounts”, “technical rules”, “RelayState”…" aria-label="Search all questions"></div>
+      <div class="searchwrap"><span>⌕</span><input id="search" type="search" placeholder="Search questions, Okta, IIQ & Saviynt use cases, PingFederate — try “impossible travel”, “orphan accounts”, “technical rules”, “RelayState”…" aria-label="Search all questions"></div>
       <div class="levels" id="levels" role="group" aria-label="Filter by level">
         <button class="chip active" data-level="all">All levels</button>
         <button class="chip" data-level="basic">Basic</button>
@@ -1920,7 +1935,7 @@ var SAVIYNT_SCENARIO={
  ],
  pitch:"“I would build the warehouse first so every later decision has evidence, drive joiner-mover-leaver from rules with a leaver cascade that includes the disconnected payments app, model SoD as cross-ERP functions and risks enforced preventively in the request system, govern contractors by sponsor and end date and service accounts by owner and vault — then prove it with risk-wave certification and analytics controls the regulator can sample.”"
 };
-/* Add Saviynt to the cross-platform comparison matrix (Section 11). */
+/* Add Saviynt to the cross-platform comparison matrix (Section 12). */
 (function(){
   var saviyntCol=["Cloud IGA — governance, requests, rules, SoD, certification, analytics",
    "“Should you have this access, who approved it, and can you prove removal?”",
@@ -1962,7 +1977,8 @@ function saviyntHTML(){
    +SAVIYNT_MODULES.map(function(m){return '<button class="chip" data-saviynt-jump="'+m.id+'">'+m.code+' · '+m.title.split(" — ")[0]+'</button>'}).join("")
    +'<button class="chip" data-saviynt-jump="qa">Panel Q&amp;A (21)</button>'
    +'<button class="chip" data-saviynt-jump="compare">EIC vs IIQ vs ISC</button>'
-   +'<button class="chip" data-saviynt-jump="architect">Architect scenario</button></div>'
+   +'<button class="chip" data-saviynt-jump="architect">Architect scenario</button>'
+   +'<button class="chip" data-go="saviynt-usecases">Section 11 · Saviynt Enterprise Use Cases →</button></div>'
    +'<div class="pf-tools"><button class="chip" data-saviynt-expand="1">Expand all labs &amp; modules</button><button class="chip" data-saviynt-expand="0">Collapse all</button></div>'
    +'<h2 class="sec">Labs &amp; Modules — Detailed Study Notes</h2>'
    +'<p class="lede">Open each part for the full expansion: business problem, Saviynt mechanism step by step, design decisions, risks and controls, and metrics.</p>';
@@ -1994,7 +2010,7 @@ function saviyntHTML(){
     return '<div class="mcard"><h4>'+r[0]+'</h4><dl>'+dl+'</dl></div>';
   }).join("");
   h+='<h2 class="sec pf-parthead" id="saviynt-compare">Saviynt EIC vs SailPoint IIQ vs SailPoint ISC</h2>'
-   +'<p class="lede">Argue from constraints — deployment, customisation, disconnected-app depth, operating model — not brand loyalty. The same Saviynt column also appears in the Section 11 Comparison Matrix.</p>'
+   +'<p class="lede">Argue from constraints — deployment, customisation, disconnected-app depth, operating model — not brand loyalty. The same Saviynt column also appears in the Section 12 Comparison Matrix.</p>'
    +'<div class="matrixwrap"><table class="matrix"><thead>'+head+'</thead><tbody>'+rows+'</tbody></table></div>'
    +'<div class="mcards">'+cards+'</div>';
   h+='<div id="saviynt-architect">'+scenarioHTML(SAVIYNT_SCENARIO)+'</div>';
@@ -2021,7 +2037,419 @@ function saviyntSearchHits(q){
 }
 </script>
 <script>
-function totalQA(){var n=0;DOMAINS.forEach(function(d){LEVELS.forEach(function(l){n+=d.qa[l[0]].length})});IIQ_USECASES.forEach(function(u){n+=u.qa.length});OKTA_USECASES.concat(OKTA_CIAM).forEach(function(u){n+=u.qa.length});n+=SAVIYNT_QA.length;return n}
+/* Saviynt Enterprise Use Cases — separate detailed page (Domain 11),
+   following the SailPoint IIQ Enterprise Use Cases pattern.
+   Topic mapping: Lab 1 identity warehouse, Lab 2 / Module 1 ARS,
+   Lab 3 rules, Lab 4 SoD, Lab 5 certification, Lab 6 analytics,
+   Module 2 groups, Module 3 role mining, Module 4 third-party,
+   Module 5 service accounts. All text original to this guide. */
+function saviyntDiagram(kind){
+  var D={
+  architecture:{label:"Diagram: Saviynt EIC architecture — authoritative sources feed the identity warehouse, governance services act on it, and provisioning tasks reach connected and disconnected targets, with analytics and audit evidence closing the loop.",
+   cap:"Figure 1 · Saviynt EIC architecture. Sources and targets connect to one identity warehouse; rules, ARS, SoD, certification and analytics all govern from that single picture, and every change is verified by re-import.",
+   html:'<div class="dlane"><span class="dlane-t">Sources of truth</span><div class="dflow"><span class="dbox">Workday / HRIS<small>employees</small></span><span class="dbox">Third-party register<small>contractors, sponsors</small></span><span class="dbox">AD / LDAP<small>accounts, groups</small></span></div></div>'
+    +'<div class="darrow-v" aria-hidden="true">↓ import &amp; correlate ↓</div>'
+    +'<div class="dlane core"><span class="dlane-t">Saviynt EIC — identity warehouse</span><div class="dflow"><span class="dbox strong">Identities &amp; accounts<small>correlation · orphans</small></span><span class="dbox strong">Entitlement catalogue<small>owner · risk · tags</small></span><span class="dbox strong">Roles &amp; groups<small>enterprise · application</small></span></div>'
+    +'<div class="dflow"><span class="dbox">Technical &amp; user-update rules<small>JML birthright</small></span><span class="dbox">ARS requests &amp; approvals<small>self-service</small></span><span class="dbox">SoD functions &amp; risks<small>preventive + detective</small></span><span class="dbox">Certification campaigns<small>manager · owner · app</small></span><span class="dbox">Analytics controls<small>orphans · dormancy · risk</small></span></div></div>'
+    +'<div class="darrow-v" aria-hidden="true">↓ provisioning tasks · verified by re-import ↓</div>'
+    +'<div class="dlane"><span class="dlane-t">Targets</span><div class="dflow"><span class="dbox">Connected apps<small>REST / SCIM / JDBC / AD</small></span><span class="dbox">ERP — SAP, Oracle<small>SoD-critical entitlements</small></span><span class="dbox warn">Disconnected apps<small>flat file + tracked manual tasks</small></span><span class="dbox">SIEM / audit evidence<small>logs, reports, attestations</small></span></div></div>'},
+  jml:{label:"Diagram: Joiner mover leaver flow — an HR event updates the warehouse identity, rules evaluate, access is added and removed in the same change, provisioning tasks execute, and re-import verifies the result.",
+   cap:"Figure 2 · JML flow. The mover swap — old access removed as new access is added — and the leaver kill chain are where panels probe; both end with verification, not assumption.",
+   html:'<div class="dflow"><span class="dbox">HR event<small>hire · transfer · termination</small></span><span class="darrow" aria-hidden="true">→</span><span class="dbox">Warehouse identity updated<small>attributes, manager, status</small></span><span class="darrow" aria-hidden="true">→</span><span class="dbox strong">Rules evaluate<small>technical + user-update</small></span><span class="darrow" aria-hidden="true">→</span><span class="dbox">Add new access<small>birthright roles</small></span><span class="dbox warn">Remove old access<small>mover swap · leaver disable</small></span><span class="darrow" aria-hidden="true">→</span><span class="dbox">Provisioning tasks<small>automatic or tracked manual</small></span><span class="darrow" aria-hidden="true">→</span><span class="dbox strong">Re-import verifies<small>orphan &amp; failure queues</small></span></div>'},
+  ars:{label:"Diagram: Access Request System approval flow — a catalogue request is SoD-checked, routed to manager and entitlement-owner approval, then fulfilled by provisioning tasks and verified.",
+   cap:"Figure 3 · ARS approval flow. SoD is checked before approval so approvers never bless a toxic combination unknowingly, and fulfilment is not complete until re-import proves the access exists — or a revocation proves it is gone.",
+   html:'<div class="dflow"><span class="dbox">Catalogue request<small>self or for others · justification</small></span><span class="darrow" aria-hidden="true">→</span><span class="dbox warn">SoD check<small>current + requested access</small></span><span class="darrow" aria-hidden="true">→</span><span class="dbox">Manager approval<small>need and duration</small></span><span class="darrow" aria-hidden="true">→</span><span class="dbox">Entitlement-owner approval<small>risk-based, high-risk items</small></span><span class="darrow" aria-hidden="true">→</span><span class="dbox strong">Provisioning tasks<small>connector or manual queue</small></span><span class="darrow" aria-hidden="true">→</span><span class="dbox">Verify &amp; audit trail<small>expiry date set</small></span></div>'
+    +'<p class="dnote">Delegation, expiry and escalation apply at every approval step; a request nobody actions escalates — it never silently approves.</p>'},
+  cert:{label:"Diagram: Certification campaign flow — scope and certifiers are selected, reviewers approve or revoke with context, revocations become deprovisioning tasks, and closure requires verified removal.",
+   cap:"Figure 4 · Certification campaign flow. The campaign is not finished when reviewers click; it is finished when every revocation is fulfilled and verified, and the evidence pack can be handed to an auditor.",
+   html:'<div class="dflow"><span class="dbox">Scope by risk<small>app, entitlement, population</small></span><span class="darrow" aria-hidden="true">→</span><span class="dbox">Certifiers assigned<small>manager · entitlement owner · role owner</small></span><span class="darrow" aria-hidden="true">→</span><span class="dbox strong">Review with context<small>last used · peer access · risk</small></span><span class="darrow" aria-hidden="true">→</span><span class="dbox">Approve<small>attested, time-stamped</small></span><span class="dbox warn">Revoke<small>reason required</small></span><span class="darrow" aria-hidden="true">→</span><span class="dbox">Deprovisioning tasks<small>tracked to completion</small></span><span class="darrow" aria-hidden="true">→</span><span class="dbox strong">Verified closure<small>re-import + evidence pack</small></span></div>'},
+  sod:{label:"Diagram: Segregation of duties, preventive versus detective — preventive enforcement stops a toxic combination at request time, detective evaluation finds combinations that already exist in imported access.",
+   cap:"Figure 5 · SoD preventive vs detective. Entitlements group into functions, functions combine into risks, risks live in owned rulesets. You need both modes: prevention without detection misses history and direct grants.",
+   html:'<div class="dlane"><span class="dlane-t">Preventive — at request time</span><div class="dflow"><span class="dbox">ARS request</span><span class="darrow" aria-hidden="true">→</span><span class="dbox warn">Evaluate current + requested</span><span class="darrow" aria-hidden="true">→</span><span class="dbox">Allow</span><span class="dbox warn">Block, or route to risk owner with expiring mitigation</span></div></div>'
+    +'<div class="dlane"><span class="dlane-t">Detective — over existing access</span><div class="dflow"><span class="dbox">Imported entitlements<small>all apps, incl. direct grants</small></span><span class="darrow" aria-hidden="true">→</span><span class="dbox warn">Scheduled ruleset evaluation</span><span class="darrow" aria-hidden="true">→</span><span class="dbox">Violation queue<small>owner · severity · ageing</small></span><span class="darrow" aria-hidden="true">→</span><span class="dbox strong">Remediate or mitigate with expiry</span></div></div>'
+    +'<p class="dnote">Classic toxic pair: create vendor + approve vendor payment — one person can invent a payee and pay it, even when the two entitlements live in different systems.</p>'},
+  role:{label:"Diagram: Role mining flow — imported access and usage data are mined for candidate roles, owners review and approve them, roles are published as birthright or requestable, and recertification keeps them honest.",
+   cap:"Figure 6 · Role mining flow. Mining proposes; owners dispose. A mined role nobody accountable has reviewed is just privilege creep with a new name.",
+   html:'<div class="dflow"><span class="dbox">Imported access + usage<small>who has what, who uses it</small></span><span class="darrow" aria-hidden="true">→</span><span class="dbox">Mine candidate roles<small>common entitlement patterns</small></span><span class="darrow" aria-hidden="true">→</span><span class="dbox warn">Owner review<small>trim outliers, name in business terms</small></span><span class="darrow" aria-hidden="true">→</span><span class="dbox strong">Publish role<small>birthright or requestable</small></span><span class="darrow" aria-hidden="true">→</span><span class="dbox">Assign &amp; migrate users<small>remove direct entitlements</small></span><span class="darrow" aria-hidden="true">→</span><span class="dbox">Recertify &amp; version<small>role-owner campaigns</small></span></div>'}
+  };
+  var d=D[kind]; if(!d)return "";
+  return '<figure class="diagram" aria-label="'+d.label+'">'+d.html+'<figcaption>'+d.cap+'</figcaption></figure>';
+}
+var SAVIYNT_UC=[
+{id:"jml",code:"UC1",title:"Joiner–Mover–Leaver (JML) Lifecycle Automation",map:"Lab 1 · Lab 3 — Identity Warehouse + Rules Engineering",diagram:"jml",
+ summary:"Saviynt turns HR events into access outcomes: the warehouse identity is created or updated from the authoritative source, technical rules grant birthright access, user-update rules react to transfers, rehires and terminations, and provisioning tasks create, swap or remove access — verified by re-import.",
+ problem:"Manual onboarding wastes Day 1, movers accumulate every entitlement they have ever held, and leavers keep working accounts after exit. Business impact is lost productivity; audit impact is orphaned accounts and access nobody can justify.",
+ realtime:"Real-time scenario: a payments analyst transfers from Toronto to a London treasury team on Monday. HR updates department, manager and location with a future effective date. On that date Saviynt removes her Canadian payments entitlements, grants the UK treasury birthright role, keeps her identity and audit history intact, and flags one high-risk entitlement for the new manager to confirm — no ticket, no gap in either direction.",
+ steps:[["Authoritative import","People arrive from the HR system of record; contractors arrive from the governed third-party process. The warehouse identity carries employment status, department, manager, location and start/end dates."],
+ ["Rules evaluate the event","Technical rules match identity attributes to birthright access; user-update rules fire on joiner, mover, leaver, rehire and termination changes, including future-dated events."],
+ ["Add and remove in one change","A mover swap grants the new role and removes the old entitlements in the same governed change — the step manual processes always forget."],
+ ["Provisioning tasks execute","Connected targets are provisioned automatically; disconnected targets get tracked manual tasks with owners and SLAs. Failures retry and escalate, never vanish."],
+ ["Verify by re-import","The next import proves accounts and entitlements match intent. Mismatches and orphans land in exception queues with named owners."]],
+ design:["One authoritative source per population and one master per attribute — HR owns status, department and manager; Saviynt never fights AD over who is right.","Birthright stays lean: Day-1 productive, not “everything the team has”. Anything sensitive is requestable through ARS with approval.","Rule changes are code changes: impact preview (who gains/loses access), non-production testing with joiner/mover/leaver test identities, peer approval.","Leaver handling is tiered: immediate disable of authentication-facing accounts, then entitlement removal, then account deletion per retention policy."],
+ risks:["Bad HR data automates wrong access at scale — control: import data-quality checks, missing-manager exception queues, pre-go-live HR remediation for critical attributes.","Rules conflict or overlap and grant duplicates — control: precedence design, rule ownership, periodic rule review, grant-anomaly analytics.","Future-dated terminations processed early or late — control: effective-date testing, same-day leaver reporting, time-to-disable KPI.","Disconnected apps lag the kill chain — control: priority manual tasks, extract-freshness monitoring, leaver SLA reported per application."],
+ metrics:["Day-1 readiness % and time-to-productivity for joiners.","Mover swap completion: old entitlements removed within SLA of transfer.","Time-to-disable for leavers, by application tier — the number a CISO asks for.","Orphan accounts created per month and median age of the orphan queue.","Provisioning task failure rate and manual-task ageing."],
+ qa:[["basic","In Saviynt JML, what is the difference between a technical rule and a user-update rule?",
+  "A technical rule grants birthright access when identity attributes match defined conditions — department, job, location — so it answers “people like this get access like that”. A user-update rule reacts to a change in the identity itself: joiner created, department changed, status terminated, rehire detected. In practice they work together: the user-update rule detects the mover event, technical rules determine the new birthright set, and the difference between old and new becomes provisioning and deprovisioning tasks.",
+  "Follow-up: “What triggers rule evaluation?” — identity import/update events and scheduled evaluation; design for both, and test future-dated changes explicitly."],
+ ["intermediate","A mover keeps one high-risk entitlement from her old team “just in case”. How does your Saviynt design handle it?",
+  "By default the mover swap removes it — access follows the job, not the person. If the business genuinely needs continuity, the exception path is explicit: the entitlement is re-requested through ARS with justification, new-manager and entitlement-owner approval, SoD check against her new access, and an expiry date. That converts silent privilege creep into governed, time-bound access with an audit trail. Analytics then report mover-retained access so the exception rate is visible and challengeable.",
+  "Follow-up: “How do you stop every mover becoming an exception?” — publish the exception rate by department; what gets measured gets managed."],
+ ["advanced","HR feed fails silently on a Friday; Monday brings 40 joiners and 12 leavers, including a terminated payments approver. Walk me through your design.",
+  "First, the failure must not be silent: import monitoring alarms on missed or empty feeds, with a manual attestation fallback agreed with HR. Second, leaver risk is contained independently — the payments approver's authentication is disabled through the IdP/AD path on HR's termination notice even before Saviynt processes entitlements, because defence in depth beats single-threaded automation. When the feed recovers, events process in effective-date order, leavers first, and analytics reconcile warehouse state against targets to prove nothing was missed. The post-incident fix is feed health as a monitored control, not a hope.",
+  "Follow-up: “Who owns the HR feed SLA?” — named owners on both sides; identity automation is only as reliable as its authoritative source."]]},
+{id:"certification",code:"UC2",title:"Access Certification & Compliance Campaigns",map:"Lab 5 — Access Certification",diagram:"cert",
+ summary:"Saviynt runs scheduled and event-triggered certification campaigns — user-manager, entitlement-owner, role-owner and application — where accountable reviewers approve or revoke access with context, and every revocation becomes a deprovisioning task tracked to verified removal.",
+ problem:"Access granted years ago persists because nobody re-asks whether it is still needed. Annual spreadsheet reviews produce rubber stamps, no revocation follow-through, and evidence an auditor cannot rely on.",
+ realtime:"Real-time scenario: before a regulatory exam, a bank certifies all payments entitlements. Managers review their people with last-used and peer-comparison context; entitlement owners review the highest-risk approvals separately. Revocations flow to SAP automatically and to the disconnected payments app as priority manual tasks; the campaign closes only when re-import proves removal, and the evidence pack goes to the examiner.",
+ steps:[["Scope by risk","Campaigns are scoped by application criticality, entitlement risk and population — payments and privileged access more often than low-risk SaaS."],
+ ["Assign accountable certifiers","Managers certify their people's access; entitlement owners certify who holds sensitive entitlements; role owners certify role composition. Nobody certifies themselves."],
+ ["Review with context","Reviewers see business descriptions, risk, last-used data and peer access — the difference between a decision and a click."],
+ ["Revoke means deprovision","Every revocation creates a provisioning task, automatic or tracked manual, with ageing escalation. Approval is attested and time-stamped."],
+ ["Close with evidence","Closure requires verified removal on re-import, completion and exception reporting, and an exportable evidence pack for audit."]],
+ design:["Risk-tiered cadence: quarterly for high-risk, annual for the rest — one giant annual campaign guarantees fatigue and rubber-stamping.","Entitlement descriptions in business language before launch; certifying raw group names is theatre.","Event-triggered micro-campaigns after reorganisations, mergers or incidents, not only calendar campaigns.","Delegation is allowed, governed and visible; escalation goes to the certifier's manager, then to risk owners."],
+ risks:["Rubber-stamping under deadline pressure — control: context-rich reviews, bulk-approve restrictions on high-risk items, approve-all analytics, reviewer quality sampling.","Revocations that never happen on targets — control: task tracking, re-import verification, campaign cannot close with unverified revocations.","Certifier is the access holder's close collaborator or themselves — control: self-certification prohibition, alternate certifier rules.","Campaign scope quietly excludes disconnected apps — control: disconnected endpoints are first-class campaign scope via file imports."],
+ metrics:["Campaign completion on time, by certifier population.","Revocation rate and verified-removal rate — a 0% revocation rate is a red flag, not a success.","Median time from revocation decision to verified removal.","Repeat findings: access revoked then re-granted without justification.","Reviewer quality signals: bulk approvals, time-per-decision outliers."],
+ qa:[["basic","User-manager vs entitlement-owner certification — when do you use each?",
+  "User-manager certification asks “should this person still have this access?” and works when managers understand their team's jobs. Entitlement-owner certification asks “should these people hold this sensitive entitlement?” and is stronger for high-risk access, because the owner understands what the entitlement actually allows. Mature programmes run both: managers for breadth, owners for depth on payments, privileged and SoD-sensitive entitlements. Role-owner and application campaigns review the access model itself.",
+  "Follow-up: “Who certifies the certifiers' access?” — their own manager or an independent owner; never themselves."],
+ ["intermediate","Your last campaign had 100% completion and zero revocations. Is that good?",
+  "No — it is evidence the campaign is not working. Real estates always contain dormant, mover-accumulated and project access that should be revoked. Zero revocations signals rubber-stamping: poor entitlement descriptions, no usage context, deadline pressure, or fear that revoking breaks work. Fixes: last-used and peer context in the review, bulk-approve limits on high-risk items, communications framing revocation as hygiene with fast re-request if wrong, and analytics on reviewer behaviour. Report revocation rate as a health metric, not a failure.",
+  "Follow-up: “How do you make revocation safe?” — fast, governed re-request through ARS; if re-granting is easy, revoking is not scary."],
+ ["advanced","Design certification for 45,000 users that a regulator will accept and managers will actually complete.",
+  "Tier by risk: quarterly owner-led campaigns for payments, finance and privileged entitlements; semi-annual manager campaigns for the rest, staggered by business unit so support teams are not flooded. Every review item carries business description, risk, last-used and peer context. High-risk items cannot be bulk-approved. Revocations create tasks tracked to verified removal, including disconnected apps via file reconciliation. Completion, revocation and ageing metrics report to risk committees, and reviewer-quality analytics catch rubber-stamping. The regulator gets scope rationale, evidence packs and closure proof — not just completion percentages.",
+  "Follow-up: “What do you do about managers with 200 reports?” — delegate by team with visibility, extend windows, and never let span of control become an excuse for bulk approval."]]},
+{id:"sod",code:"UC3",title:"Segregation of Duties (SoD) — Preventive & Detective",map:"Lab 4 — Segregation of Duties",diagram:"sod",
+ summary:"Saviynt models SoD as entitlements grouped into functions, functions combined into risks, and risks governed in owned rulesets — enforced preventively at ARS request time and detectively over all imported access, across applications.",
+ problem:"Fraud and error need toxic combinations: create a vendor and pay it, request and approve, administer security and use it. Those combinations usually span systems, so application-local checks never see them.",
+ realtime:"Real-time scenario: an AP clerk requests vendor-bank-detail maintenance in Oracle while already holding payment approval in SAP. ARS evaluates current plus requested access, finds the cross-system risk, and blocks the request with a clear explanation. Her manager can escalate to the finance risk owner for a 90-day mitigated exception with independent transaction review — visible, expiring, and reported — instead of the combination forming silently.",
+ steps:[["Model functions and risks","Entitlements that together perform a sensitive activity group into a function; toxic function pairs combine into a risk with severity and a business risk owner."],
+ ["Prevent at request time","ARS evaluates current plus requested access before approval; violations block or route to the risk owner — approvers never bless a toxic pair unknowingly."],
+ ["Detect over existing access","Scheduled detective evaluation scans the warehouse, including access granted directly in applications, and queues violations by severity and ageing."],
+ ["Remediate or mitigate","Remediation removes one side of the combination; mitigation keeps access under a compensating control with mandatory expiry and re-certification."],
+ ["Report and tune","Violation ageing, mitigation expiry and false-positive rates report to risk owners; rulesets are reviewed and retired when nobody can explain them."]],
+ design:["Build risks from fraud scenarios with process owners, not from entitlement lists with IT alone.","Severity tiers: hard-block the intolerable, risk-owner approval for the manageable, monitor the low.","Cross-application by design — vendor creation in one ERP and payment in another is one risk.","Mitigations expire; a permanent mitigation is an unowned risk acceptance."],
+ risks:["False positives teach users to route around governance — control: tune functions with process owners, monitor request abandonment and direct-grant leakage.","Access granted outside Saviynt escapes prevention — control: detective evaluation over imported entitlements plus direct-grant analytics.","Ruleset sprawl nobody owns — control: risk ownership, periodic ruleset review, retire unexplained risks.","Small teams genuinely cannot separate duties — control: mitigations with independent review and monitoring, not silent rule edits."],
+ metrics:["Open SoD violations by severity and ageing; time-to-remediate.","Preventive blocks at request time vs detective finds — prevention should grow as the estate cleans up.","Mitigations active, expiring and overdue for re-certification.","Direct grants bypassing ARS detected per month.","False-positive rate per risk, reviewed with process owners."],
+ qa:[["basic","Explain functions, risks and rulesets in Saviynt SoD.",
+  "A function groups the entitlements that together perform one sensitive activity — for example, all entitlements across systems that let someone maintain vendor bank details. A risk is a toxic combination of functions, such as maintain vendor bank details plus approve payments. A ruleset is the governed collection of risks for a process or regulation, with owners and severity. This layering is what lets SoD work across applications: the entitlement names differ per system, but the business functions are stable.",
+  "Follow-up: “Who owns a risk?” — the business process owner who carries the fraud risk, not the IGA team."],
+ ["intermediate","Preventive vs detective SoD — why do you need both?",
+  "Preventive enforcement stops new toxic combinations forming at request time, when fixing them is cheapest. Detective evaluation finds combinations that already exist — from history, mergers, mover accumulation and direct grants inside applications that never passed through ARS. Prevention without detection leaves the existing estate unexamined; detection without prevention creates an endless remediation queue. The healthy trend is detective finds falling as prevention and JML hygiene stop new violations at source.",
+  "Follow-up: “A violation is found detective-side. First move?” — confirm it is real with the risk owner, then remediate or formally mitigate with expiry; never just close the ticket."],
+ ["advanced","A three-person finance team cannot separate vendor creation from payment approval. The business demands an exception. Your design?",
+  "Grant it as a formal, time-bound mitigation, not a ruleset edit. The violation stays visible in Saviynt; the finance risk owner approves; compensating controls operate — independent review of that team's vendor and payment transactions, enhanced analytics on bank-detail changes followed by payments, and lower payment limits. Access auto-revokes or re-certifies at the agreed date, and the mitigation appears in risk reporting until the team grows or the process is redesigned. What you never do is weaken the risk definition so the violation disappears — that converts managed risk into invisible risk.",
+  "Follow-up: “How long is too long for a mitigation?” — set a maximum term with escalating approval; indefinite mitigations are policy failures."]]},
+{id:"ars",code:"UC4",title:"Self-Service Access Requests (ARS)",map:"Lab 2 · Module 1 — Access Request System",diagram:"ars",
+ summary:"The Access Request System is Saviynt's governed front door: a business-friendly catalogue of enterprise roles and entitlements, requests for self or others, SoD checking before approval, manager and risk-based owner approvals, and fulfilment through provisioning tasks with a full audit trail.",
+ problem:"Email-and-ticket access requests are slow, inconsistent and unauditable. Users ask for “the same as Sarah”, approvers cannot see risk, and nobody can prove who approved what, or when it should end.",
+ realtime:"Real-time scenario: a new treasury analyst requests the payments-inquiry role and, separately, payment-release entitlement. The role routes to her manager and auto-provisions on approval. Payment-release triggers SoD evaluation against her existing access, adds entitlement-owner approval, requires justification and a 12-month expiry, and provisions only after both approvals — one front door, risk-proportionate friction.",
+ steps:[["Catalogue in business language","Enterprise roles and entitlements are published with descriptions, owners, risk and eligibility — users request outcomes, not group names."],
+ ["Request with justification","Self or on-behalf-of requests carry business justification, duration and expiry; bulk and team requests follow the same governance."],
+ ["SoD check before approval","Current plus requested access is evaluated; violations block or escalate before approvers spend effort."],
+ ["Risk-based approval routing","Manager approval for need; entitlement-owner approval added for high-risk items; serial or parallel workflows with delegation, expiry and escalation."],
+ ["Fulfil and verify","Provisioning tasks execute automatically or as tracked manual work; re-import verifies, and the request, approvals and tasks form one audit trail."]],
+ design:["Catalogue quality is the product: owners, descriptions and risk on every requestable item, or approvals are guesses.","Friction proportional to risk — low-risk birthright-adjacent access fast, high-risk access deliberately slower.","Expiry by default on sensitive access; permanent access is the exception requiring justification.","Request analytics drive catalogue and role design: frequently requested bundles become roles."],
+ risks:["“Same as Sarah” cloning imports her privilege creep — control: peer-based suggestions with SoD check, manager attestation, no blind copy.","Approver fatigue and rubber-stamping — control: risk context in the approval, bulk-approve limits, approval-quality analytics.","Catalogue sprawl of raw entitlements — control: role-first catalogue, entitlement requests restricted by eligibility.","Manual fulfilment queues age silently — control: task SLAs, escalation, fulfilment ageing reported per application team."],
+ metrics:["Request cycle time by risk tier; % auto-provisioned after approval.","Approval quality: rejection rate, SoD blocks, justification completeness.","Catalogue coverage: % of grants through ARS vs direct grants detected.","Manual fulfilment task ageing by application.","Expired-access removals executed on schedule."],
+ qa:[["basic","What makes ARS different from a ticketing system for access?",
+  "A ticket records that someone asked; ARS governs the whole lifecycle. The catalogue defines what can be requested and by whom, SoD is checked before approval, routing is policy-driven (manager, then risk-based owner), fulfilment creates provisioning tasks, expiry is enforced, and every step is one audit trail tied to the warehouse identity. A ticketing system can be integrated for manual fulfilment, but the governance — eligibility, SoD, approval policy, verification — lives in Saviynt.",
+  "Follow-up: “Request for others?” — supported with the same checks; on-behalf-of must never become a bypass."],
+ ["intermediate","Serial vs parallel approval workflows — how do you choose?",
+  "Serial when each approver adds a distinct judgement and later approvers should see earlier decisions — manager confirms need, then entitlement owner judges risk with that context. Parallel when approvals are independent and cycle time matters, such as multiple application owners for a project bundle. Either way, design delegation, expiry and escalation: an approval that sits for two weeks must escalate, never auto-approve. And keep chains short — every added approver dilutes accountability unless they judge something different.",
+  "Follow-up: “Emergency access?” — break-glass path with immediate grant, enhanced logging and retrospective approval within a defined window."],
+ ["advanced","Users bypass ARS because it is “too slow”, and direct grants are rising. Your response as architect?",
+  "Treat bypass as product feedback and a control failure simultaneously. Measure where cycle time actually goes — usually approval waiting, not provisioning — then fix it: risk-tiered routing so low-risk requests need one approval, delegation and escalation so queues do not stall, catalogue improvements so users find the right role first time. In parallel, detective analytics report direct grants to application owners with adopt-or-remove deadlines, because the governed path must also be the only path. Speed and control are not opposites; unmeasured friction is the enemy of both.",
+  "Follow-up: “What metric proves you fixed it?” — ARS cycle time down and direct-grant rate down together; either alone can be gamed."]]},
+{id:"rbac",code:"UC5",title:"RBAC, Role Mining & Role Management",map:"Module 3 — Role Mining and Management",diagram:"role",
+ summary:"Saviynt role mining analyses imported access and usage to propose candidate roles; accountable owners refine and approve them; enterprise and application roles are then published as birthright or requestable, assigned through rules or ARS, and kept honest by role-owner recertification.",
+ problem:"Entitlement-by-entitlement granting creates thousands of unique access profiles — impossible to certify meaningfully, slow to provision, and a magnet for privilege creep. Roles promise order, but badly mined roles just rename the mess.",
+ realtime:"Real-time scenario: 800 branch staff hold 340 unique entitlement combinations in the core banking app. Mining finds a pattern covering 92% of branch work; the branch-operations owner trims two sensitive entitlements into a separate requestable role, approves the candidate, and users migrate — direct entitlements removed as role assignment lands. Certification drops from 340 profiles to a handful of owned roles.",
+ steps:[["Mine from real access and usage","Imported entitlements, peer patterns and last-used data propose candidate roles grounded in how work actually happens."],
+ ["Owner review and refinement","Accountable role owners trim outliers, split sensitive access into requestable roles, and name roles in business terms."],
+ ["Publish with governance","Roles publish as birthright (rule-assigned) or requestable (ARS with approval), each with owner, description, risk and SoD evaluation."],
+ ["Migrate users, remove direct access","Assignment replaces direct entitlements; the win is realised only when the old one-off grants are removed and verified."],
+ ["Version and recertify","Role composition changes are versioned, impact-assessed and recertified by role owners on a risk-based cadence."]],
+ design:["Enterprise roles express job functions across apps; application roles bundle entitlements within one system. Do not confuse the layers.","Mine, then govern: an unreviewed mined role is privilege creep with a name.","Keep birthright roles lean and stable; volatile project access belongs in requestable, expiring roles.","Role count is a health metric — explosion means the model is failing, not succeeding."],
+ risks:["Mining bakes in historical over-provisioning — control: usage data, owner trimming, sensitive-entitlement exclusion rules.","Roles become so broad they defeat SoD — control: SoD evaluation of role composition and of role combinations per user.","Nobody owns roles after go-live — control: named owners, recertification, orphan-role analytics.","Migration grants roles but leaves direct entitlements — control: removal tasks and verification as part of the same change."],
+ metrics:["% of access granted via roles vs direct entitlements.","Unique access profiles per population, trending down.","Role count, owner coverage and recertification completion.","Dormant entitlements removed during role migration.","Request cycle time for role-based vs entitlement-based requests."],
+ qa:[["basic","Enterprise role vs application role in Saviynt?",
+  "An enterprise role represents a job function across systems — “Branch Teller” spanning core banking, CRM and document imaging — and is what rules assign as birthright or users request in ARS. An application role bundles entitlements inside one system, often mirroring that application's native role structure. Enterprise roles can contain application roles and entitlements. Panels listen for the layering: business-facing roles on top, system mechanics underneath, owners at both levels.",
+  "Follow-up: “Birthright or requestable?” — birthright for stable job needs, requestable with approval and expiry for sensitive or occasional access."],
+ ["intermediate","Role mining proposes a role containing a SoD-toxic pair because “everyone has both”. What do you do?",
+  "You do not publish it as mined. Mining describes history, including its control failures. The toxic pair is split: the base role carries one side, the other becomes a separate requestable role with risk-owner approval and mitigation where genuinely needed. Then detective SoD reporting tracks existing holders for remediation. The architect's job is to use mining as evidence, not as authority — owners and SoD policy decide what a role may contain.",
+  "Follow-up: “How do you sell the split to the business?” — show the fraud scenario the pair enables and offer the fast governed path for legitimate cases."],
+ ["advanced","Two years after go-live you have 4,000 roles and certification is still painful. Diagnose and fix.",
+  "Role explosion usually means roles were created per request, per project and per exception, with no retirement discipline. Diagnose with analytics: roles with few members, overlapping composition, no owner, never recertified. Fix in waves — merge near-duplicates, convert one-person roles back to governed entitlement grants with expiry, retire ownerless roles after owner attestation, and put creation gates in place: new roles need owner, business justification and SoD review. Then measure unique profiles and role count quarterly so explosion is caught early.",
+  "Follow-up: “What is a healthy role count?” — no universal number; health is owner coverage, member counts and profile consolidation trending the right way."]]},
+{id:"groups",code:"UC6",title:"Group Management & AD Group Governance",map:"Module 2 — Group Management",
+ summary:"Saviynt governs the full lifecycle of groups — especially Active Directory groups where access actually lives: creation with owner and purpose, membership by rule or request, nested-group visibility, periodic group certification and retirement.",
+ problem:"AD groups accumulate for decades: no owner, no purpose, nested membership nobody can trace, and sensitive access hiding inside innocuously named groups. Auditors ask who is in the group and why; nobody can answer.",
+ realtime:"Real-time scenario: a file-share group granting access to payroll exports contains 214 members, three nested groups and two departed contractors. Saviynt import surfaces the nesting and orphans; the newly assigned owner certifies membership, contractors are removed the same day, and the group becomes requestable with expiry — future membership is governed, not emailed.",
+ steps:[["Import and expose","Groups and memberships import into the warehouse, including nested relationships, so effective access is visible — not just direct members."],
+ ["Assign ownership and purpose","Every governed group gets an accountable owner, business description and risk level; ownerless groups enter an adopt-or-retire queue."],
+ ["Govern membership","Membership changes flow through rules (birthright) or ARS requests with approval and expiry, replacing direct AD edits."],
+ ["Certify groups","Owners periodically certify membership with context; revocations create removal tasks verified on re-import."],
+ ["Retire deliberately","Empty, stale and purposeless groups are retired through a governed process instead of living forever."]],
+ design:["Effective access through nesting must be computed and shown; direct membership alone understates risk.","Group naming and description standards so requesters and certifiers understand what membership grants.","Sensitive groups are requestable with owner approval and expiry; birthright groups are rule-driven and reviewed when rules change.","Direct AD group edits are detected by import reconciliation and reported as governance bypass."],
+ risks:["Nested groups hide toxic access — control: effective-membership analytics, nesting depth limits for sensitive groups.","Owner leaves and group is orphaned — control: ownership transfer on mover/leaver events, ownerless-group reporting.","Membership granted directly in AD — control: reconciliation alerts, adopt-or-remove process with deadlines.","Group certification rubber-stamped — control: last-used context, member-change history, bulk-approve limits for sensitive groups."],
+ metrics:["% of groups with owner, description and risk level.","Ownerless and empty groups, trending to zero.","Membership changes via ARS/rules vs direct edits detected.","Group certification completion and revocation rate.","Contractors and leavers found in sensitive groups per quarter."],
+ qa:[["basic","Why govern AD groups in Saviynt when AD already manages them?",
+  "AD stores groups; it does not govern them. It cannot tell you whether membership is still justified, who approved it, whether it creates an SoD conflict with SAP access, or when it should expire. Saviynt imports groups into the warehouse so membership is requestable, certifiable, SoD-checked and reported alongside every other entitlement. AD remains the enforcement point; Saviynt is the governance plane. That distinction — enforcement vs governance — is exactly what panels listen for.",
+  "Follow-up: “What about nested groups?” — effective membership must be resolved; certifying direct members only is a classic blind spot."],
+ ["intermediate","An application team insists on managing its own AD groups directly. How do you respond?",
+  "Offer governed autonomy: the team keeps ownership and approval rights inside Saviynt — they are the entitlement owners, requests route to them, and fulfilment is automatic — while membership gains expiry, certification, SoD checking and audit trail. What they cannot keep is invisible direct edits, because reconciliation will detect and report them. Frame it as less email, faster fulfilment and audit cover for the team, not central control for its own sake.",
+  "Follow-up: “And if they still bypass?” — direct-grant analytics to their risk owner with adopt-or-remove deadlines; governance with evidence beats argument."],
+ ["advanced","Design group governance for 30,000 AD groups without a multi-year cleanup programme.",
+  "Tier by risk using analytics: groups granting sensitive access, large membership, nesting depth, contractor presence and ownerlessness score highest. Wave 1 governs the top few hundred sensitive groups fully — owner, description, requestable, certification. The long tail gets automated hygiene: empty-group retirement, owner attestation campaigns, and import-based monitoring for direct edits and leaver membership. New groups are born governed through ARS from day one so the problem stops growing. Report coverage by risk, not raw count — governing 100% of sensitive groups beats governing 60% of all groups.",
+  "Follow-up: “How do you find sensitive groups?” — correlate group membership with resource sensitivity and entitlement risk in the warehouse; do not rely on names."]]},
+{id:"thirdparty",code:"UC7",title:"Third-Party Access Governance",map:"Module 4 — Third Party Access Governance",
+ summary:"Saviynt gives every contractor, vendor and partner identity a sponsor, business justification, time-bound access with a hard end date, periodic revalidation and a termination cascade — for the population HR systems do not master and leaver processes forget.",
+ problem:"Contractors are onboarded by email, extended by inertia and offboarded by nobody. Their access outlives contracts, sponsors move on, and audits find external accounts with privileged access and no accountable owner.",
+ realtime:"Real-time scenario: a vendor engineer needs production database access for a six-week migration. Her sponsor requests the identity with contract end date; access is granted time-bound with SoD check and owner approval. At week five the sponsor is warned; the project slips, so he re-approves a two-week extension with justification. When the work ends, access auto-revokes — nobody has to remember.",
+ steps:[["Sponsor-driven onboarding","A named employee sponsor requests the third-party identity with purpose, scope and contract end date. No sponsor, no access."],
+ ["Time-bound provisioning","Birthright and requested access carry the end date; expiry is enforced by the platform, not by diary reminders."],
+ ["Revalidation and extension","Sponsors periodically revalidate need; extensions require re-approval before expiry — access lapses by default."],
+ ["Federate authentication, govern authorisation","Partners may authenticate via federation from their own IdP while Saviynt governs what they can reach and for how long."],
+ ["Termination cascade","Contract end, sponsor departure without transfer, or early termination triggers the leaver kill chain across all endpoints, including disconnected apps."]],
+ design:["End date is mandatory and enforced; open-ended third-party access is a policy exception with its own expiry.","Sponsor accountability is real: sponsor moves or leaves, sponsorship transfers or access ends.","Third parties sit in the same SoD, certification and analytics scope as employees — no governance discount for being external.","Privileged third-party access adds session controls and enhanced monitoring through PAM integration."],
+ risks:["Sponsor rubber-stamps revalidation — control: usage context in revalidation, sponsor attestation quality analytics, manager visibility.","Contract extended commercially but not in Saviynt — control: pre-expiry warnings, fast extension path, lapse-by-default as the safe failure.","Vendor staff share one account — control: named identities as a contract requirement, shared-account analytics.","Disconnected apps miss the cascade — control: priority manual tasks and per-app leaver SLA reporting."],
+ metrics:["Third parties past end date with active access — target zero, reported weekly.","Sponsorless or sponsor-departed identities awaiting transfer.","Extension rate and average extension length by vendor.","Revalidation completion and revocation rate.","Time-to-disable on early termination."],
+ qa:[["basic","Why do contractors need a different governance model from employees?",
+  "Because the authoritative source and the safety nets differ. Employees are mastered in HR with manager hierarchy and a leaver process; contractors often exist in procurement systems or spreadsheets, with no manager and no termination event. So Saviynt substitutes explicit controls: a sponsor instead of a manager, a contract end date instead of an HR leaver event, and scheduled revalidation instead of assuming continued need. The access controls — SoD, certification, expiry — are the same or stricter.",
+  "Follow-up: “Who is accountable for a contractor's access?” — the named sponsor, visibly, in every report."],
+ ["intermediate","A sponsor leaves the company; 30 vendor identities point at her. What happens in your design?",
+  "Sponsor departure is a governed event: her sponsored identities surface in a transfer queue to her manager, who must reassign each to a new sponsor or let access lapse at a defined deadline. High-risk access is suspended sooner if no sponsor is confirmed. Analytics report sponsorless identities ageing so nothing drifts. The design principle is that accountability can transfer but never evaporate — the failure mode auditors find is access whose owner left two years ago.",
+  "Follow-up: “How do you detect it?” — sponsor identity is linked to the warehouse identity, so her leaver event triggers the queue automatically."],
+ ["advanced","A strategic vendor demands standing privileged access for 200 engineers across your estate. Negotiate the architecture.",
+  "Refuse standing access as the default; offer just-in-time governed access instead. Engineers hold named, sponsored identities with end dates aligned to the contract; privileged entitlements are requestable per engagement with owner approval, SoD check, session recording through PAM and automatic expiry. For genuine emergency cover, a break-glass path grants immediately with enhanced logging and retrospective approval. Contract language makes named identities and access reviews a vendor obligation. The vendor gets speed through automation; you keep accountability, expiry and evidence.",
+  "Follow-up: “What if the vendor pushes back commercially?” — price the risk: standing privileged external access is an audit finding and a breach path; JIT is the industry-standard answer."]]},
+{id:"serviceaccounts",code:"UC8",title:"Service Account Management",map:"Module 5 — Service Account Management",
+ summary:"Saviynt inventories service accounts in the warehouse, assigns accountable owners, governs their entitlements like any identity, and integrates with vaulting and privileged-access controls so rotation, attestation and least privilege actually happen.",
+ problem:"Service accounts run applications and integrations with broad privilege, shared passwords nobody rotates, and no human owner. They outnumber employees in many estates and are a favourite attacker path precisely because nobody watches them.",
+ realtime:"Real-time scenario: analytics find a batch account with domain-admin-equivalent rights, interactive logon enabled, password unchanged in four years, owner departed. Saviynt assigns the application owner, entitlement review cuts rights to the two databases the job needs, the secret moves to the vault with scheduled rotation, interactive logon is denied, and the account enters quarterly attestation.",
+ steps:[["Inventory and correlate","Service accounts import from AD, databases and applications; correlation links them to applications and owners, orphans queue for adoption."],
+ ["Assign ownership and purpose","Every account gets a named owner, business purpose, criticality and dependency map — what breaks if this credential changes."],
+ ["Govern entitlements","Entitlements are requested, SoD-checked and certified like human access; privilege is cut to what the workload demonstrably needs."],
+ ["Vault and rotate","Secrets integrate with vaulting/PAM for scheduled rotation, checkout controls and usage monitoring; interactive login is denied."],
+ ["Attest and monitor","Owners periodically attest continued need; analytics flag dormant, over-privileged and unowned accounts."]],
+ design:["Ownership is the control everything else hangs on — no owner, no continued existence beyond an adopt-or-disable deadline.","Dependency mapping before rotation: rotating a secret that breaks a payments batch is how programmes lose credibility.","Prefer workload identity patterns — short-lived, automatically issued credentials — over static secrets where platforms support them.","Service accounts are in SoD and certification scope; a batch account that can create and pay vendors is a violation with no human attached."],
+ risks:["Rotation breaks production dependencies — control: dependency inventory, staged rotation windows, rollback plan, application-owner sign-off.","Owners attest without understanding — control: usage and entitlement context in attestation, privilege analytics, sampling by security.","New service accounts created outside governance — control: discovery imports, creation analytics, adopt-or-disable deadlines.","Shared human use of service accounts — control: interactive-login denial, usage monitoring, named human accounts for administration."],
+ metrics:["% of service accounts with owner, purpose and criticality recorded.","Orphan and dormant service accounts, ageing to zero.","Rotation coverage and overdue rotations by criticality.","Over-privileged accounts remediated per quarter.","Attestation completion and revocation rate."],
+ qa:[["basic","Why govern service accounts in Saviynt instead of leaving them to application teams?",
+  "Because application teams optimise for uptime, not least privilege, and nobody has the estate-wide picture. Saviynt inventories every service account in one warehouse, forces ownership, subjects entitlements to SoD and certification, and reports orphans and dormancy across all applications. Vaulting tools rotate secrets; Saviynt governs whether the account and its access should exist at all. Both layers are needed, and panels listen for that separation.",
+  "Follow-up: “Service account vs workload identity?” — static credential vs short-lived automatically issued identity; prefer the latter where possible."],
+ ["intermediate","An owner refuses rotation because “it might break the batch”. How do you proceed?",
+  "Take the fear seriously and engineer it away: map dependencies first — where the credential is used, by which jobs, on what schedule — then rotate in a controlled window with the application owner present, monitoring job success, with rollback ready. Start with lower-criticality accounts to build the pattern and trust. What is not acceptable is indefinite exemption: an unrotatable, over-privileged, unmonitored account is recorded as a risk acceptance with expiry and compensating monitoring, owned by the business, not silently tolerated by IT.",
+  "Follow-up: “What compensates while rotation is pending?” — privilege reduction, interactive-login denial, usage alerting and network restriction."],
+ ["advanced","Design service-account governance for 20,000 accounts across a global bank.",
+  "Discover and tier first: import from AD, databases and key applications; score by privilege, dormancy, ownerlessness and internet or payments adjacency. Wave 1 governs the highest-risk few hundred — owner, purpose, privilege cut, vaulting, rotation, attestation. Automated hygiene handles the tail: orphan adoption queues, dormant-account disablement with owner warning, creation analytics so new accounts are born governed. Standards require named ownership and vaulting at creation through ARS. Report coverage by risk tier to the CISO; raw percentages hide the accounts that matter.",
+  "Follow-up: “Where does PAM fit?” — PAM vaults, rotates and records sessions; Saviynt governs lifecycle, entitlement and attestation. Integrate, do not duplicate."]]},
+{id:"disconnected",code:"UC9",title:"Disconnected & Legacy Application Governance",map:"Lab 1 · Lab 2 — Warehouse imports + ARS manual fulfilment",
+ summary:"Saviynt governs applications with no API as first-class citizens: scheduled flat-file imports bring accounts and entitlements into the warehouse for correlation, SoD, certification and leaver reporting, while fulfilment runs as tracked manual tasks with evidence and verification.",
+ problem:"The riskiest access often lives in the oldest systems — payments platforms, mainframes, niche tools — with no connector. Excluding them from governance excludes exactly what auditors and attackers care about.",
+ realtime:"Real-time scenario: the payments platform exports accounts weekly. Saviynt imports and correlates them; a leaver's still-active payments account appears in analytics the morning after termination, generating a priority manual task to the platform team. Removal is evidenced, the next extract verifies it, and the ageing clock is visible to risk management until closed.",
+ steps:[["Scheduled file imports","Account and entitlement extracts import on a defined cadence with freshness monitoring — a missed file alarms like a failed connector."],
+ ["Correlate and catalogue","Imported accounts correlate to warehouse identities; orphans queue visibly. Entitlements get owners, descriptions and risk like any connected app."],
+ ["Govern identically","Disconnected access sits in SoD evaluation, certification campaigns, ARS requests and leaver reporting — same controls, different fulfilment."],
+ ["Tracked manual fulfilment","Grants and revocations become manual tasks with owner, SLA, evidence attachment and escalation — never email."],
+ ["Verify on next extract","Closure requires the following import to prove the change happened; unverified tasks age and escalate."]],
+ design:["Extract frequency is a risk decision: weekly may suit low-risk apps; payments and privileged access justify daily or event-driven extracts.","File integrity and completeness checks — row counts, checksums, schema validation — so a truncated file does not certify a fiction.","Manual fulfilment SLAs match connected-app expectations for leavers; “disconnected” explains mechanism, not delay.","Every disconnected app carries a connector roadmap assessment: REST/SCIM, JDBC, or remain governed-disconnected with rationale."],
+ risks:["Stale extracts certify yesterday's access — control: freshness monitoring, campaign scope checks, extract-age reporting to auditors.","Manual tasks completed on paper only — control: evidence plus next-extract verification before closure.","Orphan accounts hide in file data — control: correlation queues with adopt-or-disable deadlines.","File handling leaks sensitive access data — control: encrypted transfer, restricted handling, retention limits."],
+ metrics:["Extract freshness and missed-extract incidents per application.","Manual task SLA adherence, especially leaver removals.","Orphan accounts per disconnected app and ageing.","Certification and SoD coverage including disconnected scope.","Apps migrated from disconnected to connected per year."],
+ qa:[["basic","What does “governed disconnected” mean in Saviynt?",
+  "The application has no provisioning connector, but it is still inside governance. Its accounts and entitlements import into the warehouse on schedule, correlate to identities, and participate in SoD, certification, analytics and leaver reporting. Changes are fulfilled by tracked manual tasks and verified against the next import. The alternative — excluding the app until a connector exists — leaves the riskiest access ungoverned, which is precisely backwards.",
+  "Follow-up: “How fresh must the file be?” — proportional to risk; daily for payments, and freshness itself is monitored and reported."],
+ ["intermediate","A leaver retains access in a disconnected payments app for nine days. The app team says weekly extracts make faster removal impossible. Your answer?",
+  "Extract frequency limits detection, not action. The leaver event is known immediately from HR; Saviynt can raise the priority manual removal task the same day without waiting for an extract — the extract is for verification, not permission. If detection of unknown accounts is the concern, increase extract cadence for a payments system; daily files are an operations choice, not a technical impossibility. The SLA story to the regulator must be one standard for leaver removal, with mechanism varying by application.",
+  "Follow-up: “What evidence closes the task?” — platform-team confirmation plus absence of the account in the next verified extract."],
+ ["advanced","When do you invest in building a connector versus staying governed-disconnected?",
+  "Run the maths on volume, risk and lifespan. High change volume, high-risk entitlements, leaver-SLA pressure and a long-lived application justify connector investment — REST/SCIM first, JDBC against a safe view second, custom development last with maintenance priced in. Low-volume, stable, low-risk apps are governed well disconnected indefinitely. Either way, governance starts now via imports; the connector decision is about fulfilment automation, never about whether the app is in scope.",
+  "Follow-up: “What must a connector support to be worth it?” — aggregation and deprovisioning at minimum; a create-only connector is a liability."]]},
+{id:"analytics",code:"UC10",title:"Analytics, Risk Insights & Continuous Controls",map:"Lab 6 — Analytics",
+ summary:"Saviynt analytics turn warehouse data into continuous controls: orphan accounts, inactive users with active access, high-risk entitlements, SoD violations and direct grants surface as owned, actionable findings — not quarterly spreadsheet archaeology.",
+ problem:"Governance that only looks during campaigns misses everything between them: leavers retaining access, dormant privileged accounts, toxic combinations forming through direct grants. Audits find them first, which is the expensive way.",
+ realtime:"Real-time scenario: a Monday analytics run flags 14 inactive identities with active SAP accounts, 3 orphan database accounts with payment entitlements, and a spike in direct AD group grants in one department. Each finding routes to an owner with a remediation deadline; two weeks later the same analytics prove closure — the control operated, evidenced itself, and trended.",
+ steps:[["Define controls as analytics","Each analytic is a named control with owner, threshold, schedule and remediation path — orphan accounts, dormancy, SoD ageing, direct grants."],
+ ["Run continuously","Scheduled evaluation over the warehouse catches drift between campaigns, when fixing it is cheap."],
+ ["Route to owners","Findings become tasks for accountable owners with SLAs and escalation, not dashboard decorations."],
+ ["Remediate through governance","Remediation uses the same machinery — revocation tasks, ARS re-request, mitigation with expiry — so fixes are auditable."],
+ ["Trend and report","KPIs trend to risk committees and auditors: the story is control operation over time, not point-in-time cleanup."]],
+ design:["Every analytic needs an owner and a remediation path before it is switched on; unowned alerts become ignored alerts.","Thresholds tuned with process owners to keep false positives low enough that findings stay credible.","Analytics cover the governance system itself: rule changes, approver behaviour, campaign quality, direct-grant bypass.","Dashboards serve decisions — risk committees see ageing and trend, operators see queues."],
+ risks:["Alert fatigue from noisy analytics — control: tuning, severity tiers, false-positive review with owners.","Findings closed without remediation — control: re-run verification, closure evidence, repeat-finding reporting.","Warehouse staleness makes analytics fiction — control: import freshness as a monitored prerequisite control.","Metrics gamed by reclassification — control: stable definitions, independent audit sampling."],
+ metrics:["Orphan accounts: count, ageing, time-to-adopt-or-disable.","Inactive identities with active accounts, by application risk.","SoD violations and mitigation expiry compliance.","Direct grants bypassing ARS per month.","Finding remediation SLA adherence and repeat-finding rate."],
+ qa:[["basic","What are Saviynt analytics for? Name three controls you would switch on first.",
+  "Analytics are continuous controls over the warehouse: they detect governance drift between campaigns and route findings to owners. First three: orphan accounts with no correlated identity, inactive or terminated identities still holding active accounts, and SoD violations ageing beyond threshold. Close behind: dormant high-risk entitlements and direct grants bypassing ARS. The panel point is that each analytic is a control with an owner, schedule and remediation path — not a report somebody might read.",
+  "Follow-up: “Analytics vs certification?” — analytics detect continuously; certification attests periodically. You need both."],
+ ["intermediate","Your analytics dashboard is red everywhere and owners have stopped looking. Fix it.",
+  "The problem is usually control design, not owner attitude. Cut noise: tune thresholds with process owners, tier severity so critical findings are visibly distinct, and retire analytics nobody acts on. Give every remaining finding an owner, SLA and one-click remediation path through governed tasks. Then report remediation performance — ageing and repeat findings — to the owners' management, because visibility creates priority. A short list of credible controls beats a wall of red.",
+  "Follow-up: “How do you prove an analytic works?” — seeded test findings, remediation verification on re-run, and trend improvement."],
+ ["advanced","Design the KPI pack you would put in front of a CISO and a regulator for Saviynt governance.",
+  "Organise by control objective. Lifecycle: Day-1 readiness, mover-swap completion, time-to-disable by tier. Access quality: orphan ageing, dormant high-risk entitlements, direct-grant rate. SoD: open violations by severity and ageing, mitigation expiry compliance. Certification: completion, revocation and verified-removal rates. Third-party and service accounts: past-end-date access, sponsorless identities, rotation coverage. Every KPI has a definition, owner, threshold and trend — and the pack distinguishes control operation (did it run, did it catch, did it fix) from vanity counts.",
+  "Follow-up: “Which single number do you watch daily?” — leavers with active access past SLA; it is the clearest signal governance is real."]]}
+];
+var SAVIYNT_UC_SCENARIOS=[
+{title:"Day-1 Onboarding",mechanism:"HR import + technical rules (birthright)",outcome:"Accounts and birthright roles ready before start date",
+ flow:[["HR record created","Workday import creates the warehouse identity days before start; rehire/duplicate correlation checks run first."],
+ ["Technical rules assign birthright","Job, department and location map to lean birthright roles; sensitive access stays requestable."],
+ ["Provisioning tasks execute","AD, email and birthright apps provision automatically; disconnected apps get tracked manual tasks with pre-start SLAs."],
+ ["Verify readiness","Re-import confirms accounts exist; manager sees readiness status; failures alarm before Day 1, not during it."]],
+ design:["Pre-hire window and account-enablement timing agreed with HR and security.","Birthright kept lean — productive on Day 1, not fully privileged.","Manager notifications and equipment processes triggered in parallel where integrated."],
+ controls:["Duplicate/rehire correlation before account creation.","Failed provisioning alarms with named owners before start date.","Metrics: Day-1 readiness %, provisioning failure rate, time-to-productivity."],
+ angle:"Interview angle: talk about HR data quality and the pre-hire risk trade-off, not just the workflow diagram."},
+{title:"Privilege Creep Cleanup",mechanism:"Certification + analytics (dormancy, mover-retained)",outcome:"Bulk revocation of unused access, recurrence prevented",
+ flow:[["Target the creep","Analytics surface dormant, mover-retained and high-risk entitlements with last-used data."],
+ ["Certify with context","Managers and entitlement owners review with peer and usage context; bulk revoke enabled for clearly dormant items."],
+ ["Revoke and verify","Revocations provision automatically or as tracked tasks; re-import proves removal."],
+ ["Prevent recurrence","Fix sources: mover swaps, expiring project access, role redesign — cleanup without prevention is a subscription."]],
+ design:["Campaign waves by risk and application, not one annual blast.","Entitlement descriptions in business language before launch.","Fast ARS re-request path so revocation feels safe."],
+ controls:["No self-certification; delegation and escalation enforced.","Revocation tracked to verified removal.","Metrics: entitlements revoked, dormant access eliminated, repeat-creep rate."],
+ angle:"Interview angle: the win is fixing JML and expiry so creep does not regrow — revocation volume alone proves little."},
+{title:"Contractor Governance",mechanism:"Third-party governance + enforced end dates",outcome:"Time-bound access that auto-revokes on contract end",
+ flow:[["Sponsor-driven onboarding","Named sponsor requests identity with purpose, scope and contract end date — no sponsor, no access."],
+ ["Time-bound provisioning","Access carries the end date; SoD and owner approval apply as for employees."],
+ ["Extend deliberately","Extensions need sponsor re-approval before expiry; access lapses by default."],
+ ["Exit cascade","End date triggers the leaver kill chain across connected and disconnected apps; sponsor attests completion."]],
+ design:["Contractors mastered in a governed third-party process, not spreadsheets.","Sponsor transfer on sponsor mover/leaver events.","Federated authentication where trust exists; Saviynt governs authorisation and duration."],
+ controls:["Auto-revoke on end date with pre-expiry warnings.","Weekly report: past-end-date active access, target zero.","Metrics: sponsorless identities, extension rate, time-to-disable."],
+ angle:"Interview angle: contractors are where JML designs fail — end-date enforcement is the control auditors test first."},
+{title:"Custom / Disconnected App Integration",mechanism:"Flat-file governance first; connector by business case",outcome:"Standardised governance for proprietary and legacy tools",
+ flow:[["Govern disconnected immediately","Scheduled imports bring accounts and entitlements into the warehouse for correlation, SoD and certification."],
+ ["Assess the integration surface","SCIM/REST first, then JDBC against a safe view, then custom development — priced with maintenance."],
+ ["Fulfil by tracked tasks meanwhile","Manual tasks with SLA, evidence and next-extract verification keep leaver standards identical."],
+ ["Automate where justified","Connector built only where volume, risk and lifespan maths support it; aggregation and deprovisioning mandatory."]],
+ design:["Extract freshness monitored as a control.","File integrity checks: row counts, schema validation, encrypted transfer.","Connector service accounts least-privilege, vaulted and rotated."],
+ controls:["Orphan queues with adopt-or-disable deadlines.","Manual task ageing escalated to application owners.","Metrics: extract freshness, task SLA adherence, orphan ageing."],
+ angle:"Interview angle: governance starts now via imports; the connector decision is about fulfilment automation, never scope."},
+{title:"SoD Remediation in SAP / Oracle",mechanism:"Functions, risks, rulesets — preventive + detective",outcome:"Toxic combinations removed or mitigated with expiry",
+ flow:[["Model the fraud scenarios","Process owners define functions (vendor maintenance, payment approval) and toxic risks across SAP and Oracle."],
+ ["Detect the existing estate","Detective evaluation queues current violations by severity, including direct grants."],
+ ["Prevent new combinations","ARS checks current plus requested access; violations block or route to risk owners."],
+ ["Remediate or mitigate","Remove one side, or formal mitigation with compensating review and mandatory expiry."]],
+ design:["Cross-application risks by design — the pair rarely lives in one ERP.","Severity tiers: hard-block, risk-owner approval, monitor.","Ruleset ownership with periodic review and false-positive tuning."],
+ controls:["Mitigations expire and re-certify; no silent rule edits.","Violation ageing reported to finance risk owners.","Metrics: open violations by severity, time-to-remediate, preventive blocks."],
+ angle:"Interview angle: name the fraud scenario, not the transaction codes — panels score business risk understanding."},
+{title:"Service-Account Attestation",mechanism:"Inventory, ownership, vaulting integration, analytics",outcome:"Owned, least-privilege, rotated service accounts",
+ flow:[["Inventory and tier by risk","Import from AD, databases and apps; score privilege, dormancy and ownerlessness."],
+ ["Assign owners and purpose","Named owner, criticality and dependency map for every account; orphans adopt-or-disable."],
+ ["Cut privilege, vault secrets","Entitlements certified and reduced; secrets vaulted with scheduled rotation; interactive login denied."],
+ ["Attest continuously","Owner attestation campaigns plus analytics on dormancy, rotation overdue and new ungoverned accounts."]],
+ design:["Dependency mapping before rotation to protect production batches.","Prefer short-lived workload identity where platforms support it.","Service accounts inside SoD and certification scope."],
+ controls:["Rotation coverage and overdue reporting by criticality.","Usage monitoring and shared-use detection.","Metrics: owner coverage, orphan ageing, attestation completion."],
+ angle:"Interview angle: separate governance (should it exist, with what access) from vaulting (secret handling) — both layers, clearly owned."}
+];
+var SAVIYNT_UC_SCENARIO={
+ title:"Scenario — Global bank on Saviynt: Workday JML, SAP SoD, contractors, service accounts, disconnected payments",
+ prompt:"A global bank adopts Saviynt EIC as its governance plane. Workday masters 45,000 employees across 20 countries; AD and an IdP handle authentication; SAP and Oracle split finance so vendor creation, bank-detail maintenance and payment approval live in different systems; 6,000 contractors rotate through projects; thousands of service accounts run batch workloads; and the highest-risk payments application has no API — daily file extracts and manual fulfilment. The regulator wants SoD and certification evidence within two quarters, and audit's last finding was leavers retaining access.",
+ constraints:["Leaver removal must meet one SLA story across connected and disconnected apps","Cross-system SoD (SAP + Oracle) with small regional finance teams that cannot fully separate duties","Contractor end dates enforced despite project extensions and sponsor churn","Service-account rotation must not break payments batches","Certification at 45,000-user scale without rubber-stamping"],
+ flow:["Warehouse & correlation","JML rules + ARS","SoD preventive + detective","Risk-tiered certification","Analytics continuous controls"],
+ approach:[
+  ["Clarify first","<ul><li>Which populations and applications are in regulator scope for the two-quarter deadline — payments and finance first, or everything?</li><li>HR data quality: manager, department and termination-date reliability across 20 countries?</li><li>Payments extract cadence — can daily become intraday for leaver verification?</li><li>Non-negotiables: batch windows, payment cut-offs, data-residency constraints.</li></ul>"],
+  ["Design pattern","<ul><li><b>Warehouse first:</b> Workday authoritative import, AD/ERP/SaaS account imports, strict correlation on employee ID, orphan queues with owners — nothing else works if this is wrong.</li><li><b>JML by rules:</b> technical rules for lean birthright, user-update rules for mover swaps and the leaver kill chain; ARS for everything sensitive, SoD-checked before approval.</li><li><b>SoD across systems:</b> functions and risks modelled from fraud scenarios spanning SAP and Oracle; detective-first to clean the estate, preventive at request time; small-team exceptions as expiring mitigations.</li><li><b>Risk-tiered certification:</b> quarterly owner-led campaigns for payments/privileged access, staggered manager campaigns for the rest, disconnected payments app in scope via daily imports and verified manual revocation.</li><li><b>Contractors and service accounts as governed populations:</b> sponsor + hard end dates; inventory, ownership, vaulting and attestation — same SoD and analytics scope as employees.</li></ul>"],
+  ["Trade-offs you name out loud","<ul><li>Detective-first SoD finds violations faster than the business can remediate them — sequence by severity with mitigation paths, or the queue loses credibility.</li><li>Daily payments extracts cost operations effort — cheaper than an audit finding on leaver removal.</li><li>Aggressive birthright speeds Day 1 but widens blast radius; lean birthright plus fast ARS is the balanced pattern.</li><li>Certifying everything at once guarantees fatigue; risk-tiering is a control decision to defend to the regulator with scope rationale.</li></ul>"],
+  ["Security controls","<ul><li>Time-to-disable KPI per application tier, reported weekly until the audit finding closes.</li><li>Analytics as continuous controls: orphans, inactive-with-access, direct grants, mitigation expiry, past-end-date contractors.</li><li>Rule, workflow and ruleset changes impact-previewed, tested in non-production, peer-approved; IGA admin access least-privilege with phishing-resistant MFA.</li><li>Manual fulfilment evidence plus next-extract verification before any revocation task closes.</li></ul>"],
+  ["Rollout, failure modes & metrics","<ul><li>Phase 1 (quarter 1): warehouse, correlation, leaver kill chain, detective SoD on finance, contractor end-date enforcement.</li><li>Phase 2 (quarter 2): preventive SoD in ARS, risk-tiered certification incl. disconnected payments, service-account tier-1 governance.</li><li>Phase 3: role mining waves, group governance, connector business cases for disconnected apps.</li><li>Failure modes: HR feed outage (monitored, manual fallback), extract failure (alarmed, attestation fallback), approver overload (delegation, escalation, risk-tiered routing).</li><li>Metrics: Day-1 readiness, mover-swap completion, time-to-disable, SoD ageing, certification revocation + verified-removal rates, orphan ageing, past-end-date contractor access at zero.</li></ul>"]
+ ],
+ pitch:"“I would build the warehouse and leaver kill chain first, because audit's finding is the regulator's focus; run SoD detective-first across SAP and Oracle while ARS prevention stops new toxic pairs; certify by risk tier with the disconnected payments app in scope through daily imports and verified manual revocation; and govern contractors and service accounts as first-class populations — so within two quarters the bank shows one access picture, operating controls, and evidence, not a programme plan.”"
+};
+function saviyntUcQaHTML(uc,item){
+  var level=item[0], id="saviyntuc-"+uc.id+"-"+level, open=!!state.open[id], done=!!state.done[id];
+  var label=level.charAt(0).toUpperCase()+level.slice(1);
+  return '<div class="qa'+(open?" open":"")+'">'
+   +'<button data-toggle="'+id+'" aria-expanded="'+open+'"><span class="qnum">'+uc.code+'</span><span class="qtext"><span class="badge b-'+level+'">'+label+'</span> '+item[1]+'</span><span class="chev">▾</span></button>'
+   +'<div class="body">'+paras(item[2])+'<div class="follow">'+item[3]+'</div>'
+   +'<button class="donebtn'+(done?" done":"")+'" data-done="'+id+'">'+(done?"✓ Reviewed":"Mark reviewed")+'</button></div></div>';
+}
+function saviyntUcHTML(){
+  var h='<div class="dhead"><div class="k">Domain 11 · Saviynt Enterprise Use Cases</div>'
+   +'<h2>Saviynt Enterprise Use Cases</h2>'
+   +'<p>The ten core enterprise use cases for Saviynt Enterprise Identity Cloud, expanded the way a panel will probe them: business problem, a real-time scenario, the Saviynt mechanism step by step, design decisions, risks and controls, metrics that prove value, and Basic → Intermediate → Advanced interview Q&amp;A for each — mapped to Lab 1–6 and Module 1–5. Then the Technical &amp; Implementation Scenarios table with each scenario expanded, and a complex real-time Architect Approach. Diagrams are original to this guide.</p>'
+   +'<div class="topicrow"><span>JML Lifecycle</span><span>Certification</span><span>SoD</span><span>ARS Self-Service</span><span>Role Mining</span><span>Group Governance</span><span>Third-Party Access</span><span>Service Accounts</span><span>Disconnected Apps</span><span>Analytics Controls</span></div></div>'
+   +'<div class="panelbox"><div class="card"><h4>What the panel listens for</h4><ul><li>Use cases tied to business outcomes and audit evidence, not feature tours</li><li>Closed loops: grant → review → revoke → verify removal</li><li>Warehouse data quality — correlation, owners, entitlement hygiene</li><li>Honest handling of disconnected apps, contractors and service accounts</li></ul></div>'
+   +'<div class="card"><h4>Red flags that end interviews</h4><ul><li>“Saviynt automates everything” with no mention of data quality or exceptions</li><li>Certification as an annual rubber stamp with unverified revocations</li><li>SoD rules with no business owner or mitigation expiry</li><li>Ignoring applications without APIs — where the riskiest access lives</li></ul></div></div>'
+   +'<div class="grid">'
+   +'<div class="card"><div class="big">10</div><h3>Core use cases</h3><p>JML, certification, SoD, ARS, role mining, groups, third-party, service accounts, disconnected apps, analytics.</p></div>'
+   +'<div class="card"><div class="big">30</div><h3>Interview Q&amp;A</h3><p>Basic, Intermediate and Advanced for every use case — answer aloud before expanding.</p></div>'
+   +'<div class="card"><div class="big">6</div><h3>Implementation scenarios</h3><p>Day-1 onboarding, privilege-creep cleanup, contractor governance, disconnected integration, SAP/Oracle SoD, service-account attestation.</p></div>'
+   +'<div class="card"><div class="big">6</div><h3>Diagrams</h3><p>EIC architecture, JML flow, ARS approvals, certification, SoD preventive vs detective, role mining.</p></div></div>'
+   +saviyntDiagram("architecture")
+   +'<div class="callout teal"><b class="t">The architecture spine behind all ten</b>Authoritative HR and third-party sources → identity warehouse, correlation and entitlement catalogue → technical and user-update rules for JML → ARS requests with SoD prevention → provisioning tasks (automatic or tracked manual) → certification and analytics controls → verified revocation and audit evidence. Trace a leaver, a violation or a revocation along that spine and you can answer most Saviynt panel questions.</div>'
+   +'<h3 class="sec">Jump to a use case</h3><div class="pf-jumps">'
+   +SAVIYNT_UC.map(function(u){return '<button class="chip" data-saviyntuc-jump="'+u.id+'">'+u.code+' · '+u.title.split(" (")[0].split(" — ")[0]+'</button>'}).join("")
+   +'<button class="chip" data-saviyntuc-jump="scenarios">Implementation scenarios</button>'
+   +'<button class="chip" data-saviyntuc-jump="architect">Architect scenario</button></div>'
+   +'<div class="pf-tools"><button class="chip" data-saviyntuc-expand="1">Expand all use cases</button><button class="chip" data-saviyntuc-expand="0">Collapse all</button></div>'
+   +'<h2 class="sec">Core Enterprise Use Cases</h2>'
+   +'<p class="lede">Open each use case for the full expansion. '+(state.level!=="all"?'Level filter is on — showing '+state.level+' Q&amp;A only. Clear it above for the full Basic → Advanced progression.':'Q&amp;A inside each use case runs Basic → Intermediate → Advanced.')+'</p>';
+  SAVIYNT_UC.forEach(function(u,i){
+    var qas=u.qa.filter(function(item){return state.level==="all"||state.level===item[0]})
+      .map(function(item){return saviyntUcQaHTML(u,item)}).join("");
+    h+='<details class="pf-note iiq-note saviyntuc-note" id="saviyntuc-'+u.id+'"'+(i===0?" open":"")+'>'
+     +'<summary><span class="pf-code">'+u.code+'</span><span class="pf-ntitle">'+u.title+'<small>'+u.map+' · business problem · real-time scenario · mechanism · design · risks &amp; controls · metrics · Q&amp;A</small></span><span class="chev">▾</span></summary>'
+     +'<div class="pf-body"><p>'+u.summary+'</p>'
+     +'<h4 class="iiq-h">Business problem</h4><p>'+u.problem+'</p>'
+     +'<div class="callout amber"><b class="t">Real-time scenario</b>'+u.realtime.replace(/^Real-time scenario: /,"").replace(/^./,function(c){return c.toUpperCase()})+'</div>'
+     +(u.diagram?saviyntDiagram(u.diagram):"")
+     +'<h4 class="iiq-h">Saviynt mechanism — how it works, step by step</h4>'+iiqSteps(u.steps)
+     +'<div class="iiq-subgrid">'
+     +'<div class="card"><h4>Design decisions</h4>'+iiqList(u.design)+'</div>'
+     +'<div class="card"><h4>Risks &amp; controls</h4>'+iiqList(u.risks)+'</div>'
+     +'<div class="card"><h4>Metrics that prove value</h4>'+iiqList(u.metrics)+'</div>'
+     +'</div>'
+     +'<h4 class="iiq-h">Interview Q&amp;A — Basic → Intermediate → Advanced</h4>'+qas
+     +'</div></details>';
+  });
+  var head='<tr><th>Use Case</th><th>Primary Saviynt Mechanism</th><th>Typical Outcome</th></tr>';
+  var rows=SAVIYNT_UC_SCENARIOS.map(function(s){
+    return '<tr><th>'+s.title+'</th><td>'+s.mechanism+'</td><td>'+s.outcome+'</td></tr>';
+  }).join("");
+  var cards=SAVIYNT_UC_SCENARIOS.map(function(s){
+    return '<div class="mcard"><h4>'+s.title+'</h4><dl>'
+     +'<div><dt>Primary Saviynt Mechanism</dt><dd>'+s.mechanism+'</dd></div>'
+     +'<div><dt>Typical Outcome</dt><dd>'+s.outcome+'</dd></div></dl></div>';
+  }).join("");
+  h+='<h2 class="sec pf-parthead" id="saviyntuc-scenarios">Technical &amp; Implementation Scenarios</h2>'
+   +'<p class="lede">The six scenarios at a glance, then each expanded: flow, design decisions, controls and metrics, and the interview angle a panel will take.</p>'
+   +'<div class="matrixwrap"><table class="matrix"><thead>'+head+'</thead><tbody>'+rows+'</tbody></table></div>'
+   +'<div class="mcards">'+cards+'</div>';
+  SAVIYNT_UC_SCENARIOS.forEach(function(s,i){
+    h+='<details class="pf-note iiq-note saviyntuc-note" id="saviyntuc-scenario-'+i+'">'
+     +'<summary><span class="pf-code">S'+(i+1)+'</span><span class="pf-ntitle">'+s.title+'<small>'+s.mechanism+' → '+s.outcome+'</small></span><span class="chev">▾</span></summary>'
+     +'<div class="pf-body"><h4 class="iiq-h">How it runs</h4>'+iiqSteps(s.flow)
+     +'<div class="iiq-subgrid">'
+     +'<div class="card"><h4>Design decisions</h4>'+iiqList(s.design)+'</div>'
+     +'<div class="card"><h4>Controls &amp; metrics</h4>'+iiqList(s.controls)+'</div>'
+     +'</div><div class="pf-takeaway"><b>'+s.angle+'</b></div>'
+     +'</div></details>';
+  });
+  h+='<div id="saviyntuc-architect">'+scenarioHTML(SAVIYNT_UC_SCENARIO)+'</div>';
+  return h;
+}
+function saviyntUcSearchHits(q){
+  var needle=q.toLowerCase(),hits=[];
+  SAVIYNT_UC.forEach(function(u){
+    var hay;
+    if(state.level==="all"){
+      hay=("saviynt "+u.code+" "+u.title+" "+u.map+" "+u.summary+" "+u.problem+" "+u.realtime+" "+JSON.stringify(u.steps)+" "+u.design.join(" ")+" "+u.risks.join(" ")+" "+u.metrics.join(" ")+" "+JSON.stringify(u.qa)).toLowerCase();
+    }else{
+      hay=u.qa.filter(function(item){return item[0]===state.level})
+        .map(function(item){return item[1]+" "+item[2]+" "+item[3]}).join(" ").toLowerCase();
+      if(hay.indexOf(needle)>-1)hay=("saviynt "+u.title+" "+hay);
+    }
+    if(hay.indexOf(needle)>-1)hits.push({id:u.id,code:u.code,title:u.title,sub:"Saviynt Enterprise Use Cases · "+u.code+" · "+u.map});
+  });
+  if(state.level==="all"){
+    SAVIYNT_UC_SCENARIOS.forEach(function(s,i){
+      var hay=("saviynt "+s.title+" "+s.mechanism+" "+s.outcome+" "+JSON.stringify(s.flow)+" "+s.design.join(" ")+" "+s.controls.join(" ")+" "+s.angle).toLowerCase();
+      if(hay.indexOf(needle)>-1)hits.push({id:"scenario-"+i,code:"S"+(i+1),title:s.title,sub:"Saviynt Technical & Implementation Scenarios · "+s.mechanism});
+    });
+    var shay=("saviynt "+JSON.stringify(SAVIYNT_UC_SCENARIO)).toLowerCase();
+    if(shay.indexOf(needle)>-1)hits.push({id:"architect",code:"11",title:SAVIYNT_UC_SCENARIO.title,sub:"Saviynt Enterprise Use Cases · Architect Approach"});
+  }
+  return hits;
+}
+</script>
+<script>
+function totalQA(){var n=0;DOMAINS.forEach(function(d){LEVELS.forEach(function(l){n+=d.qa[l[0]].length})});IIQ_USECASES.forEach(function(u){n+=u.qa.length});OKTA_USECASES.concat(OKTA_CIAM).forEach(function(u){n+=u.qa.length});n+=SAVIYNT_QA.length;SAVIYNT_UC.forEach(function(u){n+=u.qa.length});return n}
 function doneCount(){return Object.keys(state.done).filter(function(k){return state.done[k]}).length}
 function qaHTML(d,level,idx,item){
   var id=d.id+"-"+level+"-"+idx, open=!!state.open[id], done=!!state.done[id];
@@ -2066,7 +2494,7 @@ function matrixHTML(){
     var dl=MATRIX.cols.slice(1).map(function(c,i){return "<div><dt>"+c+"</dt><dd>"+r[i+1]+"</dd></div>"}).join("");
     return '<div class="mcard"><h4>'+r[0]+'</h4><dl>'+dl+'</dl></div>';
   }).join("");
-  return '<div class="dhead"><div class="k">Domain 11 · Judgement</div><h2>'+MATRIX.title+'</h2><p>'+MATRIX.intro+'</p></div>'
+  return '<div class="dhead"><div class="k">Domain 12 · Judgement</div><h2>'+MATRIX.title+'</h2><p>'+MATRIX.intro+'</p></div>'
    +'<div class="matrixwrap"><table class="matrix"><thead>'+head+'</thead><tbody>'+rows+'</tbody></table></div>'
    +'<div class="mcards">'+cards+'</div>'
    +'<div class="callout teal"><b class="t">How to use this in the room</b>Never present platforms as rivals. Present a division of labour: IdP authenticates, IGA (SailPoint or Saviynt) governs, provisioning executes, WAM/CIAM serve their populations — then argue sequencing by risk, deadline and skills.</div>'
@@ -2080,15 +2508,16 @@ function overviewHTML(){
   var pct=totalQA()?Math.round(doneCount()/totalQA()*100):0;
   return '<div class="hero"><div class="k">Principal Architect · Hiring Manager Panel</div>'
    +'<h2>Answer like the architect they are hiring, not the admin they are replacing.</h2>'
-   +'<p>A complete IAM Architect interview preparation guide: eleven sections, Basic → Intermediate → Advanced questions with model answers and follow-ups, and a real-time architectural scenario in every section with a structured Architect Approach — design patterns, trade-offs and security controls.</p>'
-   +'<div class="tags"><span>'+totalQA()+' panel questions</span><span>11 scenarios</span><span>Okta · SailPoint · Saviynt · OIM · OAM · PingFederate · CIAM</span><span>SailPoint IIQ: 7 enterprise use cases</span><span>Okta: 9 enterprise use cases</span><span>Saviynt: Lab 1–6 + Module 1–5 · 21 questions</span><span>PingFederate: 89 videos · PF01–PF53</span><span>Comparison matrix</span></div></div>'
+   +'<p>A complete IAM Architect interview preparation guide: twelve sections, Basic → Intermediate → Advanced questions with model answers and follow-ups, and a real-time architectural scenario in every section with a structured Architect Approach — design patterns, trade-offs and security controls.</p>'
+   +'<div class="tags"><span>'+totalQA()+' panel questions</span><span>12 scenarios</span><span>Okta · SailPoint · Saviynt · OIM · OAM · PingFederate · CIAM</span><span>SailPoint IIQ: 7 enterprise use cases</span><span>Okta: 9 enterprise use cases</span><span>Saviynt: Lab 1–6 + Module 1–5 · 21 questions</span><span>Saviynt: 10 enterprise use cases · 30 questions · 6 diagrams</span><span>PingFederate: 89 videos · PF01–PF53</span><span>Comparison matrix</span></div></div>'
    +'<div class="card" style="margin-top:16px"><h3>Your review progress this session</h3><p>'+doneCount()+' of '+totalQA()+' questions marked reviewed ('+pct+'%). Expand a question, answer it aloud first, then mark it reviewed.</p><div class="progressbar"><i style="width:'+pct+'%"></i></div></div>'
-   +'<h2 class="sec">The eleven sections</h2><p class="lede">Work in order for a full progression, or jump to the product your panel will probe. Each section stands alone.</p>'
+   +'<h2 class="sec">The twelve sections</h2><p class="lede">Work in order for a full progression, or jump to the product your panel will probe. Each section stands alone.</p>'
    +'<div class="grid">'+cards
    +'<button class="card domaincard" data-go="iiq-usecases"><div class="big">08</div><h3>SailPoint IdentityIQ — Enterprise Use Cases</h3><p>JML, certification, SoD, self-service, RBAC, passwords, disconnected apps · 21 questions + scenario</p><span class="go">Open use cases →</span></button>'
    +'<button class="card domaincard" data-go="okta-usecases"><div class="big">09</div><h3>Okta Enterprise Use Cases — Workforce + CIAM/Auth0</h3><p>SSO, adaptive MFA, Universal Directory, lifecycle, machine identity, OIG, social login, B2B SaaS, fraud defence · 27 questions + scenario</p><span class="go">Open use cases →</span></button>'
    +'<button class="card domaincard" data-go="saviynt"><div class="big">10</div><h3>Saviynt — Identity Governance in Depth</h3><p>Identity warehouse, ARS, rules, SoD, certification, analytics, groups, role mining, third-party &amp; service accounts · Lab 1–6 + Module 1–5 · 21 questions + scenario</p><span class="go">Open Saviynt →</span></button>'
-   +'<button class="card domaincard" data-go="matrix"><div class="big">11</div><h3>Comparison Matrix</h3><p>Okta vs SailPoint vs Saviynt vs OIM vs OAM vs PingFederate vs CIAM — who owns what, and target-architecture scenario</p><span class="go">Open matrix →</span></button></div>'
+   +'<button class="card domaincard" data-go="saviynt-usecases"><div class="big">11</div><h3>Saviynt Enterprise Use Cases</h3><p>JML, certification, SoD, ARS, role mining, groups, third-party, service accounts, disconnected apps, analytics · 30 questions + 6 diagrams + scenario</p><span class="go">Open use cases →</span></button>'
+   +'<button class="card domaincard" data-go="matrix"><div class="big">12</div><h3>Comparison Matrix</h3><p>Okta vs SailPoint vs Saviynt vs OIM vs OAM vs PingFederate vs CIAM — who owns what, and target-architecture scenario</p><span class="go">Open matrix →</span></button></div>'
    +'<h2 class="sec">The answer framework panels reward</h2><p class="lede">Every scenario in this guide uses the same structure. Rehearse it until it is automatic.</p>'
    +'<ol class="steps">'
    +'<li><b>Clarify before designing</b><span>Populations, scale, deadlines, regulatory scope, non-negotiables. Principals ask; juniors start drawing.</span></li>'
@@ -2099,10 +2528,10 @@ function overviewHTML(){
    +'<li><b>Close in 60 seconds</b><span>One paragraph: decision, sequence, and why. Every scenario here ends with a model close.</span></li></ol>'
    +'<h2 class="sec">A focused 7-day sprint</h2><div class="grid">'
    +'<div class="card"><h3>Days 1–2 · Foundations</h3><p>Core IAM + Okta, including the Okta enterprise use cases (Section 09). Whiteboard SAML, OIDC + PKCE, SCIM and a hub-and-spoke federation from memory.</p></div>'
-   +'<div class="card"><h3>Day 3 · Governance &amp; provisioning</h3><p>SailPoint, the IIQ enterprise use cases (Section 08), Saviynt Lab 1–6 + Module 1–5 (Section 10) and OIM. Practise aggregation vs warehouse correlation, JML rules, SoD functions/risks, certification design and trusted vs target recon.</p></div>'
+   +'<div class="card"><h3>Day 3 · Governance &amp; provisioning</h3><p>SailPoint, the IIQ enterprise use cases (Section 08), Saviynt Lab 1–6 + Module 1–5 (Section 10), the Saviynt enterprise use cases with diagrams (Section 11) and OIM. Practise aggregation vs warehouse correlation, JML rules, SoD functions/risks, certification design and trusted vs target recon.</p></div>'
    +'<div class="card"><h3>Day 4 · Federation depth</h3><p>OAM plus PingFederate PF01–PF53: policy trees, SAML bindings, OAuth grants, Salesforce onboarding test cases and token revocation.</p></div>'
    +'<div class="card"><h3>Day 5 · CIAM</h3><p>BFF tokens, lazy migration, bot/ATO defence, consent under GDPR/CCPA/PIPEDA, plus the CIAM/Auth0 use cases in Section 09.</p></div>'
-   +'<div class="card"><h3>Day 6 · Matrix &amp; scenarios</h3><p>Run all eleven scenarios aloud, timed at 10 minutes each, using the answer framework. Include the Saviynt global-bank scenario and the EIC vs IIQ vs ISC comparison.</p></div>'
+   +'<div class="card"><h3>Day 6 · Matrix &amp; scenarios</h3><p>Run all twelve scenarios aloud, timed at 10 minutes each, using the answer framework. Include both Saviynt global-bank scenarios (Sections 10–11) and the EIC vs IIQ vs ISC comparison.</p></div>'
    +'<div class="card"><h3>Day 7 · Mock panel</h3><p>Random questions via search, no expanding answers until you have spoken. End with the target-architecture scenario.</p></div>'
    +'<div class="card"><h3>Night before</h3><p>Re-read the 60-second closes and red-flag lists. Prepare two stories from your own projects mapped to the framework.</p></div></div>'
    +'<h2 class="sec">How a hiring manager scores you</h2><div class="matrixwrap"><table class="matrix rubric"><thead><tr><th>Signal</th><th>Strong hire</th><th>Concern</th></tr></thead><tbody>'
@@ -2126,14 +2555,18 @@ function searchHTML(q){
   var iiqHits=(typeof iiqSearchHits==="function")?iiqSearchHits(q):[];
   var oktaHits=(typeof oktaSearchHits==="function")?oktaSearchHits(q):[];
   var saviyntHits=(typeof saviyntSearchHits==="function")?saviyntSearchHits(q):[];
+  var saviyntUcHits=(typeof saviyntUcSearchHits==="function")?saviyntUcSearchHits(q):[];
   var saviyntQaHits=[];
   if(typeof SAVIYNT_QA!=="undefined"){SAVIYNT_QA.forEach(function(item,i){
     if(state.level!=="all"&&state.level!==item[0])return;
     if((item[1]+" "+item[2]+" "+item[3]+" Saviynt").toLowerCase().indexOf(needle)>-1)saviyntQaHits.push([item,i]);
   })}
-  var total=hits.length+pfHits.length+iiqHits.length+oktaHits.length+saviyntHits.length+saviyntQaHits.length;
-  var h='<div class="dhead"><div class="k">Search</div><h2>'+total+' result'+(total===1?"":"s")+' for “'+esc(q)+'”</h2><p>Across all domains'+(state.level!=="all"?" at "+state.level+" level":" — panel questions plus Okta and SailPoint IIQ use cases, Saviynt Lab 1–6 + Module 1–5 notes and PingFederate PF01–PF53 notes")+'. Clear the search box to return.</p></div><div class="searchres">';
+  var total=hits.length+pfHits.length+iiqHits.length+oktaHits.length+saviyntHits.length+saviyntQaHits.length+saviyntUcHits.length;
+  var h='<div class="dhead"><div class="k">Search</div><h2>'+total+' result'+(total===1?"":"s")+' for “'+esc(q)+'”</h2><p>Across all domains'+(state.level!=="all"?" at "+state.level+" level":" — panel questions plus Okta, SailPoint IIQ and Saviynt enterprise use cases, Saviynt Lab 1–6 + Module 1–5 notes and PingFederate PF01–PF53 notes")+'. Clear the search box to return.</p></div><div class="searchres">';
   if(!total)return h+'<div class="empty">No questions or notes match. Try a protocol, product or control name — “SAML”, “impossible travel”, “orphan accounts”, “technical rules”, “WebGate”, “RelayState”, “consent”.</div></div>';
+  saviyntUcHits.forEach(function(x){
+    h+='<div class="qa"><button data-saviyntuc-jump="'+x.id+'"><span class="qnum">'+x.code+'</span><span class="qtext">'+x.title+'<small style="display:block;color:var(--muted);font-weight:500;margin-top:2px">'+x.sub+'</small></span><span class="chev">→</span></button></div>';
+  });
   saviyntHits.forEach(function(x){
     h+='<div class="qa"><button data-saviynt-jump="'+x.id+'"><span class="qnum">'+x.code+'</span><span class="qtext">'+x.title+'<small style="display:block;color:var(--muted);font-weight:500;margin-top:2px">'+x.sub+'</small></span><span class="chev">→</span></button></div>';
   });
@@ -2164,7 +2597,8 @@ function renderNav(){
    +'<button class="navbtn'+(state.page==="iiq-usecases"&&!state.query?" active":"")+'" data-go="iiq-usecases"><span class="num">08</span><span>SailPoint IdentityIQ — Enterprise Use Cases<small>JML · certification · SoD · RBAC · disconnected apps</small></span></button>'
    +'<button class="navbtn'+(state.page==="okta-usecases"&&!state.query?" active":"")+'" data-go="okta-usecases"><span class="num">09</span><span>Okta Enterprise Use Cases<small>Workforce SSO/MFA/lifecycle · CIAM/Auth0</small></span></button>'
    +'<button class="navbtn'+(state.page==="saviynt"&&!state.query?" active":"")+'" data-go="saviynt"><span class="num">10</span><span>Saviynt — Identity Governance in Depth<small>Warehouse · ARS · rules · SoD · certification · analytics</small></span></button>'
-   +'<button class="navbtn'+(state.page==="matrix"&&!state.query?" active":"")+'" data-go="matrix"><span class="num">11</span><span>Comparison Matrix<small>Who owns what + target architecture</small></span></button>';
+   +'<button class="navbtn'+(state.page==="saviynt-usecases"&&!state.query?" active":"")+'" data-go="saviynt-usecases"><span class="num">11</span><span>Saviynt Enterprise Use Cases<small>JML · SoD · ARS · certification · analytics · diagrams</small></span></button>'
+   +'<button class="navbtn'+(state.page==="matrix"&&!state.query?" active":"")+'" data-go="matrix"><span class="num">12</span><span>Comparison Matrix<small>Who owns what + target architecture</small></span></button>';
 }
 function render(keepScroll){
   renderNav();
@@ -2175,11 +2609,12 @@ function render(keepScroll){
   else if(state.page==="iiq-usecases")app.innerHTML=iiqHTML();
   else if(state.page==="okta-usecases")app.innerHTML=oktaHTML();
   else if(state.page==="saviynt")app.innerHTML=saviyntHTML();
+  else if(state.page==="saviynt-usecases")app.innerHTML=saviyntUcHTML();
   else{var d=DOMAINS.filter(function(x){return x.id===state.page})[0];app.innerHTML=domainHTML(d)}
   if(!keepScroll)window.scrollTo({top:0,left:0,behavior:"instant"});
 }
 document.addEventListener("click",function(e){
-  var jump=e.target.closest("[data-jump]"), expand=e.target.closest("[data-pf-expand]"), pfJump=e.target.closest("[data-pf-jump]"), iiqExpand=e.target.closest("[data-iiq-expand]"), iiqJump=e.target.closest("[data-iiq-jump]"), oktaExpand=e.target.closest("[data-okta-expand]"), oktaJump=e.target.closest("[data-okta-jump]"), saviyntExpand=e.target.closest("[data-saviynt-expand]"), saviyntJump=e.target.closest("[data-saviynt-jump]");
+  var jump=e.target.closest("[data-jump]"), expand=e.target.closest("[data-pf-expand]"), pfJump=e.target.closest("[data-pf-jump]"), iiqExpand=e.target.closest("[data-iiq-expand]"), iiqJump=e.target.closest("[data-iiq-jump]"), oktaExpand=e.target.closest("[data-okta-expand]"), oktaJump=e.target.closest("[data-okta-jump]"), saviyntExpand=e.target.closest("[data-saviynt-expand]"), saviyntJump=e.target.closest("[data-saviynt-jump]"), saviyntUcExpand=e.target.closest("[data-saviyntuc-expand]"), saviyntUcJump=e.target.closest("[data-saviyntuc-jump]");
   if(expand){var openAll=expand.getAttribute("data-pf-expand")==="1";
     document.querySelectorAll("details.pf-note").forEach(function(d){d.open=openAll});return}
   if(jump){var el=document.getElementById(jump.getAttribute("data-jump"));
@@ -2202,6 +2637,13 @@ document.addEventListener("click",function(e){
     document.getElementById("sidebar").classList.remove("show");document.getElementById("scrim").classList.remove("show");
     var oel=document.getElementById("okta-"+oid);
     if(oel){if(oel.tagName==="DETAILS")oel.open=true;oel.scrollIntoView({behavior:"instant",block:"start"})}return}
+  if(saviyntUcExpand){var openSaviyntUc=saviyntUcExpand.getAttribute("data-saviyntuc-expand")==="1";
+    document.querySelectorAll("details.saviyntuc-note").forEach(function(d){d.open=openSaviyntUc});return}
+  if(saviyntUcJump){var uid=saviyntUcJump.getAttribute("data-saviyntuc-jump");
+    if(state.page!=="saviynt-usecases"||state.query){state.page="saviynt-usecases";state.query="";document.getElementById("search").value="";render(true)}
+    document.getElementById("sidebar").classList.remove("show");document.getElementById("scrim").classList.remove("show");
+    var uel=document.getElementById("saviyntuc-"+uid);
+    if(uel){if(uel.tagName==="DETAILS")uel.open=true;uel.scrollIntoView({behavior:"instant",block:"start"})}return}
   if(saviyntExpand){var openSaviynt=saviyntExpand.getAttribute("data-saviynt-expand")==="1";
     document.querySelectorAll("details.saviynt-note").forEach(function(d){d.open=openSaviynt});return}
   if(saviyntJump){var sid=saviyntJump.getAttribute("data-saviynt-jump");
@@ -2235,7 +2677,7 @@ document.getElementById("scrim").addEventListener("click",function(){
   document.getElementById("scrim").classList.remove("show");
 });
 window.addEventListener("beforeprint",function(){
-  document.querySelectorAll("details.pf-note,details.iiq-note,details.okta-note,details.saviynt-note").forEach(function(d){d.open=true})});
+  document.querySelectorAll("details.pf-note,details.iiq-note,details.okta-note,details.saviynt-note,details.saviyntuc-note").forEach(function(d){d.open=true})});
 render(false);
 </script>
 </body>
