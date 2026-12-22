@@ -243,7 +243,7 @@ footer{max-width:1040px;margin:44px auto 0;padding:20px 26px 0;border-top:1px so
   <main>
     <div class="topbar">
       <button class="menuBtn" id="menuBtn" aria-label="Show or hide menu">☰ Menu</button>
-      <div class="searchwrap"><span>⌕</span><input id="search" type="search" placeholder="Search questions, IIQ use cases & PingFederate notes — try “orphaned accounts”, “SoD”, “RelayState”…" aria-label="Search all questions"></div>
+      <div class="searchwrap"><span>⌕</span><input id="search" type="search" placeholder="Search questions, Okta & IIQ use cases, PingFederate notes — try “impossible travel”, “orphaned accounts”, “RelayState”…" aria-label="Search all questions"></div>
       <div class="levels" id="levels" role="group" aria-label="Filter by level">
         <button class="chip active" data-level="all">All levels</button>
         <button class="chip" data-level="basic">Basic</button>
@@ -1400,7 +1400,297 @@ function iiqSearchHits(q){
 }
 </script>
 <script>
-function totalQA(){var n=0;DOMAINS.forEach(function(d){LEVELS.forEach(function(l){n+=d.qa[l[0]].length})});IIQ_USECASES.forEach(function(u){n+=u.qa.length});return n}
+var OKTA_USECASES=[
+{id:"sso",code:"OK1",group:"workforce",title:"Single Sign-On (SSO)",
+ summary:"Employees and contractors sign in once through a centralized portal to access thousands of cloud and on-premises apps using SAML, OIDC, or WS-Federation, eliminating password fatigue.",
+ scenario:"A bank with 18,000 staff and 600 applications — Microsoft 365, Salesforce, ServiceNow, a header-based legacy lending system and dozens of local-account tools — wants one login. Today every app has its own password, helpdesk resets dominate tickets, and a leaver's local accounts survive for months.",
+ problem:"Password fatigue drives reuse, sticky notes and reset tickets; every local account is an ungoverned credential that survives role changes and exits. The business wants one front door; security wants that door to be the place where authentication policy, MFA and deprovisioning actually bite.",
+ steps:[["Inventory and classify apps","Catalogue every application by protocol (OIDC, SAML, WS-Federation, header-based, form-based), population, criticality and owner. The protocol decision per app is an architecture output, not a console click."],
+ ["Integrate from the catalogue","Use Okta Integration Network apps where available; build custom SAML/OIDC integrations otherwise, with signed assertions/tokens, correct audience/issuer validation and attribute statements mapped from Universal Directory."],
+ ["Assign by group, not by person","App assignment flows from group membership (HR-driven, rule-based or governed request), so joiner/mover/leaver changes propagate without per-user app edits."],
+ ["Cover the legacy tail","Header-based and on-premises apps go behind Okta Access Gateway; form-based apps with no federation use Secure Web Authentication (SWA) password vaulting as a transitional pattern with an exit plan."],
+ ["Set sign-on policy per app tier","Global session policy plus per-application sign-on policies: assurance level, network zone, device and session lifetime tighten for finance and admin apps."],
+ ["Prove the kill switch","Disabling the Okta user must end access everywhere: test session revocation, token lifetimes and the SWA/local-account exceptions that SSO alone does not remove."]],
+ design:["OIDC preferred for new apps, SAML where the vendor demands it, WS-Federation only for the Microsoft-ecosystem legacy that needs it — protocol sprawl is support cost.","SP-initiated flows preferred; IdP-initiated SAML restricted because unsolicited responses weaken request validation and complicate RelayState/deep-link handling.","Attribute release minimised per app: send the claims the app needs, not the whole profile — privacy and blast-radius control.","Certificate and metadata lifecycle owned centrally: signing-cert rotation calendar, dual-cert overlap where supported, alarms before expiry.","SWA is a bridge, not a destination: every SWA app carries an owner, a federation roadmap date, and compensating MFA."],
+ risks:["One login becomes one point of compromise — control: adaptive MFA, phishing-resistant authenticators for privileged users, session controls.","Misconfigured SAML (audience, signature validation, clock skew) silently weakens trust — control: integration standards, automated config review, test cases per app.","Local accounts left behind after SSO go-live — control: account discovery, disable local login where possible, orphan reporting.","Signing-certificate expiry takes down hundreds of apps at once — control: rotation runbook, overlap windows, expiry monitoring."],
+ metrics:["% of applications federated vs SWA vs local-account, by criticality.","Password-reset ticket volume before/after; SSO adoption by population.","Time to disable access everywhere for a leaver, tested not assumed.","Authentication success rate and sign-on latency by app tier.","Certificate/metadata incidents and near-expiry escapes."],
+ qa:[["basic","SAML vs OIDC vs WS-Federation for a new SaaS app — how do you choose?",
+   "OIDC first for modern web, mobile and API-adjacent apps: JSON/JWT, discovery, PKCE and token-based session design. SAML where the vendor only supports it or the enterprise pattern demands it — it is mature and widely supported for workforce SaaS, but XML signatures and metadata handling are heavier. WS-Federation is legacy Microsoft-ecosystem territory; you support it, you do not choose it for new builds. The protocol follows the app's capability and your assurance/session needs, not personal preference.",
+   "Follow-up: “What do you check in a SAML integration?” — signature validation, audience restriction, assertion lifetime, NameID format, attribute mapping and certificate rotation."],
+  ["intermediate","A legacy lending app only accepts HTTP headers for identity. How does Okta SSO cover it without weakening security?",
+   "Put Okta Access Gateway in front of it: the user authenticates to Okta with full policy and MFA, OAG establishes the session and injects the identity headers the app trusts — and the app is network-restricted so it only accepts traffic from OAG, otherwise anyone can forge the headers. Header spoofing is the classic failure: the control is not the header, it is proving only the gateway can reach the app. Plan the exit to OIDC/SAML with the vendor while OAG carries the risk.",
+   "Follow-up: “Why not SWA?” — SWA vaults a password and replays it; acceptable transition for form apps, weaker than federation because a real password still exists."],
+  ["advanced","Migrate 600 apps from OAM/PingFederate to Okta SSO in two quarters without breaking trading-floor access. Your plan?",
+   "Wave by risk and protocol, not alphabetically: inventory and classify first, pilot with low-risk OIDC/SAML SaaS to prove patterns, then high-volume apps, legacy header apps behind OAG, and trading-floor systems last with dedicated cutover windows and rollback. Run IdPs in parallel with federation between them so users have one login during coexistence; freeze attribute-schema changes; rehearse certificate rotation and rollback per wave. Success criteria per wave are authentication success rate, latency and leaver-disable proof — not just apps migrated.",
+   "Follow-up: “What breaks first?” — attribute mapping and NameID mismatches, clock skew, and apps with hard-coded IdP metadata nobody owns."] ]},
+{id:"adaptive-mfa",code:"OK2",group:"workforce",title:"Adaptive Multi-Factor Authentication (MFA)",
+ summary:"Okta evaluates real-time context — such as user location, device posture, network zone, and impossible travel — to step up authentication with Okta Verify, FastPass, or FIDO2 security keys only when risk is detected.",
+ scenario:"A finance approver who signed in from Toronto at 9:00 is challenged again at 9:40 from an unmanaged device on a foreign IP, attempting to approve a payment. Static MFA would either prompt everyone all day or let this through with a push the real user might approve by reflex.",
+ problem:"Prompting for MFA on every sign-in trains users to approve reflexively and invites push-fatigue attacks; prompting rarely leaves stolen passwords sufficient. The design problem is applying friction proportional to real-time risk and to the sensitivity of what is being accessed.",
+ steps:[["Collect context at sign-in","Location, network zone, device posture/management, IP reputation, velocity and impossible-travel signals, plus Okta ThreatInsight and behaviour signals where licensed."],
+ ["Evaluate sign-on policy","Authentication policies (OIE) match context to an assurance requirement: passwordless FastPass on a managed device, step-up for new device/location, deny or step up hard for high-risk signals."],
+ ["Step up with the right authenticator","Okta Verify push with number matching, FastPass device-bound authentication, or FIDO2/passkeys for phishing-resistant assurance on privileged access."],
+ ["Bind assurance to the app","Sensitive apps demand higher authenticator assurance regardless of how the session started; step-up happens at app access, not only at portal login."],
+ ["Handle recovery as an attack surface","Authenticator enrolment and reset require identity proofing at least as strong as the factor being replaced, with helpdesk verification standards and audit."],
+ ["Tune with data","Review challenge rates, false positives, denied sign-ins and helpdesk contacts; adjust zones and policies so friction lands on risk, not on everyone."]],
+ design:["Assurance tiers defined by app sensitivity and privilege, mapped to authenticator types — SMS/voice excluded or last-resort because of SIM-swap and interception risk.","Managed-device trust (FastPass/device certificates/MDM signals) earns lower friction; unmanaged devices get step-up or restricted app tiers.","Impossible travel and velocity are signals, not verdicts: VPN egress and travel create false positives, so combine signals before denying.","Executives and admins get phishing-resistant factors first; exception processes expire and are reported, never permanent.","Policy testing in report-only/monitor mode before enforcement, with comms so the first challenge is not a surprise."],
+ risks:["Push fatigue / MFA bombing — control: number matching, push rate limits, user education to deny unexpected prompts, anomaly alerts.","Session hijacking after strong authentication — control: session lifetime, device binding signals, re-authentication for sensitive actions.","Recovery-flow takeover — control: strong proofing, manager verification for privileged resets, reset anomaly monitoring.","False-positive lockouts during travel or incidents — control: layered signals, break-glass path, helpdesk surge plan."],
+ metrics:["Challenge rate by population and app tier; % of sign-ins passwordless on managed devices.","Step-up success/failure and abandonment rates; false-positive rate for impossible travel.","MFA fatigue indicators: repeated pushes, denied prompts reported by users.","Account-takeover attempts blocked; authenticator enrolment coverage by factor strength.","Helpdesk MFA-reset volume and proofing audit pass rate."],
+ qa:[["basic","What makes MFA adaptive rather than static?",
+   "Static MFA asks for the same second factor every time, regardless of context. Adaptive MFA evaluates real-time signals — location, device, network, behaviour, threat intelligence — against policy and decides whether to allow silently, step up, or deny. A managed laptop on the corporate network may get FastPass with no prompt; the same user on a new device abroad gets a strong step-up. Friction follows risk, which is both better security and better usability.",
+   "Follow-up: “Name the signals.” — device posture, network zone, geolocation/impossible travel, IP reputation, velocity, and app sensitivity."],
+  ["intermediate","Attackers are MFA-bombing executives with push prompts. How does your design respond?",
+   "Number matching in Okta Verify so blind approval fails, push rate-limiting and lockout on repeated denials, and migration of executives/admins to FIDO2/passkeys or FastPass where there is no push to bomb. Add detection: repeated prompts and denied pushes alert security, and users are trained that an unexpected prompt means report, not approve. The root fix is phishing-resistant authenticators for the targeted population; the mitigations buy time to get there.",
+   "Follow-up: “Why not SMS as backup?” — SIM swap and interception make it the weakest link attackers will choose."],
+  ["advanced","Design adaptive MFA policy for 40,000 staff across retail stores, call centres, traders and cloud admins — one policy framework, different risk.",
+   "Tier by population and app: store/call-centre shared-device patterns need fast, strong authentication that fits shift work (badge/FIDO2 tap, short sessions); traders need low-latency step-up that never blocks market open on a false positive; cloud admins get phishing-resistant factors, managed-device requirement and step-up per privileged app. One policy framework with authenticator assurance levels, network zones and device trust as reusable components, tested in monitor mode per population, with exception expiry and metrics per tier. The panel point: policy is a product with tuning and telemetry, not a checkbox.",
+   "Follow-up: “How do you handle a false-positive storm?” — layered signals, rapid policy rollback, comms and helpdesk surge — rehearsed before enforcement."] ]},
+{id:"universal-directory",code:"OK3",group:"workforce",title:"Universal Directory & Federation",
+ summary:"Organizations consolidate fragmented identity stores (Active Directory, LDAP, HR databases) into a single cloud directory. It also acts as an identity broker for B2B partner federation and rapid Mergers & Acquisitions (M&A) tenant consolidation.",
+ scenario:"An acquisition closes on Friday. The target brings its own AD forest, an LDAP store for contractors, HR data in a spreadsheet-grade system, and 4,000 people who need access to the buyer's apps on Monday — without a forest trust and without duplicate identities for the 300 people who already have buyer accounts.",
+ problem:"Fragmented identity stores mean inconsistent attributes, duplicate people, and policy applied differently depending on which directory an app reads. M&A and B2B federation amplify it: every partner or acquired tenant becomes a bespoke integration unless Okta brokers identity centrally.",
+ steps:[["Profile the sources","Inventory AD, LDAP, HRIS and app-local stores: who masters which attributes, data quality, identifiers available for correlation (employee ID, email, UPN)."],
+ ["Define profile mastering","Universal Directory profile with attribute-level sourcing: HR masters employment attributes, AD masters legacy account attributes, Okta masters derived/group attributes — one owner per attribute."],
+ ["Import and correlate","AD/LDAP agents and HR imports bring identities in; matching rules correlate to existing Okta users and route duplicates to a review queue instead of auto-creating twins."],
+ ["Broker federation","Inbound SAML/OIDC identity providers for partners and acquired tenants; Okta acts as hub so apps trust one IdP while populations authenticate where they live."],
+ ["Normalise groups and claims","Group rules and profile mappings translate source chaos into consistent groups and claims that app policies and assignments consume."],
+ ["Consolidate on a plan","Coexistence first (broker, don't rip), then migrate populations, decommission redundant stores, and prove no orphaned accounts remain."]],
+ design:["Hub-and-spoke federation: apps integrate once to Okta; partners/acquisitions integrate as inbound IdPs — never app-by-app federation to every tenant.","Correlation keys chosen for stability (employee ID over email, which changes on marriage/rebrand); unmatched identities queue for humans.","Attribute mastering documented per attribute with conflict behaviour — silent last-writer-wins is how departments flip-flop.","Just-in-time provisioning from inbound federation only with tight attribute trust: a partner IdP must not assert admin group membership unchecked.","Schema extension governed: custom attributes have owners, types and privacy review; directory sprawl is tomorrow's audit finding."],
+ risks:["Duplicate identities split access and hide SoD conflicts — control: correlation rules, duplicate detection, merge process.","Partner IdP asserts over-privileged attributes — control: attribute filtering/mapping, group assignment by Okta policy not partner assertion alone.","Stale AD/LDAP data masters wrong attributes — control: source-quality monitoring, mastering review, delta thresholds.","Decommissioning a store orphans app accounts — control: account discovery and reconciliation before switch-off."],
+ metrics:["% of identities correlated cleanly vs duplicate-review queue ageing.","Attribute conflict/error rate by source; profile completeness for policy-critical attributes.","Time to onboard a partner/acquired population to brokered SSO.","Stores decommissioned and orphaned accounts found per consolidation wave.","Federation authentication success rate by inbound IdP."],
+ qa:[["basic","What is Universal Directory, and how is it different from Active Directory?",
+   "Universal Directory is Okta's cloud identity store: user profiles, groups, attributes and credentials policy for workforce identity, fed by HR, AD, LDAP and federation. AD is an on-premises directory built for Windows domain authentication and group policy. In a modern design UD is the policy and profile hub apps consume via SAML/OIDC claims and SCIM, while AD remains a connected source/target for legacy needs — not the master of every attribute by default.",
+   "Follow-up: “Does Okta replace AD?” — sometimes eventually; usually it brokers and masters selectively while AD shrinks to what still needs it."],
+  ["intermediate","HR says department is Finance, AD says Operations, and group rules keep flipping access. Fix the design.",
+   "That is a mastering failure: two sources own one attribute. Decide the owner — HR for department — set attribute-level sourcing so AD imports cannot overwrite it, and fix the upstream data. Then audit every policy-critical attribute (manager, department, location, employment status, end date) for single ownership. Group rules are only as trustworthy as the attributes they read; the fix is data governance, not rule tuning.",
+   "Follow-up: “What about manager?” — HR masters it; a wrong manager breaks approvals and certification routing downstream."],
+  ["advanced","Acquired company, 4,000 staff, own AD and IdP, access needed Monday, regulator watching. Design the first 90 days.",
+   "Broker first: inbound federation from their IdP into Okta so their people reach buyer apps through hub-and-spoke SSO with buyer MFA policy, without forest trusts or password migration. Import/correlate identities with duplicate review for overlaps, map attributes into UD with explicit mastering, and assign app access by governed groups. Then sequence consolidation: HR feed integration, lifecycle automation, app migration waves, and store decommissioning with orphan proof. Ninety-day success is one login and governed access; full directory consolidation is the dated follow-on, not a weekend big bang.",
+   "Follow-up: “Biggest risk?” — duplicate identities and over-trusted partner assertions; both get queues, filters and metrics from day one."] ]}
+,
+{id:"lifecycle-workflows",code:"OK4",group:"workforce",title:"Lifecycle Management & Okta Workflows",
+ summary:"Connected to HR systems (like Workday), Okta uses SCIM and no-code event workflows to automate user provisioning, group assignments, and instant deprovisioning upon termination.",
+ scenario:"A teller is hired in Workday on Tuesday, starts Monday, transfers to a new branch in month three, and resigns in month nine. Each event must create, swap and remove access across AD, Microsoft 365, Salesforce and 40 SaaS apps — with the resignation removing access within the hour, not at the next audit.",
+ problem:"Manual provisioning is slow for joiners, additive for movers (privilege creep) and dangerously slow for leavers. HR already knows the truth about employment; identity systems that do not consume it automate nothing that matters.",
+ steps:[["Connect the HR source","Workday (or SAP SuccessFactors/BambooHR) integration imports worker data; attribute mastering decides which HR fields drive identity, groups and lifecycle state."],
+ ["Joiner automation","Pre-hire record creates the Okta user, group rules assign birthright apps, SCIM provisioning creates downstream accounts before Day 1, enabled on start date."],
+ ["Mover automation","Department/job/location change re-evaluates group rules: old-role groups and app assignments are removed, new ones added — subtractive by design."],
+ ["Leaver kill chain","Termination in HR deactivates the Okta user immediately (killing SSO), SCIM deprovisioning disables/removes downstream accounts, sessions and tokens are revoked."],
+ ["Workflows for the long tail","Okta Workflows (event hooks, scheduled and delegated flows) handle what SCIM cannot: notifications, ticket creation, licence reclamation, manager tasks, API calls to niche systems."],
+ ["Reconcile and report","Provisioning error queues, import monitoring and downstream account reconciliation prove automation worked; failures become owned tasks with SLAs."]],
+ design:["SCIM for provisioning, SAML/OIDC for authentication, JIT only where SCIM is unavailable — JIT creates accounts but rarely deprovisions them well.","Group rules driven by trustworthy HR attributes; manual group membership is the exception with owner and expiry.","Workflows are code: versioning, testing in preview org, error handling, idempotency and a named owner — no-code does not mean no engineering.","Boundary with IGA (SailPoint/OIG): Okta executes lifecycle provisioning; governance owns access decisions, SoD and certification where that separation exists.","Contractors mastered outside HRIS need sponsor, end date and auto-deactivation — the population HR automation misses."],
+ risks:["HR feed delay or bad data provisions wrong access or misses a leaver — control: import monitoring, delta alarms, urgent-termination path.","Downstream app ignores SCIM deactivation — control: reconciliation imports, orphan reporting, app-owner accountability.","Workflow loops or partial failures leave half-provisioned users — control: idempotent design, error queues, retry with visibility.","Mover retains old access via manual assignments — control: manual-membership reporting, expiry, manager re-attestation."],
+ metrics:["Day-1 readiness: % joiners with birthright access working on start date.","Time-to-disable from HR termination to Okta deactivation and to downstream deprovisioning (worst case, not just median).","Automation rate: % lifecycle events completed with no manual task.","Provisioning error ageing by application; orphan accounts found by reconciliation.","Mover hygiene: % transfers with old-group removal inside the agreed window."],
+ qa:[["basic","SCIM vs SAML JIT provisioning — why does lifecycle design prefer SCIM?",
+   "SAML/OIDC JIT creates the app account at first login from assertion attributes; it is convenient but the account exists only after login, attribute updates are inconsistent, and deprovisioning is usually absent — the local account lives on after exit. SCIM is a provisioning protocol: Okta creates, updates and deactivates accounts ahead of need and on termination, independent of login. Authentication and provisioning are different jobs; mature design uses federation for login and SCIM for lifecycle.",
+   "Follow-up: “App has no SCIM?” — API/Workflows, connector, or governed manual fulfilment with reconciliation — in that order."],
+  ["intermediate","Okta Workflows vs SailPoint lifecycle — where is the boundary in an estate that has both?",
+   "Okta is the access plane: authentication, app assignment and SCIM provisioning execution, with Workflows automating identity-adjacent tasks and integrations. SailPoint is the governance plane: access modelling, SoD, certification and audit evidence across all apps including disconnected ones. Overlap is real — both can drive joiner/mover/leaver — so the architect assigns one system of record per decision: HR event triggers, governance decides what access should be, Okta executes and enforces at login. Two engines provisioning the same app is an outage and audit problem.",
+   "Follow-up: “Who owns leaver SLA?” — one accountable owner end to end, measured across both platforms."],
+  ["advanced","Termination must remove access within one hour across SCIM apps, AD, a mainframe and 20 local-account tools. Design and prove it.",
+   "Sequence by blast radius: HR termination event deactivates Okta immediately, killing SSO and revoking sessions; AD disable follows via agent; SCIM deprovisioning runs in priority order; Workflows open tracked tasks/tickets for mainframe and local-account tools with sub-hour SLA and escalation. Proof is reconciliation: downstream imports confirm accounts disabled, exceptions age visibly to leadership, and a monthly leaver sample is audited end to end. Also design the feed-failure case — import monitoring alarms, and HR has an urgent path that does not wait for the next file.",
+   "Follow-up: “What is your worst-case number?” — report maximum time-to-disable; averages hide the leaver who kept access for a week."] ]},
+{id:"api-machine",code:"OK5",group:"workforce",title:"API Access Management & Machine Identity",
+ summary:"Secures internal and external microservices by minting, validating, and scoping OAuth 2.0 / OIDC tokens, while managing service accounts, OAuth client credentials, and non-human or AI agent identities.",
+ scenario:"A payments platform runs 120 microservices, partner APIs, batch jobs with decade-old service accounts, and a new AI agent that reads customer documents and calls internal tools on behalf of staff. Every caller needs an identity, least-privilege scopes and an audit trail — none of them is a person logging in.",
+ problem:"Non-human identities now outnumber humans and are governed worst: shared client secrets in config files, over-scoped tokens that never expire, service accounts owned by people who left. APIs that trust network location instead of token audience and scope turn one compromised service into lateral movement everywhere.",
+ steps:[["Register every machine identity","Inventory services, jobs, integrations and agents; each gets its own OAuth client/service identity with owner, purpose and environment — no shared credentials."],
+ ["Issue scoped tokens","Custom authorization servers mint OAuth 2.0 access tokens with audience, scopes and claims per API; client-credentials flow for service-to-service, authorization-code/PKCE or token exchange where a user context must carry through."],
+ ["Authenticate clients strongly","private_key_jwt or mTLS client authentication preferred over shared secrets; secrets where unavoidable are vaulted, rotated and alarmed on age."],
+ ["Validate at the gateway/API","APIs validate signature, issuer, audience, expiry and scopes on every call; gateway enforces rate limits and coarse policy, service enforces fine-grained authorization."],
+ ["Delegate for agents carefully","AI agents act with delegated, attenuated authority: on-behalf-of tokens scoped to the task, short-lived, with the human principal and agent identity both in the audit record."],
+ ["Rotate, revoke, review","Credential rotation, token revocation/introspection where needed, dormant-client detection and owner attestation keep machine identity governed like human identity."]],
+ design:["Audience and scope discipline: a token for the billing API must be useless at the payments API; scopes express actions, not job titles.","Short-lived access tokens with revocation strategy decided per risk — introspection for high-value APIs, short expiry elsewhere.","Token exchange/on-behalf-of preserves user context across services instead of services impersonating users with god tokens.","AI agent identity is first-class: distinct identity, delegated scopes, human accountability, tool allow-lists and full action logging.","Environment separation: dev/test clients cannot mint production-audience tokens; keys and auth servers separated by trust tier."],
+ risks:["Leaked client secret becomes standing access — control: key-based client auth, vaulting, rotation, anomaly detection on token issuance.","Over-scoped tokens and confused-deputy calls — control: least-privilege scopes, audience validation, per-API authorization checks.","Orphaned service accounts after owner exit — control: ownership registry, leaver-triggered transfer/rotation, dormant review.","Agent prompt-injection escalates tool access — control: attenuated delegation, tool allow-lists, human approval for sensitive actions, audit."],
+ metrics:["% machine identities with named owner, strong client auth and current rotation.","Token issuance anomalies: new scopes, unusual volume, dormant clients suddenly active.","Over-privilege: scopes granted vs scopes actually used per client.","Time to revoke a compromised client across gateway and services (drilled).","Service accounts past rotation date by criticality; orphaned clients found per review."],
+ qa:[["basic","Access token vs ID token — what does an API validate and why?",
+   "The ID token proves to the client who authenticated (OIDC, audience = client). The access token authorises API calls (OAuth, audience = API, carrying scopes). An API must validate the access token's signature, issuer, audience, expiry and scopes — accepting an ID token at an API is a classic vulnerability because it was never minted for that audience or purpose. Panels listen for audience discipline; it separates OAuth understanding from token cargo-culting.",
+   "Follow-up: “JWT or opaque?” — JWT validates locally and scales; opaque needs introspection but revokes instantly. Choose per risk."],
+  ["intermediate","Design scopes and claims for a partner API exposing accounts, payments and statements.",
+   "Scopes by action and resource sensitivity — accounts:read, payments:create, statements:read — with payments:create gated by stronger client requirements and possibly user-context token exchange. Custom authorization server per trust domain, audience per API, claims minimised to what the API needs (partner ID, tier), and gateway rate limits per client. Avoid scope explosion: scopes are API permissions, while fine-grained rules (which accounts this partner may touch) are authorization logic in the service, not 400 scopes.",
+   "Follow-up: “Where do consent and user context fit?” — authorization-code flow where a user delegates; client-credentials only where no user exists."],
+  ["advanced","An AI agent must read documents and initiate refunds on behalf of support staff. Design its identity and authority.",
+   "The agent gets its own machine identity, never a staff member's credentials. When acting for a person, it uses delegated on-behalf-of tokens: audience-scoped to each tool/API, attenuated scopes (documents:read, refunds:create up to a limit), short expiry, and both human principal and agent identity in every audit record. Sensitive actions require human step-up approval; tool allow-lists and input/output guardrails limit prompt-injection blast radius; every action is logged and reviewable, and revoking the agent or the human kills the delegation chain. Authority is borrowed, bounded and evidenced — never ambient.",
+   "Follow-up: “How do you stop the agent exceeding the human's own access?” — effective permission is the intersection of human entitlement, agent scopes and task policy, enforced at the API."] ]},
+{id:"privileged-oig",code:"OK6",group:"workforce",title:"Privileged Access & Identity Governance (OIG)",
+ summary:"Enforces just-in-time (JIT) privilege elevation for critical servers and cloud infrastructure while providing lightweight access requests and certification campaigns.",
+ scenario:"Cloud admins hold standing Owner rights in production because incident response cannot wait for approvals. Auditors flag it every year, a phished admin account would be catastrophic, and the access-request process for everything else runs on email and spreadsheets.",
+ problem:"Standing privilege is the highest-value target in the estate, while lightweight governance for ordinary access is often absent — requests untracked, certifications skipped. The design must make JIT elevation faster than keeping standing rights, and make access review routine enough to actually happen.",
+ steps:[["Remove standing privilege","Inventory privileged entitlements across servers, cloud consoles and SaaS admin roles; convert to requestable, time-bound elevation."],
+ ["JIT elevation flow","Admin requests elevation (or checks out privileged access via Okta Privileged Access) with justification/ticket; policy approves by risk — auto for pre-approved incident roles, human approval for the highest tier."],
+ ["Enforce at the resource","Server/cloud access granted for hours, not permanently; session controls and recording where the tier demands it; elevation expires automatically."],
+ ["Govern requests in OIG","Access requests, entitlement management and approval workflows in Okta Identity Governance give ordinary access the same tracked path."],
+ ["Certify what remains","Access certification campaigns in OIG review group/app entitlements with owner/manager accountability and revocation fulfilment."],
+ ["Evidence everything","Who elevated, when, why, what session — retained as audit evidence; break-glass use alarmed and reviewed next business day."]],
+ design:["JIT speed is the control: if elevation takes longer than the incident allows, standing rights will quietly return.","Approval depth by tier: pre-approved on-call elevation with post-review vs dual approval for domain-admin/cloud-owner class access.","Boundary with PAM (CyberArk etc.) and IGA (SailPoint): decide who vaults credentials, who governs entitlement, who records sessions — one owner per function.","Certification scoped by risk in OIG; where SailPoint already governs, avoid double-certifying the same access in two tools.","Break-glass accounts vaulted, alarmed, tested — and excluded from JIT dependency so IdP outage does not lock out recovery."],
+ risks:["Elevation approval rubber-stamped — control: context-rich requests, approver metrics, post-use review for high tiers.","JIT granted but never expires in the target — control: automatic expiry verification, reconciliation of privileged group membership.","Session misuse during elevation window — control: recording, command restrictions, short windows, step-up MFA.","Governance duplication/confusion with existing IGA — control: explicit system-of-record decisions per population and app."],
+ metrics:["Standing privileged accounts remaining, by tier, trending to near-zero.","Elevation request-to-grant time; % auto-approved vs human-approved vs denied.","Expired elevations verified removed; overdue privileged memberships.","Certification completion and revocation fulfilment in OIG campaigns.","Break-glass uses and review completion within one business day."],
+ qa:[["basic","Just-in-time privilege vs standing admin rights — why does JIT win?",
+   "Standing rights mean a compromised admin account is immediately catastrophic, 24 hours a day, and auditors cannot tell legitimate use from abuse. JIT grants elevation for a bounded window with justification, approval by risk tier, strong authentication and automatic expiry — shrinking the attack window to hours and creating evidence per use. Done well it is also faster for admins than ticket queues, which is why it survives contact with operations.",
+   "Follow-up: “What about emergencies?” — pre-approved incident elevation and alarmed break-glass, reviewed afterwards."],
+  ["intermediate","Okta Identity Governance vs SailPoint — how do you position them without a tool war?",
+   "OIG covers access requests, entitlement management and certification natively in the Okta access plane — strong where Okta is the IdP and governance needs are lightweight to moderate. SailPoint is the deeper IGA platform: complex SoD, role mining, disconnected-app governance and enterprise certification at scale. The architect maps requirements to capability and existing investment, assigns a system of record per function, and avoids certifying the same access twice. Panels reward that judgement over brand loyalty.",
+   "Follow-up: “Can they coexist?” — yes: SailPoint governs, Okta enforces and provisions; integrate, do not duplicate."],
+  ["advanced","Design privileged access for production cloud and servers that security, auditors and on-call engineers all sign off.",
+   "No standing production privilege: engineers authenticate with phishing-resistant MFA on managed devices, request JIT elevation bound to an incident/change ticket, auto-approved for pre-defined on-call roles with post-use review, human-approved for the highest tiers, granted for hours with session recording and automatic expiry verified by reconciliation. Break-glass is separate, vaulted and alarmed. Metrics prove it: standing-privilege count, elevation latency, expiry verification, review completion. Each audience gets its requirement — speed for on-call, evidence for auditors, blast-radius reduction for security — in one design.",
+   "Follow-up: “IdP is down during an incident?” — break-glass path independent of Okta, tested quarterly, alarmed on use."] ]}
+];
+var OKTA_CIAM=[
+{id:"branded-social",code:"OK7",group:"ciam",title:"Branded Registration & Social Login",
+ summary:"Embeds customizable sign-up, login, and progressive profiling flows into consumer web and mobile apps, supporting social logins (Google, Apple) and passwordless authentication.",
+ scenario:"A retailer relaunching its loyalty app loses 60% of sign-ups at the password form. Marketing wants Google/Apple login and a branded flow; security wants account-takeover resistance; privacy wants consent captured properly under PIPEDA/GDPR — and existing customers must not be forced to re-register.",
+ problem:"Consumer identity is a conversion funnel and an attack surface at once. Every field costs sign-ups, every weak recovery flow costs accounts, and social login done carelessly creates duplicate or hijacked profiles when the same person arrives by different doors.",
+ steps:[["Use hosted, branded login","Auth0 Universal Login (or Okta CIAM equivalent) with custom domain and branding — hosted pages get security updates and bot defence centrally, unlike hand-rolled embedded forms."],
+ ["Offer social and passwordless","Google/Apple (and regional providers) plus passwordless email/SMS or passkeys, so users choose the lowest-friction strong option; passwords remain for those who want them."],
+ ["Progressive profiling","Collect the minimum at sign-up (identifier, consent), then ask for profile attributes in context over time — birthday before the birthday offer, address at checkout."],
+ ["Capture consent properly","Purpose-specific consent with versioning and timestamps, privacy notices in-flow, and preference management downstream — consent is data, not a checkbox screenshot."],
+ ["Link accounts safely","Account linking only after proof of control of both identities; never auto-link on email match alone, which is an account-takeover vector."],
+ ["Migrate existing users lazily","Lazy/JIT migration or bulk import with password-hash migration where supported, so existing customers sign in once and land in the new system transparently."]],
+ design:["Hosted login over embedded for security patching, bot defence and consistent MFA — brand it, do not rebuild it.","Social identity is an authentication method, not a profile master: the CIAM profile owns customer attributes and consent.","Email verification state matters: unverified social emails must not unlock account recovery or linking.","Progressive profiling governed by purpose: each new attribute has a use, a consent basis and a retention rule.","Native mobile flows use system browser/OIDC best practice (ASWebAuthenticationSession/Custom Tabs), never embedded webviews for credentials."],
+ risks:["Account takeover via linking or recovery — control: proof-of-control linking, verified-email requirements, strong recovery.","Duplicate profiles fragment loyalty/consent — control: deterministic matching rules, guided merge, social-plus-password recognition.","Consent non-compliance — control: versioned consent records, purpose mapping, withdrawal honoured downstream.","Credential stuffing on password option — control: breached-password detection, bot defence, passwordless promotion (see OK9)."],
+ metrics:["Sign-up conversion by method (social, passwordless, password) and drop-off step.","Time-to-first-value; progressive-profile completion by attribute.","Duplicate-account rate and linking disputes; recovery success and abuse rates.","Consent capture completeness and withdrawal propagation time.","Account-takeover reports by authentication method."],
+ qa:[["basic","Why offer social login, and what trust are you actually placing in Google/Apple?",
+   "Conversion: one tap instead of a form and a new password, with the provider handling credential security and MFA. Trust is specific: you trust the provider's authentication assertion for that account, delivered via OIDC — you do not automatically trust its email as verified for recovery, nor its profile data as your customer record. Your CIAM profile, consent and account state remain yours; social is a front door, not the house.",
+   "Follow-up: “Apple private relay email?” — handle relay addresses in matching, comms and account recovery design."],
+  ["intermediate","A user registered with email/password, now signs in with Google using the same email. Link automatically?",
+   "Not on email match alone. If the Google email is verified and your existing account email is verified, you may offer linking after the user proves control of the existing account (password or recovery flow) — otherwise an attacker who registers a social account with a victim's email inherits the victim's profile. Design the linking UX to be one extra step, log it, notify the account holder, and make unlinking possible. Convenience that creates takeover is not convenience.",
+   "Follow-up: “What if emails differ?” — authenticated linking from within the signed-in account settings."],
+  ["advanced","Redesign registration to lift conversion 20% without weakening security or privacy compliance. Your approach?",
+   "Instrument the funnel first, then remove friction that buys nothing: hosted branded login, social/passwordless first, minimum fields, progressive profiling for the rest. Keep the controls invisible where possible — bot defence, breached-password screening, risk-based step-up — and consent purpose-specific but plain-language. Migrate existing users lazily so nobody re-registers. Prove it with A/B conversion, takeover and duplicate rates, and consent-completeness metrics together; a conversion win that doubles account takeover is a loss the panel will spot.",
+   "Follow-up: “Which metric do you refuse to trade?” — account-takeover rate and consent validity; conversion is optimised inside those guardrails."] ]},
+{id:"b2b-saas",code:"OK8",group:"ciam",title:"B2B Multi-Tenant SaaS Architecture",
+ summary:"Allows SaaS builders to isolate enterprise customer organizations, enabling each client to bring their own corporate IdP (BYO-IdP) and manage delegated administration.",
+ scenario:"A SaaS vendor sells to 300 enterprise customers. Each wants its staff to sign in with its own Okta/Azure AD, its own admins to manage its users, its roles mapped to its groups — and absolute assurance that Customer A's admin can never see or touch Customer B's users or data.",
+ problem:"B2B SaaS identity fails two ways: forcing every customer onto vendor-managed passwords (enterprise deals die in security review), or bolting on per-customer federation until tenant isolation, role mapping and support access become un-auditable spaghetti.",
+ steps:[["Model organizations as tenants","Auth0 Organizations (or equivalent) per customer: members, roles, connections and branding scoped to the organization, with org context carried in tokens."],
+ ["BYO-IdP per organization","Each enterprise customer connects its own SAML/OIDC IdP as an organization connection; its users authenticate at home, the SaaS trusts the assertion via the CIAM broker."],
+ ["Home-realm discovery","Route users to the right connection by email domain or organization selection, without leaking which customers exist or forcing users to know tenant IDs."],
+ ["Delegated administration","Customer admins manage their own members, roles and connection settings through scoped admin APIs/portal — delegation bounded strictly to their organization."],
+ ["Provisioning per tenant","SCIM provisioning per organization where customers demand it, so their joiner/leaver process drives SaaS access automatically."],
+ ["Isolate and evidence","Authorization checks org context on every request; audit logs per organization; vendor support access is explicit, time-bound and customer-visible."]],
+ design:["One multi-tenant CIAM tenant with organizations vs tenant-per-customer: isolation, cost, blast radius and operational complexity traded explicitly.","Roles defined by the SaaS product, mapped from customer IdP groups — customers control membership, vendor controls permission meaning.","Token design carries organization ID and roles; APIs authorise against org context, never trusting client-supplied tenant IDs.","Customer exit designed in: data export, connection removal, user deprovisioning and log retention on churn.","Support/break-glass access into a customer org is consented, logged and time-bound — the feature enterprise security reviews probe."],
+ risks:["Cross-tenant data or admin leakage — control: org-scoped authorization on every API, isolation testing, tenant-context validation.","Customer IdP asserts excessive roles — control: role mapping owned by vendor, group-to-role allow-lists per org.","Domain-routing enumeration leaks customer list — control: generic discovery responses, rate limiting.","Orphaned users after customer leaver process fails — control: SCIM deprovisioning, dormant-member reporting to customer admins."],
+ metrics:["Enterprise onboarding time: contract to first SSO login per customer.","% customers on BYO-IdP/SCIM vs vendor-managed passwords.","Cross-tenant isolation test results and authorization-denial anomalies.","Delegated-admin actions audited per org; support-access grants and duration.","Dormant members per organization reported and removed."],
+ qa:[["basic","What does an Auth0 Organization give a B2B SaaS product?",
+   "A tenant boundary inside one CIAM system: each customer organization has its own members, roles, identity-provider connections and branding, and tokens carry the organization context your APIs authorise against. That enables BYO-IdP and delegated administration per customer without running a separate identity tenant per customer. The organization is the isolation unit — design every authorization check around it.",
+   "Follow-up: “Org context in the token — why?” — APIs must know which tenant the session belongs to and verify it server-side."],
+  ["intermediate","How does a user from customer.com end up at their own IdP without typing a tenant name?",
+   "Home-realm discovery: the login flow takes the email domain, maps it to the organization and its enterprise connection, and redirects to that customer's IdP. Design details matter — verified domain ownership before routing, generic responses so attackers cannot enumerate your customer list, fallback for users whose domain maps to multiple orgs, and a path for vendor-managed users who have no corporate IdP. Discovery is UX and security at once.",
+   "Follow-up: “Two customers share a domain (subsidiary)?” — organization selection step after domain match, with membership checks."],
+  ["advanced","Enterprise security review asks: prove Customer A cannot access Customer B, including via your support team. Answer as architect.",
+   "Layered proof: organization-scoped tokens and server-side authorization on every API (never client-supplied tenant IDs), role mapping allow-lists so a customer IdP cannot assert its way into another org, isolation tests in CI including cross-tenant IDOR cases, per-org audit logs customers can inspect, and support access that requires customer consent, is time-bound, least-privilege and visible in their log. Then offer the evidence pack: architecture, pen-test scope covering tenant isolation, and the audit trail. Enterprise deals are won on exactly this answer.",
+   "Follow-up: “Tenant-per-customer instead?” — stronger isolation, higher cost/complexity; justify by regulation or customer size, not habit."] ]},
+{id:"bot-fraud",code:"OK9",group:"ciam",title:"Bot Detection & Fraud Prevention",
+ summary:"Protects public-facing login endpoints against credential stuffing, brute-force attacks, and automated account takeovers without adding friction for legitimate customers.",
+ scenario:"During a holiday sale, login traffic triples overnight — but so do failures. Attackers are credential-stuffing the loyalty portal with breached email/password pairs, while real customers queue to check out. Blocking aggressively loses sales; doing nothing loses accounts.",
+ problem:"Public login endpoints face industrialised attack: credential stuffing with billions of breached pairs, brute force, and account-takeover fraud that converts directly to stolen points, payment fraud and support cost. Controls that punish legitimate customers hand the attacker a denial-of-service on your revenue.",
+ steps:[["Detect bot traffic","Auth0 Attack Protection / bot detection signals (behavioural, device, velocity) distinguish automated traffic from humans before credential checks burn resources."],
+ ["Screen breached passwords","Breached-password detection flags credentials known from prior breaches at login and sign-up, forcing reset/step-up for matches."],
+ ["Throttle abuse patterns","Brute-force protection, suspicious-IP throttling and velocity limits slow distributed guessing without locking out legitimate users behind shared IPs."],
+ ["Step up, don't just block","Risk-based challenges — CAPTCHA, MFA, email verification — applied to suspicious attempts, keeping clean traffic frictionless."],
+ ["Respond to takeover signals","Impossible travel, device change plus sensitive action (email/password/payment change) triggers step-up, notification and session revocation options."],
+ ["Feed the loop","Attack telemetry to SIEM/fraud team, tuned thresholds per campaign/season, and post-incident forced resets scoped to actually-compromised accounts."]],
+ design:["Layered defence: CDN/WAF rate limits, CIAM attack protection, and application fraud checks — no single control carries the endpoint.","Friction proportional to risk and action sensitivity: browsing is cheap, changing payout details is not.","CAPTCHA accessibility and false positives counted as costs; invisible/risk-based challenges preferred where effective.","Privacy discipline on device/fingerprint signals: purpose, retention and consent basis documented under GDPR/CCPA/PIPEDA.","Passwordless/passkey promotion shrinks the stuffing surface structurally — the long-term fix, not just filtering."],
+ risks:["Credential stuffing succeeds on reused passwords — control: breached-password screening, MFA/step-up, takeover detection.","Aggressive blocking locks out real customers (shared IPs, travel, sale peaks) — control: layered signals, step-up over hard block, tuning with conversion data.","Attackers adapt to thresholds — control: velocity across accounts/IPs/devices, threat-intel feeds, red-team testing.","Fraud shifts to recovery/registration — control: protect sign-up, recovery and account-change flows with the same rigour as login."],
+ metrics:["Bot share of login traffic; stuffing attempts blocked vs successful logins from suspicious sources.","Account-takeover rate and fraud loss per 10k accounts.","False-positive rate: legitimate users challenged/blocked, conversion impact during peaks.","Breached-password matches forced to reset; passwordless adoption shrinking exposure.","Time to detect and respond to a stuffing campaign."],
+ qa:[["basic","Credential stuffing vs brute force — difference and why it matters for controls?",
+   "Brute force guesses many passwords against one account; credential stuffing tries known breached email/password pairs across many accounts, betting on reuse. Stuffing succeeds at low per-account velocity, so per-account lockouts miss it — you need breached-password screening, bot detection, IP/device velocity across accounts and MFA. Naming the attack correctly determines the control set; panels check this first.",
+   "Follow-up: “Why not lock accounts after 5 failures?” — stuffing tries once or twice per account, and lockouts become a DoS on customers."],
+  ["intermediate","Sale day: attack traffic and real traffic spike together. How do you tune without killing conversion?",
+   "Risk-based friction: clean signals pass untouched, suspicious attempts get step-up (CAPTCHA/MFA) rather than hard blocks, breached-password matches force reset, and thresholds are pre-tuned with marketing's traffic forecast and rehearsed before the sale. Monitor conversion and challenge rates in real time with a named owner empowered to adjust. The metric pair is takeover rate and checkout conversion together — optimising either alone fails the business.",
+   "Follow-up: “Shared IPs/NAT at a stadium or carrier?” — device/behaviour signals must outweigh raw IP reputation."],
+  ["advanced","Design end-to-end ATO defence for a consumer platform with loyalty points worth real money.",
+   "Defence in depth: CDN/WAF rate limiting, bot detection, breached-password screening, brute-force and suspicious-IP throttling at the CIAM layer; risk-based step-up and passkey promotion to shrink password exposure; sensitive-action protection (email, password, payout changes need fresh strong auth plus notification to the old contact); session/device management users can see and revoke; fraud analytics on points redemption; SIEM alerting and a rehearsed mass-response playbook with scoped forced resets. Measure takeover rate, fraud loss and false-positive conversion cost as one dashboard owned jointly by security and product.",
+   "Follow-up: “Attackers move to recovery flow?” — recovery gets equal protection: proofing strength, velocity limits, notifications, cooling-off for sensitive changes."] ]}
+];
+var OKTA_SCENARIO={
+ title:"Scenario — Global insurer: workforce SSO/MFA + lifecycle + machine identity + B2B broker portal",
+ prompt:"A global insurer acquires a regional carrier and launches a broker portal in the same year. Workforce: 25,000 employees and contractors across two AD forests, Workday HR, 500 applications (SAML, OIDC, header-based claims systems), standing cloud-admin rights, and 150 microservices plus an AI claims assistant. Customers: 800 broker firms needing BYO-IdP access to quote/bind APIs and a branded portal, under PIPEDA/GDPR-grade privacy expectations and active credential-stuffing attacks on public login.",
+ constraints:["One workforce login with adaptive MFA in 90 days, without breaking claims operations","Leaver access removed within one hour; standing privilege eliminated for audit","Microservices and the AI assistant need governed machine identity, not shared secrets","800 broker firms isolated per organization with BYO-IdP, delegated admin and API access","Public login defended against stuffing without hurting broker onboarding conversion"],
+ flow:["Broker the directories","SSO + adaptive MFA","Lifecycle + JIT privilege","API / machine identity","CIAM B2B + fraud defence"],
+ approach:[
+  ["Clarify first","<ul><li>Which HR system masters which population, and contractor end-date discipline?</li><li>Broker firms: BYO-IdP maturity — how many can federate vs need vendor-managed login?</li><li>AI assistant authority limits: read-only, or can it initiate payments/refunds?</li><li>Regulatory evidence deadlines for privilege removal and certification?</li></ul>"],
+  ["Design pattern","<ul><li><b>Universal Directory hub</b>: dual AD/LDAP import with attribute mastering and correlation; acquired IdP brokered inbound, apps trust Okta once.</li><li><b>SSO + adaptive MFA</b>: OIDC/SAML waves, OAG for header-based claims apps, FastPass/FIDO2 tiers by population and app sensitivity.</li><li><b>Lifecycle + governance</b>: Workday-driven SCIM provisioning/deprovisioning, Workflows for the long tail, OIG requests/certification, JIT elevation replacing standing cloud rights.</li><li><b>API/machine identity</b>: custom authorization servers, scoped audience-bound tokens, key-based client auth, delegated attenuated tokens for the AI assistant.</li><li><b>CIAM/Auth0 B2B</b>: Organizations per broker firm, BYO-IdP connections, delegated admin, org-scoped API tokens, Attack Protection on public login.</li></ul>"],
+  ["Trade-offs you name out loud","<ul><li>Broker-first coexistence vs big-bang directory consolidation: speed and safety now, consolidation dated.</li><li>OIG lightweight governance vs SailPoint depth: assign system of record per function, never double-certify.</li><li>Fraud friction vs broker conversion: risk-based step-up, measured as a pair.</li><li>AI assistant usefulness vs authority: attenuated delegation with human approval for money movement.</li></ul>"],
+  ["Security controls","<ul><li>Leaver kill chain under one hour with reconciliation proof across SCIM, AD and manual-fulfilment apps.</li><li>Phishing-resistant MFA for admins/brokers with payment authority; recovery proofing to match.</li><li>Tenant isolation: org-context authorization on every API, cross-tenant tests, consented support access.</li><li>Bot/breached-password defence plus sensitive-action step-up on the public portal.</li></ul>"],
+  ["Failure modes & operations","<ul><li>Duplicate identities from the acquisition hiding access — correlation queue gates each wave.</li><li>Certificate expiry, HR-feed stalls, workflow failures — monitored with named owners and SLAs.</li><li>Stuffing campaign during broker launch — pre-tuned thresholds, real-time conversion/takeover dashboard.</li><li>Metrics: Day-1 readiness, time-to-disable, standing privilege count, token-scope hygiene, broker onboarding time, takeover rate.</li></ul>"]
+ ],
+ pitch:"“I would run one identity plane with two populations: Universal Directory brokering both workforces into Okta SSO with adaptive, phishing-resistant MFA; Workday-driven lifecycle and JIT privilege so access appears and disappears with employment; scoped machine identity for services and a delegated, attenuated identity for the AI assistant; and Auth0 Organizations giving 800 broker firms BYO-IdP isolation with fraud defence on the public door — sequenced broker-first so claims never stop while governance catches up.”"
+};
+function oktaQaHTML(uc,idx,item){
+  var level=item[0], id="okta-"+uc.id+"-"+level, open=!!state.open[id], done=!!state.done[id];
+  var label=level.charAt(0).toUpperCase()+level.slice(1);
+  return '<div class="qa'+(open?" open":"")+'">'
+   +'<button data-toggle="'+id+'" aria-expanded="'+open+'"><span class="qnum">'+uc.code+'</span><span class="qtext"><span class="badge b-'+level+'">'+label+'</span> '+item[1]+'</span><span class="chev">▾</span></button>'
+   +'<div class="body">'+paras(item[2])+'<div class="follow">'+item[3]+'</div>'
+   +'<button class="donebtn'+(done?" done":"")+'" data-done="'+id+'">'+(done?"✓ Reviewed":"Mark reviewed")+'</button></div></div>';
+}
+function oktaUsecaseHTML(u,i){
+  var qas=u.qa.filter(function(item){return state.level==="all"||state.level===item[0]})
+    .map(function(item){return oktaQaHTML(u,i,item)}).join("");
+  return '<details class="pf-note okta-note" id="okta-'+u.id+'"'+(i===0?" open":"")+'>'
+   +'<summary><span class="pf-code">'+u.code+'</span><span class="pf-ntitle">'+u.title+'<small>Real-time scenario · business problem · Okta mechanism · design decisions · risks &amp; controls · metrics · interview Q&amp;A</small></span><span class="chev">▾</span></summary>'
+   +'<div class="pf-body"><p>'+u.summary+'</p>'
+   +'<div class="callout teal"><b class="t">Real-time scenario</b>'+u.scenario+'</div>'
+   +'<h4 class="iiq-h">Business problem</h4><p>'+u.problem+'</p>'
+   +'<h4 class="iiq-h">Okta mechanism — how it works, step by step</h4>'+iiqSteps(u.steps)
+   +'<div class="iiq-subgrid">'
+   +'<div class="card"><h4>Design decisions</h4>'+iiqList(u.design)+'</div>'
+   +'<div class="card"><h4>Risks &amp; controls</h4>'+iiqList(u.risks)+'</div>'
+   +'<div class="card"><h4>Metrics that prove value</h4>'+iiqList(u.metrics)+'</div>'
+   +'</div>'
+   +'<h4 class="iiq-h">Interview Q&amp;A — Basic → Intermediate → Advanced</h4>'+qas
+   +'</div></details>';
+}
+function oktaHTML(){
+  var all=OKTA_USECASES.concat(OKTA_CIAM);
+  var h='<div class="dhead"><div class="k">Domain 09 · Okta Enterprise Use Cases</div>'
+   +'<h2>Okta Enterprise Use Cases — Workforce + CIAM/Auth0</h2>'
+   +'<p>The nine enterprise use cases for Okta, expanded the way a panel will probe them: a real-time scenario, the business problem, the Okta mechanism step by step, design decisions, risks and controls, metrics that prove value, and Basic → Intermediate → Advanced interview Q&amp;A for each. Six workforce use cases first, then three Customer Identity (CIAM/Auth0) use cases, and a complex Architect Approach combining workforce SSO/adaptive MFA, lifecycle, API/machine identity and CIAM B2B.</p>'
+   +'<div class="topicrow"><span>SSO</span><span>Adaptive MFA</span><span>Universal Directory</span><span>Lifecycle &amp; Workflows</span><span>API &amp; Machine Identity</span><span>Privileged Access &amp; OIG</span><span>Social Login</span><span>B2B Multi-Tenant SaaS</span><span>Bot &amp; Fraud Defence</span><span>Auth0</span></div></div>'
+   +'<div class="panelbox"><div class="card"><h4>What the panel listens for</h4><ul><li>Use cases tied to business outcomes, risk reduction and measurable metrics</li><li>Protocol judgement: OIDC vs SAML vs SCIM vs JIT, each in its lane</li><li>Recovery, deprovisioning and exception paths designed, not improvised</li><li>Workforce and CIAM treated as different populations with different physics</li></ul></div>'
+   +'<div class="card"><h4>Red flags that end interviews</h4><ul><li>“Okta does SSO” with no app classification, policy tiers or kill-switch proof</li><li>MFA everywhere at maximum friction, or SMS as the proud second factor</li><li>Shared client secrets and standing admin rights described as normal</li><li>Auto-linking social accounts on email match; tenant isolation by hope</li></ul></div></div>'
+   +'<div class="grid">'
+   +'<div class="card"><div class="big">6</div><h3>Workforce use cases</h3><p>SSO, adaptive MFA, Universal Directory &amp; federation, lifecycle &amp; Workflows, API/machine identity, privileged access &amp; OIG.</p></div>'
+   +'<div class="card"><div class="big">3</div><h3>CIAM/Auth0 use cases</h3><p>Branded registration &amp; social login, B2B multi-tenant SaaS, bot detection &amp; fraud prevention.</p></div>'
+   +'<div class="card"><div class="big">27</div><h3>Interview Q&amp;A</h3><p>Basic, Intermediate and Advanced for every use case — answer aloud before expanding.</p></div>'
+   +'<div class="card"><div class="big">1</div><h3>Architect scenario</h3><p>Global insurer combining SSO/adaptive MFA + lifecycle + machine identity + CIAM B2B.</p></div></div>'
+   +'<div class="callout teal"><b class="t">The architecture spine behind all nine</b>Universal Directory profiles and groups → authentication policy and adaptive MFA → app/API access with scoped tokens → lifecycle provisioning and deprovisioning → governance, JIT privilege and audit evidence. CIAM/Auth0 runs the same spine for customers and partners, optimised for conversion, isolation and fraud defence instead of HR-driven lifecycle.</div>'
+   +'<h3 class="sec">Jump to a use case</h3><div class="pf-jumps">'
+   +all.map(function(u){return '<button class="chip" data-okta-jump="'+u.id+'">'+u.code+' · '+u.title.split(" (")[0]+'</button>'}).join("")
+   +'<button class="chip" data-okta-jump="architect">Architect scenario</button></div>'
+   +'<div class="pf-tools"><button class="chip" data-okta-expand="1">Expand all use cases</button><button class="chip" data-okta-expand="0">Collapse all</button></div>'
+   +'<h2 class="sec">Workforce Identity Use Cases</h2>'
+   +'<p class="lede">Open each use case for the full expansion. '+(state.level!=="all"?'Level filter is on — showing '+state.level+' Q&amp;A only. Clear it above for the full Basic → Advanced progression.':'Q&amp;A inside each use case runs Basic → Intermediate → Advanced.')+'</p>';
+  OKTA_USECASES.forEach(function(u,i){h+=oktaUsecaseHTML(u,i)});
+  h+='<h2 class="sec pf-parthead">Customer Identity (CIAM / Auth0) Use Cases</h2>'
+   +'<p class="lede">Same expansion, customer physics: conversion, consent, tenant isolation and fraud defence replace HR-driven lifecycle as the design centre.</p>';
+  OKTA_CIAM.forEach(function(u,i){h+=oktaUsecaseHTML(u,i+OKTA_USECASES.length)});
+  h+='<div id="okta-architect">'+scenarioHTML(OKTA_SCENARIO)+'</div>';
+  return h;
+}
+function oktaSearchHits(q){
+  var needle=q.toLowerCase(),hits=[];
+  OKTA_USECASES.concat(OKTA_CIAM).forEach(function(u){
+    var hay;
+    if(state.level==="all"){
+      hay=(u.code+" "+u.title+" "+u.summary+" "+u.scenario+" "+u.problem+" "+JSON.stringify(u.steps)+" "+u.design.join(" ")+" "+u.risks.join(" ")+" "+u.metrics.join(" ")+" "+JSON.stringify(u.qa)).toLowerCase();
+    }else{
+      hay=u.qa.filter(function(item){return item[0]===state.level})
+        .map(function(item){return item[1]+" "+item[2]+" "+item[3]}).join(" ").toLowerCase();
+      if(hay.indexOf(needle)>-1)hay=(u.title+" "+hay);
+    }
+    if(hay.indexOf(needle)>-1)hits.push({id:u.id,code:u.code,title:u.title,sub:"Okta Enterprise Use Cases · "+u.code+(u.group==="ciam"?" · CIAM/Auth0":" · Workforce")});
+  });
+  if(state.level==="all"){
+    var shay=JSON.stringify(OKTA_SCENARIO).toLowerCase();
+    if(shay.indexOf(needle)>-1)hits.push({id:"architect",code:"09",title:OKTA_SCENARIO.title,sub:"Okta Enterprise Use Cases · Architect Approach"});
+  }
+  return hits;
+}
+</script>
+<script>
+function totalQA(){var n=0;DOMAINS.forEach(function(d){LEVELS.forEach(function(l){n+=d.qa[l[0]].length})});IIQ_USECASES.forEach(function(u){n+=u.qa.length});OKTA_USECASES.concat(OKTA_CIAM).forEach(function(u){n+=u.qa.length});return n}
 function doneCount(){return Object.keys(state.done).filter(function(k){return state.done[k]}).length}
 function qaHTML(d,level,idx,item){
   var id=d.id+"-"+level+"-"+idx, open=!!state.open[id], done=!!state.done[id];
@@ -1445,7 +1735,7 @@ function matrixHTML(){
     var dl=MATRIX.cols.slice(1).map(function(c,i){return "<div><dt>"+c+"</dt><dd>"+r[i+1]+"</dd></div>"}).join("");
     return '<div class="mcard"><h4>'+r[0]+'</h4><dl>'+dl+'</dl></div>';
   }).join("");
-  return '<div class="dhead"><div class="k">Domain 09 · Judgement</div><h2>'+MATRIX.title+'</h2><p>'+MATRIX.intro+'</p></div>'
+  return '<div class="dhead"><div class="k">Domain 10 · Judgement</div><h2>'+MATRIX.title+'</h2><p>'+MATRIX.intro+'</p></div>'
    +'<div class="matrixwrap"><table class="matrix"><thead>'+head+'</thead><tbody>'+rows+'</tbody></table></div>'
    +'<div class="mcards">'+cards+'</div>'
    +'<div class="callout teal"><b class="t">How to use this in the room</b>Never present platforms as rivals. Present a division of labour: IdP authenticates, IGA governs, provisioning executes, WAM/CIAM serve their populations — then argue sequencing by risk, deadline and skills.</div>'
@@ -1459,13 +1749,14 @@ function overviewHTML(){
   var pct=totalQA()?Math.round(doneCount()/totalQA()*100):0;
   return '<div class="hero"><div class="k">Principal Architect · Hiring Manager Panel</div>'
    +'<h2>Answer like the architect they are hiring, not the admin they are replacing.</h2>'
-   +'<p>A complete IAM Architect interview preparation guide: nine sections, Basic → Intermediate → Advanced questions with model answers and follow-ups, and a real-time architectural scenario in every section with a structured Architect Approach — design patterns, trade-offs and security controls.</p>'
-   +'<div class="tags"><span>'+totalQA()+' panel questions</span><span>9 scenarios</span><span>Okta · SailPoint · OIM · OAM · PingFederate · CIAM</span><span>SailPoint IIQ: 7 enterprise use cases</span><span>PingFederate: 89 videos · PF01–PF53</span><span>Comparison matrix</span></div></div>'
+   +'<p>A complete IAM Architect interview preparation guide: ten sections, Basic → Intermediate → Advanced questions with model answers and follow-ups, and a real-time architectural scenario in every section with a structured Architect Approach — design patterns, trade-offs and security controls.</p>'
+   +'<div class="tags"><span>'+totalQA()+' panel questions</span><span>10 scenarios</span><span>Okta · SailPoint · OIM · OAM · PingFederate · CIAM</span><span>SailPoint IIQ: 7 enterprise use cases</span><span>Okta: 9 enterprise use cases</span><span>PingFederate: 89 videos · PF01–PF53</span><span>Comparison matrix</span></div></div>'
    +'<div class="card" style="margin-top:16px"><h3>Your review progress this session</h3><p>'+doneCount()+' of '+totalQA()+' questions marked reviewed ('+pct+'%). Expand a question, answer it aloud first, then mark it reviewed.</p><div class="progressbar"><i style="width:'+pct+'%"></i></div></div>'
-   +'<h2 class="sec">The nine sections</h2><p class="lede">Work in order for a full progression, or jump to the product your panel will probe. Each section stands alone.</p>'
+   +'<h2 class="sec">The ten sections</h2><p class="lede">Work in order for a full progression, or jump to the product your panel will probe. Each section stands alone.</p>'
    +'<div class="grid">'+cards
    +'<button class="card domaincard" data-go="iiq-usecases"><div class="big">08</div><h3>SailPoint IdentityIQ — Enterprise Use Cases</h3><p>JML, certification, SoD, self-service, RBAC, passwords, disconnected apps · 21 questions + scenario</p><span class="go">Open use cases →</span></button>'
-   +'<button class="card domaincard" data-go="matrix"><div class="big">09</div><h3>Comparison Matrix</h3><p>Okta vs SailPoint vs OIM vs OAM vs PingFederate vs CIAM — who owns what, and target-architecture scenario</p><span class="go">Open matrix →</span></button></div>'
+   +'<button class="card domaincard" data-go="okta-usecases"><div class="big">09</div><h3>Okta Enterprise Use Cases — Workforce + CIAM/Auth0</h3><p>SSO, adaptive MFA, Universal Directory, lifecycle, machine identity, OIG, social login, B2B SaaS, fraud defence · 27 questions + scenario</p><span class="go">Open use cases →</span></button>'
+   +'<button class="card domaincard" data-go="matrix"><div class="big">10</div><h3>Comparison Matrix</h3><p>Okta vs SailPoint vs OIM vs OAM vs PingFederate vs CIAM — who owns what, and target-architecture scenario</p><span class="go">Open matrix →</span></button></div>'
    +'<h2 class="sec">The answer framework panels reward</h2><p class="lede">Every scenario in this guide uses the same structure. Rehearse it until it is automatic.</p>'
    +'<ol class="steps">'
    +'<li><b>Clarify before designing</b><span>Populations, scale, deadlines, regulatory scope, non-negotiables. Principals ask; juniors start drawing.</span></li>'
@@ -1475,11 +1766,11 @@ function overviewHTML(){
    +'<li><b>Cover failure and operations</b><span>Outage behaviour, rollback, metrics, ownership. Architecture that cannot be operated is a diagram.</span></li>'
    +'<li><b>Close in 60 seconds</b><span>One paragraph: decision, sequence, and why. Every scenario here ends with a model close.</span></li></ol>'
    +'<h2 class="sec">A focused 7-day sprint</h2><div class="grid">'
-   +'<div class="card"><h3>Days 1–2 · Foundations</h3><p>Core IAM + Okta. Whiteboard SAML, OIDC + PKCE, SCIM and a hub-and-spoke federation from memory.</p></div>'
+   +'<div class="card"><h3>Days 1–2 · Foundations</h3><p>Core IAM + Okta, including the Okta enterprise use cases (Section 09). Whiteboard SAML, OIDC + PKCE, SCIM and a hub-and-spoke federation from memory.</p></div>'
    +'<div class="card"><h3>Day 3 · Governance &amp; provisioning</h3><p>SailPoint, the IIQ enterprise use cases (Section 08) and OIM. Practise aggregation vs refresh, JML, SoD, certification design and trusted vs target recon.</p></div>'
    +'<div class="card"><h3>Day 4 · Federation depth</h3><p>OAM plus PingFederate PF01–PF53: policy trees, SAML bindings, OAuth grants, Salesforce onboarding test cases and token revocation.</p></div>'
-   +'<div class="card"><h3>Day 5 · CIAM</h3><p>BFF tokens, lazy migration, bot/ATO defence and consent design under GDPR/CCPA/PIPEDA.</p></div>'
-   +'<div class="card"><h3>Day 6 · Matrix &amp; scenarios</h3><p>Run all nine scenarios aloud, timed at 10 minutes each, using the answer framework.</p></div>'
+   +'<div class="card"><h3>Day 5 · CIAM</h3><p>BFF tokens, lazy migration, bot/ATO defence, consent under GDPR/CCPA/PIPEDA, plus the CIAM/Auth0 use cases in Section 09.</p></div>'
+   +'<div class="card"><h3>Day 6 · Matrix &amp; scenarios</h3><p>Run all ten scenarios aloud, timed at 10 minutes each, using the answer framework.</p></div>'
    +'<div class="card"><h3>Day 7 · Mock panel</h3><p>Random questions via search, no expanding answers until you have spoken. End with the target-architecture scenario.</p></div>'
    +'<div class="card"><h3>Night before</h3><p>Re-read the 60-second closes and red-flag lists. Prepare two stories from your own projects mapped to the framework.</p></div></div>'
    +'<h2 class="sec">How a hiring manager scores you</h2><div class="matrixwrap"><table class="matrix rubric"><thead><tr><th>Signal</th><th>Strong hire</th><th>Concern</th></tr></thead><tbody>'
@@ -1501,9 +1792,13 @@ function searchHTML(q){
   })});
   var pfHits=(state.level==="all"&&typeof pfSearchHits==="function")?pfSearchHits(q):[];
   var iiqHits=(typeof iiqSearchHits==="function")?iiqSearchHits(q):[];
-  var total=hits.length+pfHits.length+iiqHits.length;
-  var h='<div class="dhead"><div class="k">Search</div><h2>'+total+' result'+(total===1?"":"s")+' for “'+esc(q)+'”</h2><p>Across all domains'+(state.level!=="all"?" at "+state.level+" level":" — panel questions plus SailPoint IIQ use cases and PingFederate PF01–PF53 notes")+'. Clear the search box to return.</p></div><div class="searchres">';
-  if(!total)return h+'<div class="empty">No questions or notes match. Try a protocol, product or control name — “SAML”, “SoD”, “orphaned accounts”, “WebGate”, “RelayState”, “consent”.</div></div>';
+  var oktaHits=(typeof oktaSearchHits==="function")?oktaSearchHits(q):[];
+  var total=hits.length+pfHits.length+iiqHits.length+oktaHits.length;
+  var h='<div class="dhead"><div class="k">Search</div><h2>'+total+' result'+(total===1?"":"s")+' for “'+esc(q)+'”</h2><p>Across all domains'+(state.level!=="all"?" at "+state.level+" level":" — panel questions plus Okta and SailPoint IIQ use cases and PingFederate PF01–PF53 notes")+'. Clear the search box to return.</p></div><div class="searchres">';
+  if(!total)return h+'<div class="empty">No questions or notes match. Try a protocol, product or control name — “SAML”, “impossible travel”, “orphaned accounts”, “WebGate”, “RelayState”, “consent”.</div></div>';
+  oktaHits.forEach(function(x){
+    h+='<div class="qa"><button data-okta-jump="'+x.id+'"><span class="qnum">'+x.code+'</span><span class="qtext">'+x.title+'<small style="display:block;color:var(--muted);font-weight:500;margin-top:2px">'+x.sub+'</small></span><span class="chev">→</span></button></div>';
+  });
   iiqHits.forEach(function(x){
     h+='<div class="qa"><button data-iiq-jump="'+x.id+'"><span class="qnum">'+x.code+'</span><span class="qtext">'+x.title+'<small style="display:block;color:var(--muted);font-weight:500;margin-top:2px">'+x.sub+'</small></span><span class="chev">→</span></button></div>';
   });
@@ -1522,7 +1817,8 @@ function renderNav(){
     return '<button class="navbtn'+(state.page===d.id&&!state.query?" active":"")+'" data-go="'+d.id+'"><span class="num">'+d.num+'</span><span>'+d.title+'<small>'+d.short+'</small></span></button>';
   }).join("")
    +'<button class="navbtn'+(state.page==="iiq-usecases"&&!state.query?" active":"")+'" data-go="iiq-usecases"><span class="num">08</span><span>SailPoint IdentityIQ — Enterprise Use Cases<small>JML · certification · SoD · RBAC · disconnected apps</small></span></button>'
-   +'<button class="navbtn'+(state.page==="matrix"&&!state.query?" active":"")+'" data-go="matrix"><span class="num">09</span><span>Comparison Matrix<small>Who owns what + target architecture</small></span></button>';
+   +'<button class="navbtn'+(state.page==="okta-usecases"&&!state.query?" active":"")+'" data-go="okta-usecases"><span class="num">09</span><span>Okta Enterprise Use Cases<small>Workforce SSO/MFA/lifecycle · CIAM/Auth0</small></span></button>'
+   +'<button class="navbtn'+(state.page==="matrix"&&!state.query?" active":"")+'" data-go="matrix"><span class="num">10</span><span>Comparison Matrix<small>Who owns what + target architecture</small></span></button>';
 }
 function render(keepScroll){
   renderNav();
@@ -1531,11 +1827,12 @@ function render(keepScroll){
   else if(state.page==="overview")app.innerHTML=overviewHTML();
   else if(state.page==="matrix")app.innerHTML=matrixHTML();
   else if(state.page==="iiq-usecases")app.innerHTML=iiqHTML();
+  else if(state.page==="okta-usecases")app.innerHTML=oktaHTML();
   else{var d=DOMAINS.filter(function(x){return x.id===state.page})[0];app.innerHTML=domainHTML(d)}
   if(!keepScroll)window.scrollTo({top:0,left:0,behavior:"instant"});
 }
 document.addEventListener("click",function(e){
-  var jump=e.target.closest("[data-jump]"), expand=e.target.closest("[data-pf-expand]"), pfJump=e.target.closest("[data-pf-jump]"), iiqExpand=e.target.closest("[data-iiq-expand]"), iiqJump=e.target.closest("[data-iiq-jump]");
+  var jump=e.target.closest("[data-jump]"), expand=e.target.closest("[data-pf-expand]"), pfJump=e.target.closest("[data-pf-jump]"), iiqExpand=e.target.closest("[data-iiq-expand]"), iiqJump=e.target.closest("[data-iiq-jump]"), oktaExpand=e.target.closest("[data-okta-expand]"), oktaJump=e.target.closest("[data-okta-jump]");
   if(expand){var openAll=expand.getAttribute("data-pf-expand")==="1";
     document.querySelectorAll("details.pf-note").forEach(function(d){d.open=openAll});return}
   if(jump){var el=document.getElementById(jump.getAttribute("data-jump"));
@@ -1551,6 +1848,13 @@ document.addEventListener("click",function(e){
     document.getElementById("sidebar").classList.remove("show");document.getElementById("scrim").classList.remove("show");
     var iel=document.getElementById("iiq-"+iid);
     if(iel){if(iel.tagName==="DETAILS")iel.open=true;iel.scrollIntoView({behavior:"instant",block:"start"})}return}
+  if(oktaExpand){var openOkta=oktaExpand.getAttribute("data-okta-expand")==="1";
+    document.querySelectorAll("details.okta-note").forEach(function(d){d.open=openOkta});return}
+  if(oktaJump){var oid=oktaJump.getAttribute("data-okta-jump");
+    if(state.page!=="okta-usecases"||state.query){state.page="okta-usecases";state.query="";document.getElementById("search").value="";render(true)}
+    document.getElementById("sidebar").classList.remove("show");document.getElementById("scrim").classList.remove("show");
+    var oel=document.getElementById("okta-"+oid);
+    if(oel){if(oel.tagName==="DETAILS")oel.open=true;oel.scrollIntoView({behavior:"instant",block:"start"})}return}
   var go=e.target.closest("[data-go]"), tog=e.target.closest("[data-toggle]"), done=e.target.closest("[data-done]");
   if(done){var id=done.getAttribute("data-done");state.done[id]=!state.done[id];state.open[id]=true;render(true);return}
   if(tog){var tid=tog.getAttribute("data-toggle");state.open[tid]=!state.open[tid];render(true);return}
@@ -1577,7 +1881,7 @@ document.getElementById("scrim").addEventListener("click",function(){
   document.getElementById("scrim").classList.remove("show");
 });
 window.addEventListener("beforeprint",function(){
-  document.querySelectorAll("details.pf-note,details.iiq-note").forEach(function(d){d.open=true})});
+  document.querySelectorAll("details.pf-note,details.iiq-note,details.okta-note").forEach(function(d){d.open=true})});
 render(false);
 </script>
 </body>
