@@ -148,6 +148,16 @@ table.matrix tr:last-child td,table.matrix tr:last-child th{border-bottom:0}
 footer{max-width:1040px;margin:44px auto 0;padding:20px 26px 0;border-top:1px solid var(--line);color:var(--muted);font-size:13.5px}
 .scrim{display:none}
 
+/* SailPoint IIQ use cases */
+.iiq-h{color:var(--ink);font-size:16px;margin:20px 0 8px}
+.iiq-subgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0 4px}
+.iiq-subgrid .card:last-child{grid-column:1/-1}
+.iiq-subgrid .card ul{margin:6px 0 0;padding-left:18px;color:var(--muted);font-size:14.5px}
+.iiq-subgrid .card li{margin:5px 0}
+.iiq-note{scroll-margin-top:96px}
+#iiq-architect,#iiq-scenarios{scroll-margin-top:96px}
+@media(max-width:900px){.iiq-subgrid{grid-template-columns:1fr}.iiq-note,#iiq-architect,#iiq-scenarios{scroll-margin-top:200px}}
+
 /* PingFederate documentation */
 .pf-jumps{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0 4px}
 .pf-tools{display:flex;gap:7px;flex-wrap:wrap;margin:22px 0 2px}
@@ -233,7 +243,7 @@ footer{max-width:1040px;margin:44px auto 0;padding:20px 26px 0;border-top:1px so
   <main>
     <div class="topbar">
       <button class="menuBtn" id="menuBtn" aria-label="Show or hide menu">☰ Menu</button>
-      <div class="searchwrap"><span>⌕</span><input id="search" type="search" placeholder="Search questions & PingFederate notes — try “PKCE”, “SoD”, “RelayState”…" aria-label="Search all questions"></div>
+      <div class="searchwrap"><span>⌕</span><input id="search" type="search" placeholder="Search questions, IIQ use cases & PingFederate notes — try “orphaned accounts”, “SoD”, “RelayState”…" aria-label="Search all questions"></div>
       <div class="levels" id="levels" role="group" aria-label="Filter by level">
         <button class="chip active" data-level="all">All levels</button>
         <button class="chip" data-level="basic">Basic</button>
@@ -1096,7 +1106,301 @@ function pfSearchHits(q){
 
 </script>
 <script>
-function totalQA(){var n=0;DOMAINS.forEach(function(d){LEVELS.forEach(function(l){n+=d.qa[l[0]].length})});return n}
+var IIQ_USECASES=[
+{id:"jml",code:"UC1",title:"Joiner–Mover–Leaver (JML) Lifecycle Automation",
+ summary:"IIQ connects to authoritative HR systems (like Workday or SAP) to automate account creation and removal based on employment changes. New hires receive birthright access on Day 1, transferring employees have old entitlements swapped for new role-based permissions, and departing workers lose access immediately to prevent orphaned accounts.",
+ problem:"Manual onboarding is slow and inconsistent, movers accumulate access from every job they have ever held, and leavers keep working accounts long after exit. The business feels it as Day-1 productivity loss; auditors feel it as orphaned accounts and toxic access nobody can explain.",
+ steps:[["Authoritative aggregation","Aggregate the HR source (Workday, SAP SuccessFactors, PeopleSoft) into IIQ on a schedule or event feed; create or update the identity cube and correlate existing accounts."],
+ ["Identity refresh & lifecycle event","Refresh evaluates attribute changes — start date, department, manager, employment status — and fires the matching Joiner, Mover or Leaver lifecycle event."],
+ ["Role assignment","Birthright/business roles are assigned from HR attributes (job, location, department); mover events remove old-role entitlements and add new-role entitlements in the same provisioning plan."],
+ ["Provisioning","IIQ builds a provisioning plan per target (AD, email, SaaS, databases) and executes through connectors; failures become work items with retry and escalation, not silent drops."],
+ ["Leaver kill chain","Termination disables the IdP/directory account first to kill SSO, then deprovisions downstream accounts, revokes tokens/sessions where integrated, and flags anything that could not be removed."],
+ ["Reconciliation","Scheduled target aggregation proves the accounts are actually gone and surfaces orphans — accounts with no correlated identity — for ownership assignment or removal."]],
+ design:["One authoritative source per population: HRIS for employees, a governed non-employee process for contractors/partners — never two masters for the same attribute.","Pre-hire provisioning window (accounts created before Day 1, enabled on start date) balanced against the risk of access existing before employment begins.","Mover policy decided explicitly: hard swap on transfer date vs grace period for handover, with manager attestation for anything retained.","Termination handling for involuntary exits: immediate disable driven by HR event, with a break-glass path for HR to trigger urgent removal out of cycle.","Attribute quality gates: missing manager, department or end date routes to a data-quality queue instead of silently provisioning wrong access."],
+ risks:["HR feed delay or bad data provisions the wrong person or misses a leaver — control: feed monitoring, delta thresholds, same-day leaver SLA reporting.","Rehire/duplicate identities create split cubes and SoD blind spots — control: correlation rules on employee ID, duplicate detection, merge process.","Provisioning succeeds in IIQ but fails on target — control: provisioning transaction tracking, retries, manual work items, post-change aggregation.","Privileged/service accounts owned by leavers — control: ownership transfer step in the leaver workflow, vaulting and rotation on owner exit."],
+ metrics:["Time-to-productivity: % of joiners with birthright access ready on Day 1.","Time-to-disable: median and worst-case hours from termination event to IdP disable and to full deprovisioning.","Orphan accounts: count and age, trending to zero for in-scope applications.","Mover hygiene: % of transfers where old-role entitlements were removed within the agreed window.","Automation rate: % of JML provisioning completed with no manual work item."],
+ qa:[["basic","What makes an HR system “authoritative” in IIQ, and what breaks if two sources master the same attribute?",
+   "The authoritative application is the trusted source for identity creation and core attributes — IIQ creates the identity cube from it and trusts its lifecycle signals (hire, transfer, termination). If two sources master the same attribute, refresh fights itself: department flips between HR and AD values, role assignment oscillates, and access churns. Attribute-level mastering with one owner per attribute is a design decision you make before the first aggregation, not after.",
+   "Follow-up: “Who is authoritative for contractors?” — usually not HRIS; a governed sponsor-driven process with end dates, which is exactly where contractor governance fails without design."],
+  ["intermediate","A mover keeps access from their old team “just in case”. How does IIQ design prevent privilege creep here?",
+   "The mover lifecycle event must be subtractive, not only additive: role assignment rules re-evaluate on attribute change, entitlements granted by the old business role are removed, and anything requested manually is flagged for manager re-attestation with an expiry. If the business genuinely needs overlap, grant it as time-bound access with an end date and an owner, so retention is a decision with evidence — not an accident of nobody removing it.",
+   "Follow-up: “How do you prove it worked?” — post-move aggregation diff: entitlements before vs after, reported per transfer cohort."],
+  ["advanced","Design leaver deprovisioning for a global bank where HR terminates in one timezone and apps span AD, SaaS, mainframe and a disconnected payments system.",
+   "Sequence by blast radius: disable the IdP/AD account immediately on the HR termination event to kill SSO and VPN, then execute connector deprovisioning in priority order (privileged and payments first), create tracked manual work items for the disconnected system with a short SLA and escalation, and run targeted aggregation to verify removal. Wrap it with controls: feed-latency monitoring so a stalled HR file alarms, an urgent-termination path HR can trigger directly, ownership transfer for service accounts, and a leaver report auditors can sample — every termination with timestamps per system.",
+   "Follow-up: “What is your SLA?” — minutes for authentication kill, hours for connected apps, defined days with evidence for disconnected — and report worst case, not just average."]]},
+{id:"certification",code:"UC2",title:"Access Certification & Compliance Audits",
+ summary:"Organizations run scheduled or event-driven access review campaigns to satisfy regulations like SOX, HIPAA, GDPR, and ISO 27001. Managers and application owners review risk-scored entitlements in a central portal to approve or revoke access, generating an immutable audit trail.",
+ problem:"Access granted years ago is never re-examined, so privilege creep becomes audit findings and breach impact. Regulations (SOX, HIPAA, GDPR, ISO 27001) require evidence that access is periodically reviewed by accountable people — and that revocations actually happened.",
+ steps:[["Scope the campaign","Define the population and applications: manager certification, entitlement-owner certification, role certification, or targeted/event-driven reviews (e.g. after a reorg or incident)."],
+ ["Snapshot & risk-score","IIQ snapshots current entitlements, attaches risk scores, last-used data where available, SoD violations and orphan flags so reviewers see context, not raw group names."],
+ ["Reviewer assignment","Route each item to the accountable reviewer — line manager for “should this person have it”, application/entitlement owner for “should this entitlement exist in this form”."],
+ ["Decide with evidence","Reviewers approve, revoke or delegate with comments; bulk actions are constrained for high-risk items so rubber-stamping is visible."],
+ ["Remediate","Revocations generate provisioning plans or manual work items; IIQ tracks fulfilment and re-aggregates to prove removal."],
+ ["Report & retain","Campaign dashboards, completion evidence and decision history are retained as the immutable audit trail for SOX/HIPAA/GDPR/ISO 27001 assessors."]],
+ design:["Certify by risk, not by calendar alone: privileged, SoD-relevant and regulated-data access more often; low-risk birthright access less often or by exception.","Reviewer quality over reviewer quantity: managers judge business need, entitlement owners judge technical appropriateness — sending everything to managers produces rubber stamps.","Usability is a control: meaningful entitlement descriptions, last-login/usage data and peer-group comparison (“nobody else on your team has this”) drive real decisions.","Event-driven triggers (mover, manager change, SoD violation, dormant access) complement scheduled campaigns.","Delegation and escalation rules with deadlines, so absence does not stall the campaign or silently auto-approve."],
+ risks:["Rubber-stamping under volume — control: risk-tiered scoping, no bulk-approve on high-risk items, sampling and reviewer-quality metrics.","Revocation decided but never fulfilled — control: closed-loop remediation tracking and post-campaign aggregation proof.","Reviewer conflicts of interest (certifying own access) — control: self-certification blocked, routed to manager or owner.","Stale snapshot: access changes mid-campaign — control: defined snapshot point, delta handling, shorter campaigns for critical apps."],
+ metrics:["Campaign completion on time, by reviewer and application.","Revocation rate and % of revocations fulfilled and verified within SLA.","Rubber-stamp indicators: approval rate, time-per-item, bulk-action usage on high-risk items.","Repeat findings: entitlements revoked then re-granted, orphan access found per campaign.","Audit outcome: findings related to access review, trending down campaign over campaign."],
+ qa:[["basic","Manager certification vs entitlement-owner certification — who reviews what?",
+   "Managers answer “does this person still need this access for their job?” — they know the person, not the permission. Entitlement/application owners answer “is this entitlement correctly defined and who should hold it?” — they know the permission, not every person. Mature programs run both: manager reviews for business need, owner reviews for privileged and technical entitlements. Sending raw technical groups to managers is how you get 100% approval and zero assurance.",
+   "Follow-up: “Who certifies the certifiers?” — admin and reviewer access itself is in scope, reviewed by security/IGA owners."],
+  ["intermediate","Your last campaign had a 99.8% approval rate. How do you redesign it so the panel believes it works?",
+   "Treat the approval rate as a symptom: scope was too broad, items lacked context, and reviewers were accountable for volume, not decisions. Redesign with risk-tiering (deep review of privileged/SoD/dormant access, lighter touch elsewhere), entitlement descriptions in business language, usage and peer data in the review screen, blocked bulk-approve for high-risk items, and reviewer metrics fed back to leadership. Then measure revocation fulfilment — a campaign that revokes nothing and proves nothing is theatre.",
+   "Follow-up: “How often?” — frequency follows risk and regulation; quarterly everything is usually a sign nobody prioritised."],
+  ["advanced","Design certification that satisfies SOX auditors for a finance ERP without shutting down the close process.",
+   "Scope to financially relevant entitlements and SoD-critical roles, run on a calendar that avoids close blackout while still evidencing periodic review, and split reviewers: process owners for role design, managers for assignment. Include dormant and privileged access as mandatory deep-review, close the loop with verified revocation before the campaign is declared complete, and retain decision-level evidence with timestamps and comments. Agree the design with internal audit up front — the best campaign is the one whose evidence the auditor already accepted in principle.",
+   "Follow-up: “What evidence do you hand the auditor?” — population completeness proof, reviewer assignment logic, decisions, remediation proof, and exception ageing."]]},
+{id:"sod",code:"UC3",title:"Separation of Duties (SoD) Policy Enforcement",
+ summary:"IIQ detects and prevents toxic combinations of entitlements before or after they are granted. For example, it blocks a user from simultaneously holding permissions to create a vendor and approve vendor payments, reducing internal fraud risk.",
+ problem:"One person who can create a vendor and approve payments to it can commit fraud alone. Toxic combinations accumulate quietly through role changes, project access and emergency grants — and are usually discovered by auditors or investigators, not by design.",
+ steps:[["Define policies","Model SoD rules as conflicting entitlement/role pairs (create vendor vs approve payment) with business owners from finance/security, not just IT."],
+ ["Preventive check","At access-request time, IIQ evaluates the request against current access plus the requested items; violations block, warn, or route for risk acceptance depending on severity."],
+ ["Detective scan","Scheduled policy scans evaluate the whole population — including access granted outside IIQ — and create violations for existing toxic combinations."],
+ ["Remediate or mitigate","Violations are removed, or formally mitigated with compensating controls (enhanced monitoring, transaction review), an owner and an expiry date."],
+ ["Certify the exceptions","Accepted violations are re-reviewed in certification campaigns so risk acceptance cannot become permanent by neglect."],
+ ["Report","Violation ageing, repeat offenders and mitigation coverage feed audit and fraud-risk reporting."]],
+ design:["Preventive where possible, detective always: request-time checks stop new violations, but aggregation-fed scans catch access granted directly in applications.","Rule granularity: entitlement-level rules are precise but numerous; role-level rules are manageable but can over-block. Most estates need both, prioritised by fraud scenario.","Severity tiers: hard block for critical finance combinations, manager + risk-owner approval with expiry for lower tiers.","Emergency/break-glass access is designed to create a visible, time-bound violation with monitoring — not to bypass policy silently.","Rules owned by the business process owner; IGA team operates the mechanism. IT-invented SoD rules die in the first audit challenge."],
+ risks:["False positives block legitimate work and users route around IIQ — control: tune rules with process owners, monitor request abandonment and direct-grant leakage.","Mitigations become permanent — control: expiry dates, re-certification, ageing reports to risk owners.","Access granted outside IIQ invisible to preventive checks — control: detective scans over aggregated entitlements, orphan/direct-grant reporting.","Role design hides conflicts inside a single role — control: scan role contents, not only user assignments."],
+ metrics:["Open violations by severity and age; % remediated within SLA.","Preventive blocks at request time vs detective finds — prevention ratio should rise.","Mitigated violations with current, unexpired risk acceptance: target 100% or zero tolerance by tier.","Repeat violations by person, team and application.","Audit findings on SoD, and fraud-loss/near-miss correlation where available."],
+ qa:[["basic","Give a concrete SoD example and explain preventive vs detective enforcement.",
+   "Create vendor + approve vendor payment is the classic: together they let one person invent a payee and pay it. Preventive enforcement checks at request/grant time and stops the toxic combination forming. Detective enforcement scans existing access on a schedule and finds combinations that already exist — including grants made directly in the application. You need both: prevention without detection misses history and leakage; detection without prevention is cleaning up forever.",
+   "Follow-up: “Warn or block?” — severity decides; critical finance pairs hard-block, lower risk can warn with accountable approval."],
+  ["intermediate","A senior accountant legitimately needs both sides during year-end. How do you handle it without weakening the control?",
+   "Grant it as a formal, time-bound exception: risk owner approval, expiry tied to year-end, compensating controls such as independent review of their vendor/payment transactions and enhanced logging, and automatic revocation plus re-certification of the exception. The violation stays visible in reporting the whole time. What you never do is edit the policy to make the violation disappear — that converts a managed risk into an invisible one.",
+   "Follow-up: “Who owns the risk?” — the business process owner, with security/IGA operating the control and reporting ageing."],
+  ["advanced","Your SoD rule set has 400 rules, constant false positives, and the business wants it switched off. Your recovery plan?",
+   "Rebuild from fraud scenarios, not entitlement pairs: workshop with finance/process owners to identify the combinations that actually enable loss, tier them, and retire or downgrade rules nobody can explain. Move precise checks to entitlement level where roles are too coarse, add usage context so dormant conflicting access is revoked rather than debated, and publish metrics showing prevented violations and audit impact. Pilot the tuned set in detective mode, measure false-positive rate, then re-enable preventive blocking tier by tier with business sign-off.",
+   "Follow-up: “How do you stop direct grants bypassing all of this?” — detective scans, application-owner accountability, and removing standing admin rights that allow ungoverned grants."]]},
+{id:"selfservice",code:"UC4",title:"Self-Service Access Requests",
+ summary:"Through the Lifecycle Manager (LCM) portal, users browse an access catalog and request applications or roles on demand. Requests route through configurable multi-step approval workflows (manager, role owner, security) before automatically provisioning the target system.",
+ problem:"Email-and-ticket access requests are slow, untracked and unauditable: nobody knows who approved what, access never expires, and helpdesks drown in “grant me the thing my teammate has” requests with no SoD check.",
+ steps:[["Catalogue the access","Publish requestable roles/entitlements in the LCM portal with business descriptions, owners, risk level and default duration — raw technical groups stay hidden where possible."],
+ ["Request with context","User (or manager on behalf) requests with justification; IIQ pre-checks eligibility, existing access and SoD conflicts before the request is submitted."],
+ ["Route approvals","Configurable workflow: manager for business need, role/entitlement owner for appropriateness, security for high-risk — with delegation, reminders and escalation."],
+ ["Provision automatically","On final approval, IIQ executes the provisioning plan through connectors; manual fulfilment becomes tracked work items where no connector exists."],
+ ["Expire and review","Time-bound access auto-revokes at end date; standing access enters certification scope so request-granted access is re-justified periodically."],
+ ["Measure the funnel","Track request volume, approval time, denial reasons and fulfilment failures to improve the catalogue."]],
+ design:["Catalogue design is the product: business roles with plain-language descriptions, not 4,000 AD groups. If users cannot find it, they will ask for everything.","Approval depth by risk: birthright/low-risk auto or manager-only; privileged and SoD-relevant access adds owner and security steps.","“Request like a peer” with guardrails — copy a teammate's access only through the same SoD and approval checks, never as a bypass.","Default expiry for project/temporary access; permanent access is the exception requiring justification.","Manager-on-behalf and bulk onboarding requests for teams, without weakening per-person accountability."],
+ risks:["Approval fatigue and rubber-stamping — control: risk-tiered routing, context in the approval screen, approver metrics.","Catalogue sprawl and duplicate roles — control: catalogue ownership, periodic role/catalogue review, usage analytics.","Approved but not provisioned — control: provisioning tracking, failure work items, user-visible status.","Access never expires — control: default durations, expiry reminders, certification of request-granted access."],
+ metrics:["Request-to-fulfilment time by risk tier; % fully automated after approval.","First-time-right rate: requests approved without rework or clarification loops.","Denial and SoD-block rates — healthy friction vs broken catalogue signal.","% of granted access with an end date; expired-access auto-revocation success.","Helpdesk ticket deflection for access requests."],
+ qa:[["basic","What does Lifecycle Manager add over a ServiceNow ticket for access requests?",
+   "A ticket records that someone asked; LCM governs the access itself — catalogue of requestable roles, eligibility and SoD checks before submission, structured approvals, automatic provisioning on approval, expiry, and certification afterwards. The approval, the grant and the later review are one evidence chain in IIQ. ServiceNow still has a role for manual fulfilment tasks, but the governance decision belongs in the IGA platform.",
+   "Follow-up: “Where does ServiceNow fit?” — service-desk integration for manual steps, with IIQ tracking completion."],
+  ["intermediate","Approvals take nine days and managers approve everything. How do you fix both speed and quality?",
+   "Segment by risk: low-risk catalogue items need manager approval only — or auto-approve where eligibility is deterministic — while high-risk items keep owner/security steps. Give approvers context (why, how long, SoD result, peer comparison) so a decision takes seconds, add delegation and escalation so absence is not delay, and publish approver metrics. Speed and quality both improve when humans only judge what actually needs judgement.",
+   "Follow-up: “Auto-approval — is that governance?” — yes, if the policy, eligibility rule and audit trail are designed and reviewed; it is not governance if it is just a rubber stamp with extra steps."],
+  ["advanced","Design self-service for privileged production access that security will actually sign off.",
+   "No standing privilege: request just-in-time elevation to a privileged role with justification and ticket reference, step-up authentication, manager plus system-owner approval for the highest tier, automatic expiry in hours, session recording through the PAM layer, and post-use review of what was done. IIQ governs the entitlement and evidence; PAM controls the session. Emergency break-glass is separate, alarmed and reviewed next business day. The design goal is that the governed path is faster than sharing an admin password.",
+   "Follow-up: “IIQ or PAM — who owns it?” — IIQ owns who may elevate and the audit trail; PAM owns credential vaulting and session control."]]},
+{id:"rbac",code:"UC5",title:"Role-Based Access Control (RBAC) & Role Mining",
+ summary:"IIQ groups granular technical entitlements into business roles aligned with job titles or departments. This eliminates privilege creep and simplifies permission management across complex environments.",
+ problem:"Thousands of granular entitlements assigned person-by-person cannot be requested, certified or removed coherently. Every mover keeps old permissions, every certification is a wall of group names, and nobody can answer “what should a teller in Ontario have?”",
+ steps:[["Mine the data","Analyse aggregated entitlements for patterns: which permissions cluster by job, department and location; find outliers and dormant access."],
+ ["Design business roles","Define business roles (job-aligned) composed of IT roles/entitlements per application, with owners, descriptions and assignment rules."],
+ ["Validate with owners","Application and business owners confirm role contents; SoD-scan the roles themselves so a role cannot contain a toxic combination."],
+ ["Assign by rule or request","Birthright roles auto-assign from HR attributes; optional roles are requestable through LCM with approvals."],
+ ["Migrate and clean up","Move users from direct entitlement assignments to roles, revoke redundant direct grants, and re-aggregate to prove equivalence."],
+ ["Govern the lifecycle","Role changes are versioned, impact-analysed (who gains/loses what) and certified; unused roles are retired."]],
+ design:["Business roles vs IT roles: business roles express job need and are what managers certify; IT roles bundle technical entitlements per application. Collapsing the two creates unreviewable monsters.","Role mining proposes, humans dispose: mined clusters reflect historical creep as well as real need, so owners validate before anything is assigned.","Coverage target: roles should cover the common 80% cleanly; forcing 100% creates role explosion of one-person roles.","Assignment rules tied to trustworthy HR attributes only; where data is weak, use request-based assignment until data improves.","Role change management: preview impact, approve content changes, communicate to affected managers — a role edit is a mass access change."],
+ risks:["Role explosion — control: coverage metrics, role-count governance, retire/merge reviews.","Mined roles bake in privilege creep — control: owner validation, usage data, outlier removal before rollout.","Over-broad birthright roles — control: least-privilege design, SoD scan, certification of role contents.","Direct grants bypass roles — control: detective reporting on non-role entitlements, request catalogue steering to roles."],
+ metrics:["% of entitlements granted via roles vs direct assignment.","Role count, average members per role, one-person role count.","Certification effort: items per reviewer before/after role adoption.","Mover cleanup: entitlements removed automatically via role change.","Dormant entitlement reduction after role migration."],
+ qa:[["basic","Business role vs IT role vs entitlement — define each with an example.",
+   "An entitlement is a single technical permission, e.g. AD group FIN_ERP_APPROVE. An IT role bundles entitlements within or across systems for a technical function, e.g. ERP Approver. A business role expresses a job, e.g. Accounts Payable Clerk, and contains the IT roles that job needs. Managers request and certify business roles; engineers maintain IT role contents; nobody should be hand-assigning raw entitlements at scale.",
+   "Follow-up: “Where do birthright roles fit?” — business roles auto-assigned by HR attributes at joiner/mover events."],
+  ["intermediate","Role mining produced 300 candidate roles from current access. Why not just implement them?",
+   "Mining describes history, including every mistake: creep, one-off project access and dormant grants are in the data. Implementing mined roles as-is legitimises that access and makes it harder to remove. Use mining as evidence — cluster, then validate with business and application owners, strip outliers and unused entitlements, SoD-scan the result, and pilot with one population while measuring coverage and exceptions before scaling.",
+   "Follow-up: “What data improves mining?” — entitlement usage/last-login, HR job data, and manager attestation on outliers."],
+  ["advanced","Design RBAC for 40,000 staff across retail, corporate and IT without role explosion — and prove it stays clean.",
+   "Anchor business roles to job architecture (job family + level + location where it truly changes access), keep IT roles per application, and set explicit guardrails: minimum membership, coverage targets, no one-person roles without exception approval. Assign birthright by rule, optional access by request, and govern role contents with owner certification and impact analysis on every change. Prove cleanliness with metrics: role coverage, direct-grant leakage, dormant access and mover-removal rates reported quarterly to risk owners.",
+   "Follow-up: “RBAC or ABAC for the exceptions?” — contextual rules (limit, region, device) as policy on top of roles, rather than minting a role per context."]]},
+{id:"password",code:"UC6",title:"Password Management & Credential Rotation",
+ summary:"Users can reset forgotten passwords or synchronize credentials across multiple connected directories and applications via self-service, lowering IT helpdesk ticket volume.",
+ problem:"Password resets are a top helpdesk cost and a social-engineering target. Users with accounts in AD, LDAP, databases and legacy apps either reuse one weak password everywhere or call the desk — and service-account passwords sit unchanged for years.",
+ steps:[["Enrol recovery factors","Users register recovery options (authenticator, mobile, security questions where still used) tied to their IIQ identity, with enrolment campaigns and reminders."],
+ ["Self-service reset","Forgotten-password flow verifies identity with strong factors, then resets the password on connected targets through connectors — no helpdesk call, full audit trail."],
+ ["Password synchronisation","Where policy allows, a password change propagates to connected directories/apps so users manage one credential; IIQ password policies enforce complexity per target."],
+ ["Intercept and sync changes","Password Interceptor captures AD password changes and syncs them to other connected systems so the “one password” promise holds however it was changed."],
+ ["Service-account rotation","Privileged and service-account credentials rotate on schedule or on owner exit, coordinated with the vault/PAM so applications never break on a stale secret."],
+ ["Monitor abuse","Reset velocity, failure patterns and helpdesk-assisted resets are logged and alerted as account-takeover signals."]],
+ design:["Recovery strength equals account strength: reset verification must be at least as strong as the authentication it replaces, or the reset flow becomes the attack path.","Sync is a trade-off: one password everywhere is usable but a single compromise spreads; scope synchronisation to appropriate tiers and pair with MFA.","Helpdesk-assisted reset needs identity proofing standards and manager/peer verification for privileged accounts — scripted, audited, never improvised.","Service accounts: inventory, owner, vaulting and rotation designed together; rotating a password nobody owns breaks production.","Passwordless direction: IIQ password management coexists with FIDO2/passkeys at the IdP; do not invest in password UX where phishing-resistant auth is rolling out."],
+ risks:["Reset-flow account takeover — control: strong verification factors, rate limiting, anomaly alerts, no knowledge-only questions for sensitive accounts.","Sync propagation failure leaves systems inconsistent — control: transaction tracking, retry, user-visible status, reconciliation.","Rotation breaks dependent applications — control: dependency mapping, coordinated vault updates, staged rotation windows.","Helpdesk social engineering — control: proofing scripts, callback verification, audit sampling of assisted resets."],
+ metrics:["Self-service reset adoption and helpdesk password-ticket deflection.","Reset success rate and time-to-reset by population.","Assisted-reset audit pass rate; anomalous reset alerts investigated.","Service accounts vaulted and rotated on schedule; overdue rotations by criticality.","Password-related lockouts and repeat-reset users targeted for passwordless enrolment."],
+ qa:[["basic","What does IIQ password management actually do beyond a reset page?",
+   "It ties reset, synchronisation and policy to the governed identity: enrolment of recovery factors, verified self-service reset across connected targets via connectors, password policies per application, synchronisation of changes (including intercepted AD changes), and an audit trail of every reset. The reset page is the visible tip; the value is that credential events are governed, logged and consistent across systems that have no shared directory.",
+   "Follow-up: “How is this different from the IdP doing it?” — IdP reset covers federated/SSO accounts; IIQ reaches non-federated targets through its connectors."],
+  ["intermediate","Security wants password sync switched off; users want one password. How do you decide?",
+   "Tier it. Synchronise within a trust tier where usability wins and MFA protects the front door; never sync the same credential into privileged, PAM-vaulted or high-value legacy accounts. Present the trade-off with data: helpdesk volume, reuse behaviour if sync disappears, and breach blast radius. The architect's answer is a scoped design with compensating controls, not a binary yes/no.",
+   "Follow-up: “What compensates?” — MFA, breached-password screening, reset anomaly detection, and passwordless migration for the highest-risk populations."],
+  ["advanced","Design credential rotation for 2,000 service accounts, half undocumented, without breaking production.",
+   "Discover first: aggregate service accounts from AD, databases and apps, correlate to owners via usage patterns and application teams, and classify by criticality. Vault what you can, rotate low-risk accounts to prove the mechanism, then move up tiers with dependency mapping, application-owner windows and rollback. Unowned accounts get a sponsor-or-disable deadline. IIQ governs ownership, attestation and rotation evidence; the vault/PAM executes secret change — and every rotation is verified by a successful service check, not assumed.",
+   "Follow-up: “Owner left the company?” — leaver workflow transfers ownership and triggers rotation; that is JML and credential governance meeting."]]},
+{id:"disconnected",code:"UC7",title:"Disconnected & Legacy Application Governance",
+ summary:"For on-premises, mainframe, or air-gapped apps lacking standard REST/SCIM APIs, IIQ uses delimited file connectors, service desk integrations (such as ServiceNow), or custom Java/BeanShell rules to bring manual fulfilment under central governance.",
+ problem:"The riskiest access often lives in systems with no API: mainframes, legacy finance apps, air-gapped environments. If IIQ only governs connected SaaS, audits fail on exactly the applications that matter most, and manual grants leave no evidence.",
+ steps:[["Bring the data in","Delimited-file aggregation (scheduled extract), JDBC where a database view is safe, or manual entitlement upload — get accounts and entitlements into IIQ for correlation and review."],
+ ["Correlate and govern","Correlate accounts to identities, flag orphans, include the application in certification, SoD scans and leaver reporting like any connected app."],
+ ["Request through IIQ","Access requests and revocations are approved in IIQ; fulfilment becomes a tracked manual work item or a ServiceNow ticket via service-desk integration."],
+ ["Fulfil with evidence","The application team executes the change and confirms in the ticket/work item; IIQ records who did what, when, against which approval."],
+ ["Verify by re-aggregation","The next file extract proves the change landed; mismatches reopen the item instead of silently closing."],
+ ["Automate where justified","Custom Java connectors, BeanShell rules or Web Services connectors replace manual steps when volume, risk or audit pressure justifies the build and maintenance cost."]],
+ design:["File-based governance is real governance if the extract is complete, scheduled, integrity-checked and reconciled — the failure mode is stale files nobody monitors.","Manual fulfilment needs SLAs, escalation and evidence standards; a ticket closed without proof is not deprovisioning.","Decide build vs manual per application: transaction volume, risk, remaining lifespan and connector feasibility — custom code is a maintenance commitment.","BeanShell rules (correlation, build-map, before/after provisioning) are code: version control, testing, owner, and upgrade regression — not console snippets.","Air-gapped handling: controlled media/process for extracts, encryption in transit, and chain-of-custody for the data."],
+ risks:["Stale or partial extracts hide access — control: extract monitoring, row-count/hash checks, freshness reporting per application.","Manual steps skipped or done wrong — control: closed-loop verification by re-aggregation, ageing reports on open work items.","Orphan accounts in legacy apps — control: correlation, owner assignment campaigns, disable-first policy for unclaimed privileged accounts.","Custom connector becomes unmaintainable — control: standards, tests, documentation, named owner, upgrade plan."],
+ metrics:["% of in-scope applications governed (connected + disconnected) vs total estate.","Extract freshness: applications reporting within their agreed schedule.","Manual fulfilment SLA adherence and verification pass rate on re-aggregation.","Orphan and dormant accounts in disconnected apps, by age and privilege.","Leaver removal time for disconnected apps vs connected baseline."],
+ qa:[["basic","An application has no API. How can IIQ govern it at all?",
+   "Governance needs visibility and controlled change, not necessarily an API. A scheduled delimited-file extract brings accounts and entitlements into IIQ for correlation, certification and SoD analysis. Changes are approved in IIQ and fulfilled manually through tracked work items or ServiceNow tickets, then verified against the next extract. That closed loop — see it, approve it, prove it changed — is governance, even when a human executes the final step.",
+   "Follow-up: “What makes file aggregation trustworthy?” — completeness checks, schedule monitoring and reconciliation against expected counts."],
+  ["intermediate","When do you build a custom Java connector instead of living with files and tickets?",
+   "When volume, risk or SLA pressure makes manual fulfilment the bigger cost: frequent changes, privileged access needing same-hour removal, repeated audit findings, or a long remaining application lifespan. Price the whole commitment — build, tests, monitoring, upgrades, owner — against the manual process done properly. A connector that only creates accounts but cannot aggregate or deprovision is worse than an honest manual process with verification.",
+   "Follow-up: “Web Services or JDBC first?” — prefer supported Web Services/JDBC/delimited options before custom Java; custom is the last resort, not the default."],
+  ["advanced","A mainframe holding payment entitlements is air-gapped and the auditors want leaver removal in 24 hours. Design it.",
+   "Daily (or more frequent) controlled extract with integrity checks feeds IIQ correlation, certification and SoD. Termination events generate priority manual work items and ServiceNow tickets to the mainframe team with a 24-hour SLA, escalation to duty management, and confirmation evidence attached. The next extract verifies removal; any miss reopens as an incident, not a reminder. Report leaver-removal time for the mainframe alongside connected apps so leadership sees the residual risk honestly, and revisit automation (secure file transfer, RACF connector options) at each audit cycle.",
+   "Follow-up: “What if the extract fails?” — freshness alarms and a fallback manual attestation from the app owner; silence is never treated as compliance."]]}
+];
+var IIQ_SCENARIOS=[
+{title:"Day-1 Onboarding",mechanism:"Authoritative HR Aggregation + Lifecycle Events",outcome:"Automatic Active Directory, email, and birthright app creation",
+ flow:[["HR record created","Workday/SAP aggregation creates the identity cube days before start; correlation checks for rehire/duplicate identities."],
+ ["Joiner lifecycle event fires","Birthright business roles assign from job, department and location; provisioning plans build per target system."],
+ ["Accounts created, access staged","AD, email and birthright apps provision through connectors; accounts enable on start date, credentials delivered through a secure first-day process."],
+ ["Verify and hand over","Aggregation confirms accounts exist; manager sees readiness status; exceptions route to a Day-1 support queue, not the new hire."]],
+ design:["Pre-hire window and enablement timing agreed with HR and security.","Birthright role design kept lean — Day-1 means productive, not everything the team has.","Manager and buddy notifications; equipment/badge processes triggered in parallel where integrated."],
+ controls:["Duplicate/rehire correlation before account creation.","Failed provisioning alarms before start date, with named owner.","Metrics: Day-1 readiness %, time-to-productivity, provisioning failure rate."],
+ angle:"Interview angle: talk about HR data quality and the pre-hire risk trade-off, not just the workflow diagram."},
+{title:"Privilege Creep Cleanup",mechanism:"Manager / Entitlement Owner Certifications",outcome:"Bulk revocation of unused or outdated access rights",
+ flow:[["Target the creep","Aggregate entitlements with usage/dormancy data; prioritise mover-accumulated, dormant and high-risk access."],
+ ["Certify with context","Managers and entitlement owners review with last-used and peer data; bulk revoke is enabled for clearly dormant items, constrained for high-risk approvals."],
+ ["Revoke and verify","Revocations provision automatically or as tracked work items; re-aggregation proves removal."],
+ ["Prevent recurrence","Fix the source: mover swap rules, expiring project access, role redesign — cleanup without prevention is a subscription."]],
+ design:["Campaign waves by risk and application, not one giant annual blast.","Entitlement descriptions in business language before launch.","Communications that frame revocation as normal hygiene, not accusation."],
+ controls:["No self-certification; delegation and escalation enforced.","Revocation fulfilment tracked to verified removal.","Metrics: entitlements revoked, dormant access eliminated, repeat-creep rate."],
+ angle:"Interview angle: the win is not the bulk revocation — it is fixing JML and expiry so creep does not regrow."},
+{title:"Contractor Governance",mechanism:"Non-Employee Risk Management / Expiration Rules",outcome:"Time-bound access that auto-revokes on contract end dates",
+ flow:[["Sponsor-driven onboarding","A named employee sponsor requests contractor identity creation with contract end date, scope and manager — no sponsor, no access."],
+ ["Time-bound provisioning","Birthright and requested access carry the contract end date; IIQ expiration rules schedule automatic revocation."],
+ ["Extend deliberately","Extensions require sponsor re-approval before expiry; access lapses by default instead of continuing by neglect."],
+ ["Exit and audit","Contract end triggers the leaver kill chain; sponsor attests completion; dormant contractor accounts report weekly."]],
+ design:["Contractors mastered outside HRIS in a governed non-employee process (Non-Employee Risk Management pattern).","End date mandatory and enforced — open-ended contractor access is a policy exception with expiry.","Sponsor accountability: sponsor moves or leaves, sponsorship transfers or access ends."],
+ controls:["Auto-revoke on end date with pre-expiry warnings to sponsor and contractor.","SoD and certification scope includes contractors identically to employees.","Metrics: contractors past end date with active access (target zero), extension rate, sponsorless accounts."],
+ angle:"Interview angle: contractors are where JML designs fail — end-date enforcement is the control auditors test first."},
+{title:"Custom App Integration",mechanism:"Web Services, JDBC, or Custom Java Connectors",outcome:"Standardized provisioning for proprietary internal tools",
+ flow:[["Assess the integration surface","Check for SCIM/REST first, then Web Services connector, JDBC against a safe view/table, delimited file, and only then custom Java."],
+ ["Design the connector contract","Schema, correlation attribute, operations (create/update/disable/delete/aggregate), error handling and retry behaviour defined before code."],
+ ["Build with rules discipline","BeanShell rules (build-map, correlation, before/after provisioning) and any Java are versioned, unit-tested and owned like production code."],
+ ["Operate and upgrade","Monitoring, provisioning-transaction review and regression tests on IIQ upgrades; documentation so the connector survives its author."]],
+ design:["Aggregation and deprovisioning are mandatory operations, not optional extras.","Idempotent provisioning so retries do not duplicate accounts.","Secrets for connector service accounts vaulted and rotated."],
+ controls:["Least-privilege connector account on the target system.","Failure work items with SLA; silent failure is a defect.","Metrics: provisioning success rate, manual fallback volume, connector defect ageing."],
+ angle:"Interview angle: justify custom code with volume/risk/lifespan maths — and price its maintenance, not just its build."}
+];
+var IIQ_SCENARIO={
+ title:"Scenario — Bank merger: JML, SoD, certification and a disconnected payments mainframe",
+ prompt:"Two banks merge onto one SailPoint IdentityIQ platform. HR feeds arrive from Workday (Bank A) and SAP (Bank B), 6,000 staff change departments in the first quarter, finance SoD rules differ between the banks, the regulator wants a unified access certification within two quarters, and the highest-risk payments application is a disconnected mainframe with weekly file extracts and manual fulfilment.",
+ constraints:["Movers at merger scale: thousands of role swaps without breaking payments operations","Conflicting SoD rule sets must become one policy without a fraud-control gap","Certification evidence must satisfy the regulator for both legacy estates","Disconnected mainframe leaver removal must meet the same SLA story as connected apps"],
+ flow:["Dual HR aggregation","Identity correlation","Unified roles + SoD","Mover waves","Certification + mainframe loop"],
+ approach:[
+  ["Clarify first","<ul><li>Which HR system masters which population, and when does that converge?</li><li>Regulator scope: all access, or payments/finance first with a dated plan for the rest?</li><li>Mainframe extract frequency — can weekly become daily during merger?</li><li>Freeze rules: what access changes are banned during cutover weekends?</li></ul>"],
+  ["Design pattern","<ul><li><b>Dual authoritative aggregation</b> with strict correlation on employee ID and duplicate-identity review queue; one golden cube per person.</li><li><b>Unified business roles</b> mapped from both banks' job architectures; mover lifecycle events swap old for new entitlements in waves by department.</li><li><b>Single SoD policy</b> built from fraud scenarios, run detective-first across the merged estate, then preventive at request time.</li><li><b>Risk-tiered certification</b> — payments, finance and privileged access first — with the mainframe in scope via file aggregation and tracked manual revocation.</li></ul>"],
+  ["Trade-offs you name out loud","<ul><li>Fast mover waves risk payments outages; slow waves prolong toxic access. Sequence by operational criticality.</li><li>Strictest-common-denominator SoD blocks legitimate work; loosest creates a fraud gap. Tier by severity with expiring mitigations.</li><li>Daily mainframe extracts cost operations effort — cheaper than an audit finding on leaver removal.</li></ul>"],
+  ["Security controls","<ul><li>Leaver kill chain identical for both HR feeds; time-to-disable reported per legacy estate.</li><li>SoD violations from the merger itself (same person, both banks' access) hunted before certification launches.</li><li>Mainframe manual fulfilment: priority work items, evidence, verification on next extract, ageing escalation.</li><li>Contractors from both banks re-sponsored with end dates or access lapses.</li></ul>"],
+  ["Failure modes & operations","<ul><li>Duplicate identities hiding SoD conflicts — correlation quality metrics gate each wave.</li><li>Certification fatigue at merger scale — risk-tiering, context-rich reviews, reviewer support.</li><li>Extract or HR-feed failure alarms with manual attestation fallback.</li><li>Metrics: mover swap completion, orphan count, SoD ageing, certification completion, mainframe leaver SLA.</li></ul>"]
+ ],
+ pitch:"“I would put one governance plane over both banks before converging anything else: dual HR aggregation with strict correlation, unified roles driving mover swaps in waves, a single SoD policy run detective-first, and a risk-tiered certification that includes the disconnected mainframe through file aggregation and verified manual revocation — so the regulator sees one access picture while operations keep running.”"
+};
+function iiqList(items){return "<ul>"+items.map(function(x){return "<li>"+x+"</li>"}).join("")+"</ul>"}
+function iiqSteps(items){return '<ol class="steps">'+items.map(function(s){return "<li><b>"+s[0]+"</b><span>"+s[1]+"</span></li>"}).join("")+"</ol>"}
+function iiqQaHTML(uc,idx,item){
+  var level=item[0], id="iiq-"+uc.id+"-"+level, open=!!state.open[id], done=!!state.done[id];
+  var label=level.charAt(0).toUpperCase()+level.slice(1);
+  return '<div class="qa'+(open?" open":"")+'">'
+   +'<button data-toggle="'+id+'" aria-expanded="'+open+'"><span class="qnum">'+uc.code+'</span><span class="qtext"><span class="badge b-'+level+'">'+label+'</span> '+item[1]+'</span><span class="chev">▾</span></button>'
+   +'<div class="body">'+paras(item[2])+'<div class="follow">'+item[3]+'</div>'
+   +'<button class="donebtn'+(done?" done":"")+'" data-done="'+id+'">'+(done?"✓ Reviewed":"Mark reviewed")+'</button></div></div>';
+}
+function iiqHTML(){
+  var h='<div class="dhead"><div class="k">Domain 08 · SailPoint IdentityIQ Enterprise Use Cases</div>'
+   +'<h2>SailPoint IdentityIQ — Enterprise Use Cases</h2>'
+   +'<p>The seven core enterprise use cases for IdentityIQ, expanded the way a panel will probe them: business problem, IIQ mechanism step by step, design decisions, risks and controls, metrics that prove value, and Basic → Intermediate → Advanced interview Q&amp;A for each. Then the Technical &amp; Implementation Scenarios table with each scenario expanded, and a complex real-time Architect Approach combining JML, SoD, certification and a disconnected application.</p>'
+   +'<div class="topicrow"><span>JML Lifecycle</span><span>Certification &amp; Compliance</span><span>SoD Policy</span><span>Lifecycle Manager</span><span>RBAC &amp; Role Mining</span><span>Password Management</span><span>Disconnected Apps</span><span>Workday / SAP</span><span>ServiceNow</span><span>BeanShell</span></div></div>'
+   +'<div class="panelbox"><div class="card"><h4>What the panel listens for</h4><ul><li>Use cases tied to business outcomes and audit evidence, not feature tours</li><li>Closed loops: grant → review → revoke → verify removal</li><li>Data quality thinking — authoritative sources, correlation, entitlement hygiene</li><li>Honest handling of disconnected apps and manual fulfilment</li></ul></div>'
+   +'<div class="card"><h4>Red flags that end interviews</h4><ul><li>“IIQ automates everything” with no mention of data quality or exceptions</li><li>Certification as an annual rubber stamp</li><li>SoD rules with no business owner or mitigation expiry</li><li>Ignoring applications without APIs — where the riskiest access lives</li></ul></div></div>'
+   +'<div class="grid">'
+   +'<div class="card"><div class="big">7</div><h3>Core use cases</h3><p>JML, certification, SoD, self-service requests, RBAC/role mining, password management, disconnected-app governance.</p></div>'
+   +'<div class="card"><div class="big">21</div><h3>Interview Q&amp;A</h3><p>Basic, Intermediate and Advanced for every use case — answer aloud before expanding.</p></div>'
+   +'<div class="card"><div class="big">4</div><h3>Implementation scenarios</h3><p>Day-1 onboarding, privilege-creep cleanup, contractor governance, custom app integration.</p></div>'
+   +'<div class="card"><div class="big">1</div><h3>Architect scenario</h3><p>Bank merger combining JML + SoD + certification + disconnected payments mainframe.</p></div></div>'
+   +'<div class="callout teal"><b class="t">The architecture spine behind all seven</b>Authoritative HR aggregation → identity cube and correlation → roles and lifecycle events → governed requests and provisioning → certification and SoD policy → verified revocation and audit evidence. Every use case below is one segment of that spine; panels reward candidates who can trace a leaver, a violation or a revocation end to end.</div>'
+   +'<h3 class="sec">Jump to a use case</h3><div class="pf-jumps">'
+   +IIQ_USECASES.map(function(u){return '<button class="chip" data-iiq-jump="'+u.id+'">'+u.code+' · '+u.title.split(" (")[0]+'</button>'}).join("")
+   +'<button class="chip" data-iiq-jump="scenarios">Implementation scenarios</button>'
+   +'<button class="chip" data-iiq-jump="architect">Architect scenario</button></div>'
+   +'<div class="pf-tools"><button class="chip" data-iiq-expand="1">Expand all use cases</button><button class="chip" data-iiq-expand="0">Collapse all</button></div>'
+   +'<h2 class="sec">Core Enterprise Use Cases</h2>'
+   +'<p class="lede">Open each use case for the full expansion. '+(state.level!=="all"?'Level filter is on — showing '+state.level+' Q&amp;A only. Clear it above for the full Basic → Advanced progression.':'Q&amp;A inside each use case runs Basic → Intermediate → Advanced.')+'</p>';
+  IIQ_USECASES.forEach(function(u,i){
+    var qas=u.qa.filter(function(item){return state.level==="all"||state.level===item[0]})
+      .map(function(item){return iiqQaHTML(u,i,item)}).join("");
+    h+='<details class="pf-note iiq-note" id="iiq-'+u.id+'"'+(i===0?" open":"")+'>'
+     +'<summary><span class="pf-code">'+u.code+'</span><span class="pf-ntitle">'+u.title+'<small>Business problem · IIQ mechanism · design decisions · risks &amp; controls · metrics · interview Q&amp;A</small></span><span class="chev">▾</span></summary>'
+     +'<div class="pf-body"><p>'+u.summary+'</p>'
+     +'<h4 class="iiq-h">Business problem</h4><p>'+u.problem+'</p>'
+     +'<h4 class="iiq-h">IIQ mechanism — how it works, step by step</h4>'+iiqSteps(u.steps)
+     +'<div class="iiq-subgrid">'
+     +'<div class="card"><h4>Design decisions</h4>'+iiqList(u.design)+'</div>'
+     +'<div class="card"><h4>Risks &amp; controls</h4>'+iiqList(u.risks)+'</div>'
+     +'<div class="card"><h4>Metrics that prove value</h4>'+iiqList(u.metrics)+'</div>'
+     +'</div>'
+     +'<h4 class="iiq-h">Interview Q&amp;A — Basic → Intermediate → Advanced</h4>'+qas
+     +'</div></details>';
+  });
+  var head='<tr><th>Use Case</th><th>Primary IIQ Mechanism</th><th>Typical Outcome</th></tr>';
+  var rows=IIQ_SCENARIOS.map(function(s){
+    return '<tr><th>'+s.title+'</th><td>'+s.mechanism+'</td><td>'+s.outcome+'</td></tr>';
+  }).join("");
+  var cards=IIQ_SCENARIOS.map(function(s){
+    return '<div class="mcard"><h4>'+s.title+'</h4><dl>'
+     +'<div><dt>Primary IIQ Mechanism</dt><dd>'+s.mechanism+'</dd></div>'
+     +'<div><dt>Typical Outcome</dt><dd>'+s.outcome+'</dd></div></dl></div>';
+  }).join("");
+  h+='<h2 class="sec pf-parthead" id="iiq-scenarios">Technical &amp; Implementation Scenarios</h2>'
+   +'<p class="lede">The four scenarios at a glance, then each expanded: flow, design decisions, controls and metrics, and the interview angle a panel will take.</p>'
+   +'<div class="matrixwrap"><table class="matrix"><thead>'+head+'</thead><tbody>'+rows+'</tbody></table></div>'
+   +'<div class="mcards">'+cards+'</div>';
+  IIQ_SCENARIOS.forEach(function(s,i){
+    h+='<details class="pf-note iiq-note" id="iiq-scenario-'+i+'">'
+     +'<summary><span class="pf-code">S'+(i+1)+'</span><span class="pf-ntitle">'+s.title+'<small>'+s.mechanism+' → '+s.outcome+'</small></span><span class="chev">▾</span></summary>'
+     +'<div class="pf-body"><h4 class="iiq-h">How it runs</h4>'+iiqSteps(s.flow)
+     +'<div class="iiq-subgrid">'
+     +'<div class="card"><h4>Design decisions</h4>'+iiqList(s.design)+'</div>'
+     +'<div class="card"><h4>Controls &amp; metrics</h4>'+iiqList(s.controls)+'</div>'
+     +'</div><div class="pf-takeaway"><b>'+s.angle+'</b></div>'
+     +'</div></details>';
+  });
+  h+='<div id="iiq-architect">'+scenarioHTML(IIQ_SCENARIO)+'</div>';
+  return h;
+}
+function iiqSearchHits(q){
+  var needle=q.toLowerCase(),hits=[];
+  IIQ_USECASES.forEach(function(u){
+    var hay;
+    if(state.level==="all"){
+      hay=(u.code+" "+u.title+" "+u.summary+" "+u.problem+" "+JSON.stringify(u.steps)+" "+u.design.join(" ")+" "+u.risks.join(" ")+" "+u.metrics.join(" ")+" "+JSON.stringify(u.qa)).toLowerCase();
+    }else{
+      hay=u.qa.filter(function(item){return item[0]===state.level})
+        .map(function(item){return item[1]+" "+item[2]+" "+item[3]}).join(" ").toLowerCase();
+      if(hay.indexOf(needle)>-1)hay=(u.title+" "+hay);
+    }
+    if(hay.indexOf(needle)>-1)hits.push({id:u.id,code:u.code,title:u.title,sub:"SailPoint IIQ Enterprise Use Cases · "+u.code});
+  });
+  if(state.level==="all"){
+    IIQ_SCENARIOS.forEach(function(s,i){
+      var hay=(s.title+" "+s.mechanism+" "+s.outcome+" "+JSON.stringify(s.flow)+" "+s.design.join(" ")+" "+s.controls.join(" ")+" "+s.angle).toLowerCase();
+      if(hay.indexOf(needle)>-1)hits.push({id:"scenario-"+i,code:"S"+(i+1),title:s.title,sub:"Technical & Implementation Scenarios · "+s.mechanism});
+    });
+    var shay=JSON.stringify(IIQ_SCENARIO).toLowerCase();
+    if(shay.indexOf(needle)>-1)hits.push({id:"architect",code:"08",title:IIQ_SCENARIO.title,sub:"SailPoint IIQ Enterprise Use Cases · Architect Approach"});
+  }
+  return hits;
+}
+</script>
+<script>
+function totalQA(){var n=0;DOMAINS.forEach(function(d){LEVELS.forEach(function(l){n+=d.qa[l[0]].length})});IIQ_USECASES.forEach(function(u){n+=u.qa.length});return n}
 function doneCount(){return Object.keys(state.done).filter(function(k){return state.done[k]}).length}
 function qaHTML(d,level,idx,item){
   var id=d.id+"-"+level+"-"+idx, open=!!state.open[id], done=!!state.done[id];
@@ -1141,7 +1445,7 @@ function matrixHTML(){
     var dl=MATRIX.cols.slice(1).map(function(c,i){return "<div><dt>"+c+"</dt><dd>"+r[i+1]+"</dd></div>"}).join("");
     return '<div class="mcard"><h4>'+r[0]+'</h4><dl>'+dl+'</dl></div>';
   }).join("");
-  return '<div class="dhead"><div class="k">Domain 08 · Judgement</div><h2>'+MATRIX.title+'</h2><p>'+MATRIX.intro+'</p></div>'
+  return '<div class="dhead"><div class="k">Domain 09 · Judgement</div><h2>'+MATRIX.title+'</h2><p>'+MATRIX.intro+'</p></div>'
    +'<div class="matrixwrap"><table class="matrix"><thead>'+head+'</thead><tbody>'+rows+'</tbody></table></div>'
    +'<div class="mcards">'+cards+'</div>'
    +'<div class="callout teal"><b class="t">How to use this in the room</b>Never present platforms as rivals. Present a division of labour: IdP authenticates, IGA governs, provisioning executes, WAM/CIAM serve their populations — then argue sequencing by risk, deadline and skills.</div>'
@@ -1155,12 +1459,13 @@ function overviewHTML(){
   var pct=totalQA()?Math.round(doneCount()/totalQA()*100):0;
   return '<div class="hero"><div class="k">Principal Architect · Hiring Manager Panel</div>'
    +'<h2>Answer like the architect they are hiring, not the admin they are replacing.</h2>'
-   +'<p>A complete IAM Architect interview preparation guide: eight domains, Basic → Intermediate → Advanced questions with model answers and follow-ups, and a real-time architectural scenario in every domain with a structured Architect Approach — design patterns, trade-offs and security controls.</p>'
-   +'<div class="tags"><span>'+totalQA()+' panel questions</span><span>8 scenarios</span><span>Okta · SailPoint · OIM · OAM · PingFederate · CIAM</span><span>PingFederate: 89 videos · PF01–PF53</span><span>Comparison matrix</span></div></div>'
+   +'<p>A complete IAM Architect interview preparation guide: nine sections, Basic → Intermediate → Advanced questions with model answers and follow-ups, and a real-time architectural scenario in every section with a structured Architect Approach — design patterns, trade-offs and security controls.</p>'
+   +'<div class="tags"><span>'+totalQA()+' panel questions</span><span>9 scenarios</span><span>Okta · SailPoint · OIM · OAM · PingFederate · CIAM</span><span>SailPoint IIQ: 7 enterprise use cases</span><span>PingFederate: 89 videos · PF01–PF53</span><span>Comparison matrix</span></div></div>'
    +'<div class="card" style="margin-top:16px"><h3>Your review progress this session</h3><p>'+doneCount()+' of '+totalQA()+' questions marked reviewed ('+pct+'%). Expand a question, answer it aloud first, then mark it reviewed.</p><div class="progressbar"><i style="width:'+pct+'%"></i></div></div>'
-   +'<h2 class="sec">The eight domains</h2><p class="lede">Work in order for a full progression, or jump to the product your panel will probe. Each domain stands alone.</p>'
+   +'<h2 class="sec">The nine sections</h2><p class="lede">Work in order for a full progression, or jump to the product your panel will probe. Each section stands alone.</p>'
    +'<div class="grid">'+cards
-   +'<button class="card domaincard" data-go="matrix"><div class="big">08</div><h3>Comparison Matrix</h3><p>Okta vs SailPoint vs OIM vs OAM vs PingFederate vs CIAM — who owns what, and target-architecture scenario</p><span class="go">Open matrix →</span></button></div>'
+   +'<button class="card domaincard" data-go="iiq-usecases"><div class="big">08</div><h3>SailPoint IdentityIQ — Enterprise Use Cases</h3><p>JML, certification, SoD, self-service, RBAC, passwords, disconnected apps · 21 questions + scenario</p><span class="go">Open use cases →</span></button>'
+   +'<button class="card domaincard" data-go="matrix"><div class="big">09</div><h3>Comparison Matrix</h3><p>Okta vs SailPoint vs OIM vs OAM vs PingFederate vs CIAM — who owns what, and target-architecture scenario</p><span class="go">Open matrix →</span></button></div>'
    +'<h2 class="sec">The answer framework panels reward</h2><p class="lede">Every scenario in this guide uses the same structure. Rehearse it until it is automatic.</p>'
    +'<ol class="steps">'
    +'<li><b>Clarify before designing</b><span>Populations, scale, deadlines, regulatory scope, non-negotiables. Principals ask; juniors start drawing.</span></li>'
@@ -1171,10 +1476,10 @@ function overviewHTML(){
    +'<li><b>Close in 60 seconds</b><span>One paragraph: decision, sequence, and why. Every scenario here ends with a model close.</span></li></ol>'
    +'<h2 class="sec">A focused 7-day sprint</h2><div class="grid">'
    +'<div class="card"><h3>Days 1–2 · Foundations</h3><p>Core IAM + Okta. Whiteboard SAML, OIDC + PKCE, SCIM and a hub-and-spoke federation from memory.</p></div>'
-   +'<div class="card"><h3>Day 3 · Governance &amp; provisioning</h3><p>SailPoint and OIM. Practise aggregation vs refresh, trusted vs target recon, SoD and certification design.</p></div>'
+   +'<div class="card"><h3>Day 3 · Governance &amp; provisioning</h3><p>SailPoint, the IIQ enterprise use cases (Section 08) and OIM. Practise aggregation vs refresh, JML, SoD, certification design and trusted vs target recon.</p></div>'
    +'<div class="card"><h3>Day 4 · Federation depth</h3><p>OAM plus PingFederate PF01–PF53: policy trees, SAML bindings, OAuth grants, Salesforce onboarding test cases and token revocation.</p></div>'
    +'<div class="card"><h3>Day 5 · CIAM</h3><p>BFF tokens, lazy migration, bot/ATO defence and consent design under GDPR/CCPA/PIPEDA.</p></div>'
-   +'<div class="card"><h3>Day 6 · Matrix &amp; scenarios</h3><p>Run all eight scenarios aloud, timed at 10 minutes each, using the answer framework.</p></div>'
+   +'<div class="card"><h3>Day 6 · Matrix &amp; scenarios</h3><p>Run all nine scenarios aloud, timed at 10 minutes each, using the answer framework.</p></div>'
    +'<div class="card"><h3>Day 7 · Mock panel</h3><p>Random questions via search, no expanding answers until you have spoken. End with the target-architecture scenario.</p></div>'
    +'<div class="card"><h3>Night before</h3><p>Re-read the 60-second closes and red-flag lists. Prepare two stories from your own projects mapped to the framework.</p></div></div>'
    +'<h2 class="sec">How a hiring manager scores you</h2><div class="matrixwrap"><table class="matrix rubric"><thead><tr><th>Signal</th><th>Strong hire</th><th>Concern</th></tr></thead><tbody>'
@@ -1195,9 +1500,13 @@ function searchHTML(q){
     });
   })});
   var pfHits=(state.level==="all"&&typeof pfSearchHits==="function")?pfSearchHits(q):[];
-  var total=hits.length+pfHits.length;
-  var h='<div class="dhead"><div class="k">Search</div><h2>'+total+' result'+(total===1?"":"s")+' for “'+esc(q)+'”</h2><p>Across all domains'+(state.level!=="all"?" at "+state.level+" level":" — panel questions plus PingFederate PF01–PF53 notes")+'. Clear the search box to return.</p></div><div class="searchres">';
-  if(!total)return h+'<div class="empty">No questions or notes match. Try a protocol, product or control name — “SAML”, “SoD”, “WebGate”, “RelayState”, “consent”.</div></div>';
+  var iiqHits=(typeof iiqSearchHits==="function")?iiqSearchHits(q):[];
+  var total=hits.length+pfHits.length+iiqHits.length;
+  var h='<div class="dhead"><div class="k">Search</div><h2>'+total+' result'+(total===1?"":"s")+' for “'+esc(q)+'”</h2><p>Across all domains'+(state.level!=="all"?" at "+state.level+" level":" — panel questions plus SailPoint IIQ use cases and PingFederate PF01–PF53 notes")+'. Clear the search box to return.</p></div><div class="searchres">';
+  if(!total)return h+'<div class="empty">No questions or notes match. Try a protocol, product or control name — “SAML”, “SoD”, “orphaned accounts”, “WebGate”, “RelayState”, “consent”.</div></div>';
+  iiqHits.forEach(function(x){
+    h+='<div class="qa"><button data-iiq-jump="'+x.id+'"><span class="qnum">'+x.code+'</span><span class="qtext">'+x.title+'<small style="display:block;color:var(--muted);font-weight:500;margin-top:2px">'+x.sub+'</small></span><span class="chev">→</span></button></div>';
+  });
   pfHits.forEach(function(x){
     h+='<div class="qa"><button data-pf-jump="'+x.note.code+'"><span class="qnum">'+x.note.code+'</span><span class="qtext">'+x.note.title+'<small style="display:block;color:var(--muted);font-weight:500;margin-top:2px">PingFederate · '+x.part.label+' · Videos '+x.note.videos.join(", ")+'</small></span><span class="chev">→</span></button></div>';
   });
@@ -1211,7 +1520,9 @@ function renderNav(){
     '<button class="navbtn'+(state.page==="overview"&&!state.query?" active":"")+'" data-go="overview"><span class="num">★</span><span>Panel Overview<small>Framework, sprint plan, scoring</small></span></button>';
   document.getElementById("navDomains").innerHTML=DOMAINS.map(function(d){
     return '<button class="navbtn'+(state.page===d.id&&!state.query?" active":"")+'" data-go="'+d.id+'"><span class="num">'+d.num+'</span><span>'+d.title+'<small>'+d.short+'</small></span></button>';
-  }).join("")+'<button class="navbtn'+(state.page==="matrix"&&!state.query?" active":"")+'" data-go="matrix"><span class="num">08</span><span>Comparison Matrix<small>Who owns what + target architecture</small></span></button>';
+  }).join("")
+   +'<button class="navbtn'+(state.page==="iiq-usecases"&&!state.query?" active":"")+'" data-go="iiq-usecases"><span class="num">08</span><span>SailPoint IdentityIQ — Enterprise Use Cases<small>JML · certification · SoD · RBAC · disconnected apps</small></span></button>'
+   +'<button class="navbtn'+(state.page==="matrix"&&!state.query?" active":"")+'" data-go="matrix"><span class="num">09</span><span>Comparison Matrix<small>Who owns what + target architecture</small></span></button>';
 }
 function render(keepScroll){
   renderNav();
@@ -1219,11 +1530,12 @@ function render(keepScroll){
   if(state.query)app.innerHTML=searchHTML(state.query);
   else if(state.page==="overview")app.innerHTML=overviewHTML();
   else if(state.page==="matrix")app.innerHTML=matrixHTML();
+  else if(state.page==="iiq-usecases")app.innerHTML=iiqHTML();
   else{var d=DOMAINS.filter(function(x){return x.id===state.page})[0];app.innerHTML=domainHTML(d)}
   if(!keepScroll)window.scrollTo({top:0,left:0,behavior:"instant"});
 }
 document.addEventListener("click",function(e){
-  var jump=e.target.closest("[data-jump]"), expand=e.target.closest("[data-pf-expand]"), pfJump=e.target.closest("[data-pf-jump]");
+  var jump=e.target.closest("[data-jump]"), expand=e.target.closest("[data-pf-expand]"), pfJump=e.target.closest("[data-pf-jump]"), iiqExpand=e.target.closest("[data-iiq-expand]"), iiqJump=e.target.closest("[data-iiq-jump]");
   if(expand){var openAll=expand.getAttribute("data-pf-expand")==="1";
     document.querySelectorAll("details.pf-note").forEach(function(d){d.open=openAll});return}
   if(jump){var el=document.getElementById(jump.getAttribute("data-jump"));
@@ -1232,6 +1544,13 @@ document.addEventListener("click",function(e){
     state.page="pingfederate";state.query="";document.getElementById("search").value="";render(true);
     var note=document.getElementById("pf-note-"+code.toLowerCase());
     if(note){note.open=true;note.scrollIntoView({behavior:"instant",block:"start"})}return}
+  if(iiqExpand){var openIiq=iiqExpand.getAttribute("data-iiq-expand")==="1";
+    document.querySelectorAll("details.iiq-note").forEach(function(d){d.open=openIiq});return}
+  if(iiqJump){var iid=iiqJump.getAttribute("data-iiq-jump");
+    if(state.page!=="iiq-usecases"||state.query){state.page="iiq-usecases";state.query="";document.getElementById("search").value="";render(true)}
+    document.getElementById("sidebar").classList.remove("show");document.getElementById("scrim").classList.remove("show");
+    var iel=document.getElementById("iiq-"+iid);
+    if(iel){if(iel.tagName==="DETAILS")iel.open=true;iel.scrollIntoView({behavior:"instant",block:"start"})}return}
   var go=e.target.closest("[data-go]"), tog=e.target.closest("[data-toggle]"), done=e.target.closest("[data-done]");
   if(done){var id=done.getAttribute("data-done");state.done[id]=!state.done[id];state.open[id]=true;render(true);return}
   if(tog){var tid=tog.getAttribute("data-toggle");state.open[tid]=!state.open[tid];render(true);return}
@@ -1258,7 +1577,7 @@ document.getElementById("scrim").addEventListener("click",function(){
   document.getElementById("scrim").classList.remove("show");
 });
 window.addEventListener("beforeprint",function(){
-  document.querySelectorAll("details.pf-note").forEach(function(d){d.open=true})});
+  document.querySelectorAll("details.pf-note,details.iiq-note").forEach(function(d){d.open=true})});
 render(false);
 </script>
 </body>
