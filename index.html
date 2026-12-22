@@ -171,6 +171,9 @@ footer{max-width:1040px;margin:44px auto 0;padding:20px 26px 0;border-top:1px so
 .darrow{align-self:center;color:var(--teal);font-weight:700;flex:none}
 .darrow-v{text-align:center;color:var(--teal);font-family:"IBM Plex Mono",monospace;font-size:12px;font-weight:600;margin:4px 0}
 .dnote{color:var(--muted);font-size:13.5px;margin:10px 0 0}
+.dtitle{margin:0 0 10px;font-size:16.5px;line-height:1.3}
+.dbox.bad{border-color:var(--red);background:var(--red-soft)}
+.dbox.violet{border-color:var(--violet);background:var(--violet-soft)}
 @media(max-width:560px){.diagram{padding:12px}.dbox{flex-basis:calc(50% - 8px)}.darrow{display:none}}
 
 /* PingFederate documentation */
@@ -211,7 +214,7 @@ footer{max-width:1040px;margin:44px auto 0;padding:20px 26px 0;border-top:1px so
 }
 @media(max-width:900px){
   .shell{grid-template-columns:1fr}
-  .sidebar{display:none;position:static;width:auto;height:auto;max-height:78dvh}
+  .sidebar{display:none;position:relative;z-index:60;width:auto;height:auto;max-height:78dvh}
   .sidebar.show{display:block}
   .scrim{display:block;position:fixed;inset:0;background:rgba(4,10,20,.55);z-index:55;opacity:0;pointer-events:none;transition:opacity .25s}
   .scrim.show{opacity:1;pointer-events:auto}
@@ -1089,6 +1092,7 @@ function pfDocsHTML(){
    +'<h3 class="sec">Key concepts to carry into the panel</h3><div class="grid">'
    +PF_CONCEPTS.map(function(c){return '<div class="card"><h4>'+c[0]+'</h4><p>'+c[1]+'</p></div>'}).join("")
    +'</div>'
+   +iamDiagram("pf-hub")+iamDiagram("pf-flows")
    +'<div class="pf-tools"><button class="chip" data-pf-expand="1">Expand all PF notes</button><button class="chip" data-pf-expand="0">Collapse all</button></div>';
   PF_PARTS.forEach(function(p){
     h+='<h3 class="sec pf-parthead" id="'+p.id+'">'+p.label+'</h3><p class="lede"><b>'+p.title+'.</b> '+p.lede+'</p>';
@@ -1354,6 +1358,7 @@ function iiqHTML(){
     h+='<details class="pf-note iiq-note" id="iiq-'+u.id+'"'+(i===0?" open":"")+'>'
      +'<summary><span class="pf-code">'+u.code+'</span><span class="pf-ntitle">'+u.title+'<small>Business problem · IIQ mechanism · design decisions · risks &amp; controls · metrics · interview Q&amp;A</small></span><span class="chev">▾</span></summary>'
      +'<div class="pf-body"><p>'+u.summary+'</p>'
+     +(IIQ_DIAGRAMS[u.id]?iamDiagram(IIQ_DIAGRAMS[u.id]):"")
      +'<h4 class="iiq-h">Business problem</h4><p>'+u.problem+'</p>'
      +'<h4 class="iiq-h">IIQ mechanism — how it works, step by step</h4>'+iiqSteps(u.steps)
      +'<div class="iiq-subgrid">'
@@ -1647,6 +1652,7 @@ function oktaUsecaseHTML(u,i){
    +'<summary><span class="pf-code">'+u.code+'</span><span class="pf-ntitle">'+u.title+'<small>Real-time scenario · business problem · Okta mechanism · design decisions · risks &amp; controls · metrics · interview Q&amp;A</small></span><span class="chev">▾</span></summary>'
    +'<div class="pf-body"><p>'+u.summary+'</p>'
    +'<div class="callout teal"><b class="t">Real-time scenario</b>'+u.scenario+'</div>'
+   +(OKTA_DIAGRAMS[u.id]?iamDiagram(OKTA_DIAGRAMS[u.id]):"")
    +'<h4 class="iiq-h">Business problem</h4><p>'+u.problem+'</p>'
    +'<h4 class="iiq-h">Okta mechanism — how it works, step by step</h4>'+iiqSteps(u.steps)
    +'<div class="iiq-subgrid">'
@@ -1986,6 +1992,7 @@ function saviyntHTML(){
     h+='<details class="pf-note iiq-note saviynt-note" id="saviynt-'+m.id+'"'+(i===0?" open":"")+'>'
      +'<summary><span class="pf-code">'+m.code+'</span><span class="pf-ntitle">'+m.title+'<small>Business problem · Saviynt mechanism · design decisions · risks &amp; controls · metrics</small></span><span class="chev">▾</span></summary>'
      +'<div class="pf-body"><p>'+m.summary+'</p>'
+     +(SAVIYNT10_DIAGRAMS[m.id]?iamDiagram(SAVIYNT10_DIAGRAMS[m.id]):"")
      +'<h4 class="iiq-h">Business problem</h4><p>'+m.problem+'</p>'
      +'<h4 class="iiq-h">Saviynt mechanism — how it works, step by step</h4>'+iiqSteps(m.steps)
      +'<div class="iiq-subgrid">'
@@ -2449,6 +2456,204 @@ function saviyntUcSearchHits(q){
 }
 </script>
 <script>
+/* Original inline diagrams for every section (CSS figures, no external images).
+   Each figure carries a title, labelled boxes, a caption and an aria-label. */
+function dBox(b){return '<span class="dbox'+(b[2]?" "+b[2]:"")+'">'+b[0]+(b[1]?'<small>'+b[1]+'</small>':"")+'</span>'}
+function dFlow(boxes){return '<div class="dflow">'+boxes.map(dBox).join('<span class="darrow" aria-hidden="true">→</span>')+'</div>'}
+function iamDiagram(kind){
+  var D={
+  "overview-landscape":{title:"The IAM landscape — who does what",
+   label:"Diagram: IAM landscape. HR and customer sources feed an access plane that authenticates people and a governance plane that decides and reviews access; both act on applications and APIs, with audit evidence closing the loop.",
+   cap:"Figure · IAM landscape. Panels reward the division of labour: the IdP authenticates, IGA governs, provisioning executes, and evidence proves it. Every section in this guide is one lane of this picture.",
+   between:"↓ identities, policies and entitlements flow down · evidence flows back up ↓",
+   lanes:[
+    ["Populations &amp; sources","",[["Employees &amp; contractors","HRIS is authoritative"],["Customers &amp; partners","self-registered, consent-driven"],["Machines &amp; AI agents","service accounts, workload identity"]]],
+    ["Access plane — authenticate &amp; authorise the session","core",[["Okta / PingFederate / OAM","SSO · SAML · OIDC · adaptive MFA","strong"],["CIAM / Auth0","registration · social login · fraud defence","strong"],["API gateway","OAuth tokens · scopes · rate limits"]]],
+    ["Governance plane — decide, review, prove","",[["SailPoint / Saviynt (IGA)","JML · SoD · certification · analytics"],["OIM / provisioning","connectors · reconciliation · workflows"],["Privileged access","just-in-time elevation · vaulting"]]],
+    ["Targets &amp; evidence","",[["Cloud &amp; SaaS apps","SCIM / API provisioning"],["On-prem &amp; legacy","AD · LDAP · disconnected apps","warn"],["SIEM &amp; audit evidence","who had what, who approved it"]]]]},
+  "core-saml":{title:"SAML 2.0 Web Browser SSO — SP-initiated flow",
+   label:"Diagram: SAML 2.0 flow. The user opens the application, is redirected with an AuthnRequest to the identity provider, authenticates there, and returns with a signed assertion that the application validates before creating its session.",
+   cap:"Figure · SAML 2.0. The assertion — not a password — crosses to the application, signed by the IdP. Validate signature, audience, recipient, expiry and InResponseTo, or the flow is decoration.",
+   flow:[["1 · User opens app (SP)","no session yet"],["2 · Redirect to IdP","AuthnRequest + RelayState"],["3 · IdP authenticates","passwordless / MFA / policy","strong"],["4 · Signed assertion POSTed back","NameID + attributes + conditions","strong"],["5 · SP validates","signature · audience · expiry"],["6 · App session created","RelayState = deep link"]]},
+  "core-oidc":{title:"OIDC Authorization Code + PKCE — the modern default",
+   label:"Diagram: OIDC authorization code flow with PKCE. The client sends a code challenge, the user authenticates at the authorization server, a short-lived code returns, and the client exchanges code plus code verifier for ID and access tokens.",
+   cap:"Figure · OIDC + PKCE. The code is useless without the verifier that never left the client — that is what kills code interception. Validate iss, aud, exp, nonce and signature on the ID token, every time.",
+   flow:[["1 · Client creates verifier","sends SHA-256 code_challenge"],["2 · /authorize redirect","scope openid · state · nonce"],["3 · User authenticates + consents","at the IdP, never in the app","strong"],["4 · Authorization code returns","short-lived, single use"],["5 · Code + verifier → /token","back-channel exchange","strong"],["6 · ID token + access token","identity vs API access — keep them separate"]]},
+  "core-zero-trust":{title:"Zero Trust — never trust, always verify",
+   label:"Diagram: Zero Trust model. Identity, device, network and behaviour signals feed a policy engine; a policy enforcement point allows, steps up or denies each request to each resource, with continuous re-evaluation.",
+   cap:"Figure · Zero Trust. There is no trusted inside: every request to every resource is authenticated, authorised and encrypted, and trust is re-earned as signals change — not granted once at the VPN gate.",
+   between:"↓ signals evaluated per request · decisions enforced at the resource ↓",
+   lanes:[
+    ["Signals — context, not just credentials","",[["Identity","assurance level · MFA strength"],["Device","managed? compliant? jailbroken?"],["Network &amp; behaviour","location · impossible travel · risk score","warn"]]],
+    ["Policy engine — the decision","core",[["Evaluate policy","who + what device + what resource + what risk","strong"],["Allow","least-privilege, scoped, time-bound"],["Step up","stronger MFA or approval","warn"],["Deny","and log why","bad"]]],
+    ["Enforcement — at every resource","",[["IdP / gateway / agent","policy enforcement point"],["Micro-segmented apps &amp; APIs","no flat network to roam"],["Continuous verification","session risk can revoke access mid-session"]]]]},
+  "core-access-models":{title:"RBAC vs ABAC vs PBAC — three ways to decide access",
+   label:"Diagram: RBAC grants permissions through roles, ABAC evaluates attributes of user, resource and environment, and PBAC expresses authorisation as versioned policy evaluated by a policy engine.",
+   cap:"Figure · Access models. Mature estates combine them: RBAC for birthright, ABAC for context (department, clearance, data region), PBAC where policy must be code-reviewed, tested and audited like software.",
+   lanes:[
+    ["RBAC — role-based","",[["User → Role","payments-analyst"],["Role → Permissions","approve ≤ limit","strong"],["Watch out","role explosion · stale memberships","warn"]]],
+    ["ABAC — attribute-based","",[["Attributes","dept · clearance · location · device"],["Rule evaluates context","same person, different answer by context","strong"],["Watch out","attribute quality is the control","warn"]]],
+    ["PBAC — policy-based","",[["Policy as code","versioned · tested · reviewed"],["Policy engine (PDP)","central decision, local enforcement","strong"],["Watch out","needs engineering discipline","warn"]]]]},
+  "okta-ud":{title:"Okta Universal Directory — one profile, many sources",
+   label:"Diagram: Okta Universal Directory hub. HR, Active Directory, LDAP and partner identity providers feed one mastered profile and group model, which drives authentication and provisioning to applications.",
+   cap:"Figure · Universal Directory. One mastered profile per person, attribute-level sourcing (HR owns status, AD owns account name), and groups — not manual app assignments — drive downstream access.",
+   between:"↓ import, master and map attributes ↓",
+   lanes:[
+    ["Sources — mastered, not merged blindly","",[["Workday / HRIS","status · manager · department"],["AD / LDAP","accounts · legacy groups"],["Partner IdPs","B2B federation · M&amp;A tenants"]]],
+    ["Universal Directory — the hub","core",[["One profile per person","attribute-level mastering","strong"],["Groups &amp; group rules","attribute-driven membership","strong"],["Lifecycle states","staged → active → deactivated"]]],
+    ["Downstream — driven by the profile","",[["Apps via SCIM / SAML / OIDC","provision + SSO"],["AD &amp; downstream directories","push where AD remains"],["Deprovisioning","deactivate once, revoke everywhere"]]]]},
+  "okta-adaptive-mfa":{title:"Adaptive MFA — friction only when risk rises",
+   label:"Diagram: Adaptive MFA risk flow. Context signals produce a risk score; low risk signs in smoothly, medium risk steps up to a stronger factor, high risk is denied or sent to recovery with alerting.",
+   cap:"Figure · Adaptive MFA. The panel question is never “MFA on or off?” — it is which signals, which thresholds, which factor for which risk, and what happens when the signals lie.",
+   flow:[["Sign-in attempt","user + app + context"],["Risk signals","device · network zone · impossible travel · behaviour","warn"],["Policy evaluates","app sensitivity × risk","strong"],["Low risk → allow","FastPass / passwordless"],["Medium → step up","Okta Verify push · FIDO2 key","warn"],["High → deny + alert","block, notify, investigate","bad"]]},
+  "okta-oie":{title:"Okta Identity Engine — the authentication pipeline",
+   label:"Diagram: Okta Identity Engine pipeline. Identifier-first sign-in routes to an authentication policy, authenticators are challenged per policy, device and risk are checked, and a session with the right assurance is issued.",
+   cap:"Figure · OIE pipeline. Identifier-first is what makes per-population routing possible: employees to FastPass, contractors to stricter policy, partners to their own IdP — one front door, many paths.",
+   flow:[["Identifier first","who are you claiming to be?"],["Routing &amp; policy match","population · app · network"],["Authenticator challenge","passwordless · MFA · IdP redirect","strong"],["Device &amp; risk checks","managed device · behaviour"],["Session issued","assurance level recorded"],["Step-up later","sensitive action re-challenges","warn"]]},
+  "sp-lifecycle":{title:"SailPoint — aggregation → correlation → certification",
+   label:"Diagram: SailPoint lifecycle. Accounts and entitlements are aggregated from applications, correlated to identities, governed through roles, requests and SoD policy, certified by reviewers, and revocations are provisioned and verified.",
+   cap:"Figure · SailPoint governance loop. Aggregation without correlation is a pile of accounts; certification without verified revocation is theatre. The loop only counts when it closes.",
+   flow:[["Aggregate","accounts + entitlements from every app"],["Correlate","match accounts to identities · orphans surface","warn"],["Identity cube","one governed view per person","strong"],["Govern","roles · requests · SoD policy"],["Certify","managers &amp; owners approve / revoke"],["Revoke &amp; verify","provisioning removes · next aggregation proves it","strong"]]},
+  "sp-iiq-arch":{title:"IdentityIQ architecture — where each piece sits",
+   label:"Diagram: IdentityIQ architecture. Authoritative sources and target applications connect through connectors to the identity warehouse, lifecycle and governance services, with tasking, audit and reporting around them.",
+   cap:"Figure · IIQ architecture. Know the spine cold: connectors aggregate and provision, the cube correlates, lifecycle events and workflows act, policies and certifications govern, audit proves.",
+   between:"↓ aggregation in · provisioning out · evidence everywhere ↓",
+   lanes:[
+    ["Sources &amp; targets","",[["HR authoritative source","joiner / mover / leaver truth"],["Connected apps","AD · SAP · SaaS via connectors"],["Disconnected apps","flat file + manual fulfilment","warn"]]],
+    ["IdentityIQ core","core",[["Identity warehouse / cube","correlation · entitlement catalogue","strong"],["Lifecycle &amp; workflows","events · approvals · provisioning plans","strong"],["Governance","certification · SoD policy · roles"]]],
+    ["Operations &amp; evidence","",[["Tasking &amp; scheduling","aggregation cadence · retries"],["Audit &amp; reporting","who approved, who revoked"],["ServiceNow / ticketing","manual tasks tracked to closure"]]]]},
+  "oim-recon":{title:"OIM reconciliation — trusted source vs target systems",
+   label:"Diagram: Oracle Identity Manager reconciliation. Trusted-source reconciliation creates and updates identities from HR; target-system reconciliation pulls accounts back, matches them to identities and flags orphans and unauthorised changes.",
+   cap:"Figure · Trusted vs target reconciliation. Trusted recon answers “who should exist?”; target recon answers “what actually exists?” — governance lives in the gap between the two answers.",
+   lanes:[
+    ["Trusted-source reconciliation — who should exist","core",[["HR feed","hire · transfer · termination"],["OIM identity created / updated","attributes mastered from HR","strong"],["Lifecycle rules fire","provisioning triggered"]]],
+    ["Target-system reconciliation — what actually exists","",[["Pull accounts from targets","AD · databases · apps"],["Match to identities","linked · orphan · unmatched","warn"],["Detect drift","direct grants OIM never approved","bad"]]]],
+   note:"Orphans and drift are not noise — they are the audit findings. Every unmatched account gets an owner, a deadline and a disposition."},
+  "oim-provisioning":{title:"OIM provisioning workflow — request to verified account",
+   label:"Diagram: OIM provisioning workflow. An event or request passes approval, creates provisioning tasks through connectors or manual fulfilment, and reconciliation verifies the account and entitlements on the target.",
+   cap:"Figure · OIM provisioning. Approval is the middle of the story, not the end: the workflow finishes when reconciliation proves the target matches intent — including after a leaver.",
+   flow:[["Event or request","HR change · access request"],["Policy &amp; approval","manager · owner · SoD check"],["Provisioning tasks","per target system","strong"],["Connector executes","or tracked manual task","warn"],["Target account created","entitlements applied"],["Reconciliation verifies","mismatch → exception queue","strong"]]},
+  "oam-webgate":{title:"OAM WebGate — how a request gets authenticated",
+   label:"Diagram: Oracle Access Manager WebGate flow. WebGate intercepts the request, checks policy with the OAM server, redirects unauthenticated users to login, then passes identity headers to the application with a session cookie.",
+   cap:"Figure · WebGate request flow. The application never sees a password: WebGate enforces, OAM decides, and the app trusts headers only because they arrive over a protected channel from the agent.",
+   flow:[["1 · User requests protected URL","no OAM session cookie"],["2 · WebGate intercepts","agent on web server / proxy"],["3 · Policy check with OAM","resource protected? which scheme?","strong"],["4 · Redirect to login","authentication scheme runs"],["5 · Session cookie issued","ObSSOCookie · idle + max timeouts","strong"],["6 · Headers to application","identity asserted · app authorises"]]},
+  "oam-session":{title:"OAM session management — timeouts, logout, revocation",
+   label:"Diagram: OAM session lifecycle. A session is created at login, bounded by idle and maximum timeouts, refreshed by activity, and ended by logout, timeout or administrative revocation across participating applications.",
+   cap:"Figure · Session lifecycle. Panels probe the edges: idle vs absolute timeout, single logout that actually reaches every app, and killing a compromised session everywhere — not just at the IdP.",
+   flow:[["Login creates session","assurance + auth time recorded"],["Activity refreshes idle timer","idle timeout protects walk-aways"],["Absolute max timeout","forces re-authentication regardless","warn"],["Step-up for sensitive apps","stronger scheme, same session"],["Logout / revocation","session killed · apps notified","strong"],["Expired → re-authenticate","no silent resurrection","bad"]]},
+  "ciam-registration":{title:"CIAM registration &amp; progressive profiling",
+   label:"Diagram: CIAM registration with progressive profiling. Minimal sign-up or social login creates the account, verification and consent are captured, and profile data is collected gradually at moments of value instead of one long form.",
+   cap:"Figure · Progressive profiling. Every field on the sign-up form costs conversion. Collect the minimum to create value, verify proportionately, and ask for more when the customer gets something back.",
+   flow:[["Minimal sign-up","email / phone / social login"],["Verify proportionately","link, OTP or passkey — risk-based"],["Consent captured","purpose · version · timestamp","strong"],["First value delivered","account works immediately"],["Profile grows over time","asked at moments of value","strong"],["Preferences &amp; privacy centre","customer controls their data"]]},
+  "ciam-bff":{title:"BFF pattern — tokens never reach the browser",
+   label:"Diagram: Backend for Frontend token architecture. The browser SPA holds only a secure HttpOnly session cookie; the BFF server performs the OAuth flow, stores tokens server-side and calls APIs on the user's behalf.",
+   cap:"Figure · BFF architecture. Any token JavaScript can read, XSS can steal. The BFF keeps access and refresh tokens server-side; the browser carries only an HttpOnly, Secure, SameSite cookie.",
+   between:"↓ only a session cookie crosses to the browser · tokens stay server-side ↓",
+   lanes:[
+    ["Browser — untrusted zone","",[["SPA / web app","renders UI, holds no tokens"],["Session cookie","HttpOnly · Secure · SameSite","strong"],["XSS blast radius","session misuse, not token theft","warn"]]],
+    ["Backend for Frontend — trusted zone","core",[["OAuth client","code + PKCE · client secret safe","strong"],["Token store","access + rotating refresh tokens"],["API calls","attaches tokens server-side"]]],
+    ["Identity &amp; APIs","",[["CIAM / Auth0 IdP","login · MFA · consent"],["Resource APIs","validate access token + scopes"],["Revocation","kill session + refresh family"]]]]},
+  "ciam-fraud":{title:"Bot &amp; fraud defence — layers, not one silver bullet",
+   label:"Diagram: CIAM bot and fraud defence layers. Edge rate limiting and bot detection, credential-stuffing defences, risk-based authentication and post-login anomaly detection protect accounts without punishing real customers.",
+   cap:"Figure · Fraud defence in depth. Credential stuffing succeeds at scale against reused passwords; each layer raises attacker cost while keeping legitimate friction near zero — measure both sides.",
+   between:"↓ each layer filters what the next must handle ↓",
+   lanes:[
+    ["Edge — stop volume","",[["Rate limiting &amp; IP reputation","known botnets throttled"],["Bot detection","behavioural signals, not just CAPTCHA"],["WAF rules","attack patterns blocked early"]]],
+    ["Login — stop credential attacks","core",[["Breached-password screening","reject known-compromised passwords","strong"],["Risk-based step-up","new device / impossible travel → MFA","warn"],["Passwordless &amp; passkeys","nothing reusable to stuff","strong"]]],
+    ["Post-login — catch takeovers","",[["Anomaly detection","profile / payee changes flagged"],["Session &amp; token controls","rotation · reuse detection"],["Customer alerting","new device, password changed"]]]]},
+  "pf-hub":{title:"PingFederate — the federation hub",
+   label:"Diagram: PingFederate federation hub. Service providers and OAuth clients connect on one side; identity providers, datastores and MFA adapters on the other; PingFederate policies translate protocols and attributes between them.",
+   cap:"Figure · PingFederate hub. Its value is translation: many SPs, many IdPs, one policy point where authentication, attribute mapping and token issuance are governed consistently.",
+   between:"↓ protocols and attributes translated at the hub ↓",
+   lanes:[
+    ["Applications &amp; clients","",[["SAML service providers","enterprise SaaS · legacy apps"],["OAuth / OIDC clients","web · mobile · APIs"],["Token consumers","gateways validating access tokens"]]],
+    ["PingFederate core","core",[["Authentication policies","adapter chains · MFA · risk","strong"],["Protocol translation","SAML ↔ OIDC · attribute mapping","strong"],["Token issuance","signing keys · lifetimes · revocation"]]],
+    ["Identity sources","",[["AD / LDAP datastores","credential validation"],["External IdPs","partner &amp; social federation"],["MFA adapters","PingID · FIDO2 · OTP"]]]]},
+  "pf-flows":{title:"SAML vs OIDC through PingFederate — same hub, two dialects",
+   label:"Diagram: SAML and OIDC flows through PingFederate. SAML returns a signed assertion to the service provider; OIDC returns an authorization code exchanged for ID and access tokens. Both share adapters, policies and signing keys.",
+   cap:"Figure · SAML vs OIDC at the hub. Choose by the application, not fashion: SAML for enterprise SPs that speak it, OIDC for modern web, mobile and API clients — PingFederate runs both off one policy core.",
+   lanes:[
+    ["SAML 2.0 — assertion to the SP","",[["SP redirects with AuthnRequest","RelayState preserved"],["PingFederate authenticates","adapter + MFA policy","strong"],["Signed assertion POSTed to ACS","NameID · attributes · conditions"]]],
+    ["OIDC — code exchanged for tokens","",[["Client redirects to /authorize","PKCE · state · nonce"],["PingFederate authenticates","same adapters, same policy","strong"],["Code → ID token + access token","userinfo · scopes · refresh rotation"]]]]},
+  "iiq-jml":{title:"IIQ Joiner–Mover–Leaver — the lifecycle spine",
+   label:"Diagram: IdentityIQ joiner mover leaver flow. HR aggregation creates or updates the identity, lifecycle events assign birthright roles, mover changes swap access, and leaver events disable and remove access with verification.",
+   cap:"Figure · IIQ JML. The mover swap and the leaver kill-chain are where panels dig: old access removed in the same change that grants new, and termination propagated everywhere, fast, with proof.",
+   flow:[["HR aggregation","hire · transfer · termination"],["Identity cube updated","attributes · manager · status"],["Lifecycle event fires","joiner / mover / leaver rules","strong"],["Roles &amp; provisioning","birthright granted · old access removed"],["Leaver: disable first","authentication killed immediately","bad"],["Verify by aggregation","orphans &amp; leftovers queued","strong"]]},
+  "iiq-cert":{title:"IIQ certification campaign — review to verified revocation",
+   label:"Diagram: IdentityIQ certification campaign flow. Scope and certifiers are set by risk, reviewers decide with context, revocations become provisioning tasks, and the campaign closes only when removal is verified.",
+   cap:"Figure · Certification campaign. Completion percentage is vanity; verified revocation is the control. A campaign with zero revocations is a finding, not a success.",
+   flow:[["Scope by risk","app · entitlement · population"],["Certifiers assigned","manager · owner · never self"],["Review with context","last used · peers · risk","strong"],["Approve or revoke","decisions attested + timestamped"],["Revocation → provisioning","automatic or tracked manual","warn"],["Close with evidence","removal verified by aggregation","strong"]]},
+  "okta-uc-sso":{title:"Workforce SSO — one sign-in, every application",
+   label:"Diagram: Okta workforce SSO flow. The user authenticates once to Okta with policy and MFA, then launches SAML, OIDC or WS-Federation applications from the portal without re-entering passwords.",
+   cap:"Figure · Workforce SSO. Classify apps by protocol and risk first: modern SAML/OIDC federated, legacy handled deliberately, and every app behind the same deprovisioning kill switch.",
+   flow:[["User signs in to Okta","one strong authentication"],["Policy + adaptive MFA","risk decides friction","strong"],["App portal / deep link","assigned apps only"],["SAML / OIDC / WS-Fed launch","signed assertion or tokens"],["App session created","no password typed or stored"],["Sign-out &amp; deactivation","one switch revokes access","strong"]]},
+  "okta-uc-lifecycle":{title:"Lifecycle automation — HR event to provisioned access",
+   label:"Diagram: Okta lifecycle automation flow. An HR event updates Universal Directory, group rules assign membership, SCIM provisioning creates or updates application accounts, workflows handle exceptions, and termination deactivates everything.",
+   cap:"Figure · Lifecycle automation. SCIM where available, JIT only where necessary, and deprovisioning treated as the security-critical direction — joiners can wait an hour, leavers cannot.",
+   flow:[["HR event","hire · transfer · termination"],["Universal Directory updated","profile + lifecycle state"],["Group rules evaluate","birthright by attributes","strong"],["SCIM provisioning","accounts created / updated / disabled"],["Workflows handle exceptions","approvals · notifications · tickets","warn"],["Termination = kill switch","deactivate once, revoke everywhere","bad"]]},
+  "okta-uc-b2b":{title:"B2B multi-tenant SaaS — isolation by organisation",
+   label:"Diagram: B2B multi-tenant architecture. Each customer organisation brings its own identity provider and policies; the platform isolates tenants, delegates administration, and authorises by organisation membership and role.",
+   cap:"Figure · B2B multi-tenancy. Tenant isolation is an authorisation property, not a UI filter: every token, query and admin action is scoped to one organisation, and cross-tenant access is tested like an attack.",
+   between:"↓ each tenant federates in · nothing crosses between tenants ↓",
+   lanes:[
+    ["Customer organisations — bring your own IdP","",[["Tenant A IdP","Okta · Entra · Google"],["Tenant B IdP","SAML / OIDC federation"],["Delegated admins","manage only their own users","warn"]]],
+    ["Platform identity layer","core",[["Organisation per tenant","isolated users, roles, policies","strong"],["Token claims carry org","authorisation scoped by tenant","strong"],["Step-up &amp; MFA policy","per-tenant requirements"]]],
+    ["SaaS application","",[["Tenant-scoped data access","every query filtered by org"],["Audit per tenant","who did what, in which org"],["Offboarding","disable org, revoke all sessions"]]]]},
+  "sav-warehouse":{title:"Saviynt identity warehouse — correlation makes governance possible",
+   label:"Diagram: Saviynt identity warehouse and correlation. Authoritative sources and application accounts are imported, matched on immutable keys to identities, and unmatched accounts enter an orphan queue with owners.",
+   cap:"Figure · Warehouse &amp; correlation. Correlation keys are an architecture decision: immutable employee ID beats name or email, which change and collide. Orphans are governed, not ignored.",
+   flow:[["Import sources","HR · third-party register · AD"],["Import accounts","every endpoint, incl. disconnected"],["Correlate on stable keys","employee ID, not email","strong"],["Identity warehouse","one governed identity per person"],["Orphan queue","unmatched accounts get owners","warn"],["Catalogue enriched","owner · risk · description per entitlement","strong"]]},
+  "sav-rules":{title:"Saviynt rules engine — technical rules vs user-update rules",
+   label:"Diagram: Saviynt rules engine. Technical rules grant birthright access when identity attributes match; user-update rules react to identity changes such as joiner, mover, leaver and rehire, together driving provisioning tasks.",
+   cap:"Figure · Rules engine. Technical rules answer “people like this get access like that”; user-update rules detect the event. Rule changes are code changes: preview impact before production.",
+   lanes:[
+    ["Technical rules — attribute-driven birthright","core",[["Identity attributes match","dept · job · location"],["Birthright access granted","roles &amp; entitlements","strong"],["No match → access removed","subtractive by design"]]],
+    ["User-update rules — event-driven reactions","",[["Identity changes","joiner · mover · leaver · rehire"],["Event actions fire","provision · swap · disable","strong"],["Future-dated events","effective-date handling tested","warn"]]]],
+   note:"Both rule types end in provisioning tasks verified by re-import — a rule that grants but never removes is privilege creep with automation."},
+  "sav-analytics":{title:"Saviynt analytics controls — finding risk between campaigns",
+   label:"Diagram: Saviynt analytics controls loop. Warehouse data is continuously evaluated by analytics controls for orphans, dormant access, SoD violations and outliers; findings route to owners and remediation is verified.",
+   cap:"Figure · Analytics controls. Certification is periodic; analytics is continuous. The value is in owned findings with deadlines — a dashboard nobody actions is just a prettier risk register.",
+   flow:[["Warehouse data","identities · accounts · entitlements · usage"],["Analytics controls evaluate","orphans · dormant · SoD · outliers","warn"],["Findings prioritised","risk × exposure × age"],["Owners remediate","revoke · justify · mitigate with expiry","strong"],["Verify by re-import","finding closes only when access is gone","strong"],["Trend the metrics","is risk actually shrinking?"]]},
+  "matrix-positioning":{title:"Platform positioning — governance vs access vs federation",
+   label:"Diagram: Platform positioning map. SailPoint and Saviynt govern access, Okta and PingFederate authenticate and federate, OIM provisions, OAM protects legacy web access, and CIAM serves customers; strong architectures combine lanes.",
+   cap:"Figure · Positioning map. Never present platforms as rivals: present a division of labour, then argue sequencing by risk, deadline, existing estate and team skills.",
+   lanes:[
+    ["Govern — decide &amp; prove access","core",[["SailPoint IIQ / ISC","certification · SoD · roles","strong"],["Saviynt EIC","warehouse · ARS · analytics","strong"],["Okta OIG","lighter governance in the IdP"]]],
+    ["Access &amp; federation — authenticate","",[["Okta Workforce","SSO · adaptive MFA · lifecycle"],["PingFederate","federation hub · protocol translation"],["OAM","legacy WebGate estate"]]],
+    ["Provision &amp; serve populations","",[["OIM","connector provisioning · reconciliation"],["CIAM / Auth0","customers · consent · fraud defence"],["Privileged access","JIT elevation · vaulting","warn"]]]]}
+  };
+  var d=D[kind]; if(!d)return "";
+  var body="";
+  if(d.lanes){
+    body=d.lanes.map(function(lane){
+      return '<div class="dlane'+(lane[1]?" "+lane[1]:"")+'"><span class="dlane-t">'+lane[0]+'</span>'+dFlow(lane[2])+'</div>';
+    }).join(d.between?'<div class="darrow-v" aria-hidden="true">'+d.between+'</div>':"");
+  } else {
+    body=dFlow(d.flow);
+  }
+  if(d.note)body+='<p class="dnote">'+d.note+'</p>';
+  return '<figure class="diagram" role="img" aria-label="'+d.label+'"><h3 class="dtitle">'+d.title+'</h3>'+body+'<figcaption>'+d.cap+'</figcaption></figure>';
+}
+var DOMAIN_DIAGRAMS={
+  core:{top:["core-saml","core-oidc"],intermediate:["core-zero-trust"],advanced:["core-access-models"]},
+  okta:{top:["okta-ud"],intermediate:["okta-adaptive-mfa"],advanced:["okta-oie"]},
+  sailpoint:{top:["sp-lifecycle"],intermediate:["sp-iiq-arch"]},
+  oim:{top:["oim-recon"],intermediate:["oim-provisioning"]},
+  oam:{top:["oam-webgate"],intermediate:["oam-session"]},
+  ciam:{top:["ciam-registration"],intermediate:["ciam-bff"],advanced:["ciam-fraud"]}
+};
+function domainDiagrams(id,slot){
+  var plan=DOMAIN_DIAGRAMS[id]; if(!plan||!plan[slot])return "";
+  var figs=plan[slot].map(iamDiagram).join("");
+  if(slot==="top")return '<h2 class="sec">See it first — visual map</h2>'
+    +'<p class="lede">Study the picture, then answer the questions below it. Each diagram is the whiteboard version of this domain — if you can redraw it from memory and narrate the failure modes, you own the topic.</p>'+figs;
+  return figs;
+}
+var IIQ_DIAGRAMS={jml:"iiq-jml",certification:"iiq-cert"};
+var OKTA_DIAGRAMS={sso:"okta-uc-sso","lifecycle-workflows":"okta-uc-lifecycle","b2b-saas":"okta-uc-b2b"};
+var SAVIYNT10_DIAGRAMS={warehouse:"sav-warehouse",rules:"sav-rules",analytics:"sav-analytics"};
+</script>
+<script>
 function totalQA(){var n=0;DOMAINS.forEach(function(d){LEVELS.forEach(function(l){n+=d.qa[l[0]].length})});IIQ_USECASES.forEach(function(u){n+=u.qa.length});OKTA_USECASES.concat(OKTA_CIAM).forEach(function(u){n+=u.qa.length});n+=SAVIYNT_QA.length;SAVIYNT_UC.forEach(function(u){n+=u.qa.length});return n}
 function doneCount(){return Object.keys(state.done).filter(function(k){return state.done[k]}).length}
 function qaHTML(d,level,idx,item){
@@ -2474,10 +2679,12 @@ function domainHTML(d){
    +'<div class="topicrow">'+d.topics.map(function(t){return "<span>"+t+"</span>"}).join("")+'</div></div>'
    +'<div class="panelbox"><div class="card"><h4>What the panel listens for</h4><ul>'+d.listens.map(function(x){return "<li>"+x+"</li>"}).join("")+'</ul></div>'
    +'<div class="card"><h4>Red flags that end interviews</h4><ul>'+d.traps.map(function(x){return "<li>"+x+"</li>"}).join("")+'</ul></div></div>';
+  h+=domainDiagrams(d.id,"top");
   if(d.docs)h+=pfDocsHTML();
   var shown=0;
   LEVELS.forEach(function(l){
     if(state.level!=="all"&&state.level!==l[0])return;
+    h+=domainDiagrams(d.id,l[0]);
     h+='<div class="levelhead"><span class="badge b-'+l[0]+'">'+l[1]+'</span><h3>'+l[1]+' concepts</h3><div class="rule"></div></div>';
     d.qa[l[0]].forEach(function(item,i){h+=qaHTML(d,l[0],i,item);shown++});
   });
@@ -2495,6 +2702,7 @@ function matrixHTML(){
     return '<div class="mcard"><h4>'+r[0]+'</h4><dl>'+dl+'</dl></div>';
   }).join("");
   return '<div class="dhead"><div class="k">Domain 12 · Judgement</div><h2>'+MATRIX.title+'</h2><p>'+MATRIX.intro+'</p></div>'
+   +iamDiagram("matrix-positioning")
    +'<div class="matrixwrap"><table class="matrix"><thead>'+head+'</thead><tbody>'+rows+'</tbody></table></div>'
    +'<div class="mcards">'+cards+'</div>'
    +'<div class="callout teal"><b class="t">How to use this in the room</b>Never present platforms as rivals. Present a division of labour: IdP authenticates, IGA (SailPoint or Saviynt) governs, provisioning executes, WAM/CIAM serve their populations — then argue sequencing by risk, deadline and skills.</div>'
@@ -2509,8 +2717,10 @@ function overviewHTML(){
   return '<div class="hero"><div class="k">Principal Architect · Hiring Manager Panel</div>'
    +'<h2>Answer like the architect they are hiring, not the admin they are replacing.</h2>'
    +'<p>A complete IAM Architect interview preparation guide: twelve sections, Basic → Intermediate → Advanced questions with model answers and follow-ups, and a real-time architectural scenario in every section with a structured Architect Approach — design patterns, trade-offs and security controls.</p>'
-   +'<div class="tags"><span>'+totalQA()+' panel questions</span><span>12 scenarios</span><span>Okta · SailPoint · Saviynt · OIM · OAM · PingFederate · CIAM</span><span>SailPoint IIQ: 7 enterprise use cases</span><span>Okta: 9 enterprise use cases</span><span>Saviynt: Lab 1–6 + Module 1–5 · 21 questions</span><span>Saviynt: 10 enterprise use cases · 30 questions · 6 diagrams</span><span>PingFederate: 89 videos · PF01–PF53</span><span>Comparison matrix</span></div></div>'
+   +'<div class="tags"><span>'+totalQA()+' panel questions</span><span>12 scenarios</span><span>Okta · SailPoint · Saviynt · OIM · OAM · PingFederate · CIAM</span><span>SailPoint IIQ: 7 enterprise use cases</span><span>Okta: 9 enterprise use cases</span><span>Saviynt: Lab 1–6 + Module 1–5 · 21 questions</span><span>Saviynt: 10 enterprise use cases · 30 questions · 6 diagrams</span><span>34 diagrams across all sections</span><span>PingFederate: 89 videos · PF01–PF53</span><span>Comparison matrix</span></div></div>'
    +'<div class="card" style="margin-top:16px"><h3>Your review progress this session</h3><p>'+doneCount()+' of '+totalQA()+' questions marked reviewed ('+pct+'%). Expand a question, answer it aloud first, then mark it reviewed.</p><div class="progressbar"><i style="width:'+pct+'%"></i></div></div>'
+   +'<h2 class="sec">The IAM landscape in one picture</h2><p class="lede">Start here: which plane authenticates, which governs, and where evidence comes from. Every section that follows zooms into one lane.</p>'
+   +iamDiagram("overview-landscape")
    +'<h2 class="sec">The twelve sections</h2><p class="lede">Work in order for a full progression, or jump to the product your panel will probe. Each section stands alone.</p>'
    +'<div class="grid">'+cards
    +'<button class="card domaincard" data-go="iiq-usecases"><div class="big">08</div><h3>SailPoint IdentityIQ — Enterprise Use Cases</h3><p>JML, certification, SoD, self-service, RBAC, passwords, disconnected apps · 21 questions + scenario</p><span class="go">Open use cases →</span></button>'
